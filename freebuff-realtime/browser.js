@@ -35,8 +35,16 @@ export function connectRealtime({ ticketUrl = '/api/realtime/ticket', room, onMe
       const response = await fetch(endpoint, { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room }), signal: controller.signal });
       if (stopped) return;
       if (response.status === 401 || response.status === 403) { stopped = true; onStatus('unauthorized'); return; }
+      // A static host has no ticket endpoint at all: report it once instead of retrying forever.
+      if (response.status === 404 || response.status === 405 || response.status === 501) { stopped = true; onStatus('unavailable'); return; }
       if (!response.ok) throw new Error('Ticket request failed.');
-      const ticket = await response.json();
+      let ticket;
+      try {
+        ticket = await response.json();
+      } catch {
+        // A SPA fallback answers with HTML instead of a ticket: treat it as a static host too.
+        stopped = true; onStatus('unavailable'); return;
+      }
       if (stopped) return;
       const connection = new WebSocket(websocketUrl(ticket.websocketUrl));
       socket = connection;

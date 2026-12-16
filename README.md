@@ -4,8 +4,8 @@ A Garry's Mod-style Nextbot chase in the browser. Collect 30 light cores before 
 
 ## Play
 
-- **GitHub Pages (public, no server):** https://quac-n-mac.github.io/all-of-the-lights-rush/
-  This is a static build. Solo play works. The shared room needs the Worker API, so the room status stays on "reconnecting".
+- **GitHub Pages (public, static):** https://quac-n-mac.github.io/all-of-the-lights-rush/
+  Static build. Without the Worker API the game opens a local solo room (the room pill shows SOLO · LOCAL ROOM).
 - **Freebuff Sites (shared room + live API):** https://all-of-the-lights-rush-hmjdr7.freebuff.site
   Hosts the Worker (`worker.js`) with realtime rooms, the image proxy and the Spotify preview lookup.
 

@@ -1935,7 +1935,7 @@ let lastStatusLabel = '';
 
 function setNetPill() {
   let st = 'connecting', text = 'CONNECTING';
-  if (state.isHost) { st = 'host'; text = `LIVE  ·  HOSTING  ·  ${state.peerCount} ONLINE`; }
+  if (state.isHost) { st = 'host'; text = net && net.solo ? 'SOLO  ·  LOCAL ROOM' : `LIVE  ·  HOSTING  ·  ${state.peerCount} ONLINE`; }
   else if (state.connected) {
     st = state.hasSnap ? 'live' : 'syncing';
     text = state.hasSnap ? `LIVE  ·  ${state.peerCount} ONLINE` : 'CONNECTED  ·  SYNCING';

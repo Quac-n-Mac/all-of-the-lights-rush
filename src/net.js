@@ -13,6 +13,7 @@ export function createNet(handlers) {
   let started = false;
   let connected = false;
   let isHost = false;
+  let solo = false; // no realtime backend: host a local room so solo play still works
   let epoch = 0;
   let hostId = '';
   let hostEvidenceAt = 0;
@@ -83,7 +84,7 @@ export function createNet(handlers) {
   }
 
   function becomeHost() {
-    if (!connected || isHost) return;
+    if ((!connected && !solo) || isHost) return;
     epoch = Math.max(epoch, 0) + 1;
     isHost = true;
     hostId = selfId;
@@ -278,6 +279,12 @@ export function createNet(handlers) {
         } else if (s === 'closed') {
           connected = false;
           if (isHost) stepDown('', epoch);
+        } else if (s === 'unavailable') {
+          // Static hosting without the realtime Worker: host a local room so solo play still works.
+          solo = true;
+          connected = false;
+          peers.clear();
+          if (!isHost) becomeHost();
         }
       },
     });
@@ -295,6 +302,7 @@ export function createNet(handlers) {
     }
     connected = false;
     isHost = false;
+    solo = false;
   }
 
   return {
@@ -302,6 +310,7 @@ export function createNet(handlers) {
     stop,
     get hosting() { return isHost; },
     get connected() { return connected; },
+    get solo() { return solo; },
     get epoch() { return epoch; },
     get hostId() { return hostId; },
     get playerId() { return selfId; },
