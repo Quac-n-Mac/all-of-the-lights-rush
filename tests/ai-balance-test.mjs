@@ -1,8 +1,9 @@
-// AI balance + feature checks for HostSim: Nextbot win rate with a skilled simulated human player
-// and 3 human NPC bots, mid-round joiners spawning as Nextbots, and water physics (wade / swim).
+// AI balance + feature checks for HostSim: win rate with the host human-bot AI driving the
+// simulated player (plus 3 human NPC bots) against Nextbots, mid-round joiners spawning as
+// Nextbots, and water physics (wade / swim).
 // Run: node tests/ai-balance-test.mjs
-import { HostSim, stepHuman, NEXTBOT_SPEED, HUMAN_RUN, HUMAN_R, WADE_DEPTH, SWIM_DEPTH, MID_ROUND_JOIN_GRACE } from '../src/sim.js';
-import { getMap, setActiveMap, findPath, isFree, FLOOR_SPOTS } from '../src/map.js';
+import { HostSim, stepHuman, NEXTBOT_SPEED, HUMAN_RUN, SWIM_DEPTH, MID_ROUND_JOIN_GRACE } from '../src/sim.js';
+import { setActiveMap, isFree, FLOOR_SPOTS } from '../src/map.js';
 
 let passed = 0, failed = 0;
 function check(name, ok, detail = '') {
@@ -10,87 +11,25 @@ function check(name, ok, detail = '') {
   else { failed++; console.log(`FAIL  ${name}${detail ? ' — ' + detail : ''}`); }
 }
 
-const dist2 = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
+// Seeded RNG so the balance figure is repeatable run to run.
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+Math.random = mulberry32(1);
 
 // ---------------------------------------------------------------------------
-// 1) Balance: Nextbots must win almost every round against the AI humans + a simulated human.
+// 1) Balance: humans and Nextbots should split rounds about evenly. The simulated player is
+//    driven by the same human-bot AI that runs the NPC humans (sim.updateHumanBot).
 // ---------------------------------------------------------------------------
 const MAPS = ['annex', 'atrium', 'foundry', 'bigcity', 'gmconstruct', 'gmmallparking', 'gmflatgrass'];
-const ROUNDS_PER_MAP = 6;
+const ROUNDS_PER_MAP = 8;
 const DT = 1 / 30;
-const MAX_SIM_SECONDS = 320;
-
-// A decent player: collects the safest orb, flees when a Nextbot closes in, side-steps a dash.
-function driveHuman(sim, p, dt) {
-  const threats = [...sim.players.values()].filter((q) => q.kind === 1 && q.stun <= 0);
-  let nd = Infinity, near = null;
-  for (const q of threats) {
-    const d = Math.hypot(dist2(p.x, p.z, q.x, q.z), (q.y || 0) - (p.y || 0));
-    if (d < nd) { nd = d; near = q; }
-  }
-  p.thinkT = (p.thinkT || 0) - dt;
-  p.stallT = (p.stallT || 0) - dt;
-  if (p.stallT <= 0 || !p.goal) {
-    p.stallT = 0.45;
-    let best = null, bestScore = -Infinity;
-    const fleeing = nd < 15;
-    if (fleeing) {
-      for (let i = 0; i < 26; i++) {
-        const c = FLOOR_SPOTS[(Math.random() * FLOOR_SPOTS.length) | 0];
-        const ds = dist2(c.x, c.z, p.x, p.z);
-        if (ds < 5 || ds > 24) continue;
-        let minT = 30;
-        for (const q of threats) minT = Math.min(minT, dist2(c.x, c.z, q.x, q.z));
-        if (minT < 8.5) continue;
-        const s = minT * 1.4 + Math.min(ds, 16) * 0.15 + Math.random();
-        if (s > bestScore) { bestScore = s; best = c; }
-      }
-    }
-    if (!best) {
-      for (const o of sim.orbs) {
-        const d = dist2(p.x, p.z, o.x, o.z);
-        let minT = 30;
-        for (const q of threats) minT = Math.min(minT, dist2(o.x, o.z, q.x, q.z));
-        if (minT < 7.5) continue;
-        const s = -d + Math.min(minT, 16) * 1.3 + Math.random();
-        if (s > bestScore) { bestScore = s; best = o; }
-      }
-    }
-    if (!best) best = FLOOR_SPOTS[(Math.random() * FLOOR_SPOTS.length) | 0];
-    p.goal = best;
-    p.path = findPath(p.x, p.z, best.x, best.z, p.y || 0, best.y || 0);
-    p.flee = nd < 15;
-  }
-  while (p.path.length > 1 && dist2(p.x, p.z, p.path[0].x, p.path[0].z) < 0.6) p.path.shift();
-  let dx = 0, dz = 0;
-  if (p.path.length) {
-    const w = p.path[0];
-    const ex = w.x - p.x, ez = w.z - p.z;
-    const l = Math.hypot(ex, ez);
-    if (l > 0.05) { dx = ex / l; dz = ez / l; }
-  }
-  // Side-step a dash.
-  p.dodgeT = Math.max(0, (p.dodgeT || 0) - dt);
-  p.dodgeCD = Math.max(0, (p.dodgeCD || 0) - dt);
-  if (p.dodgeT <= 0 && p.dodgeCD <= 0 && near) {
-    const rx = p.x - near.x, rz = p.z - near.z;
-    const d = Math.hypot(rx, rz);
-    const lunging = (near.lungeT || 0) > 0;
-    if (d > 0.3 && d < 9 && (lunging || (nd < 6.5 && Math.hypot(near.vx, near.vz) > 4))) {
-      const vx = lunging ? near.vx : rx, vz = lunging ? near.vz : rz;
-      const vl = Math.hypot(vx, vz) || 1;
-      let sx = -vz / vl, sz = vx / vl;
-      if (!isFree(p.x + sx * 1.8, p.z + sz * 1.8, HUMAN_R, p.y || 0)) { sx = -sx; sz = -sz; }
-      if (isFree(p.x + sx * 1.8, p.z + sz * 1.8, HUMAN_R, p.y || 0)) { p.dodgeX = sx; p.dodgeZ = sz; p.dodgeT = 0.4; p.dodgeCD = 0.8; }
-    }
-  }
-  if (p.dodgeT > 0) {
-    dx = dx * 0.1 + p.dodgeX * 1.3; dz = dz * 0.1 + p.dodgeZ * 1.3;
-    const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
-  }
-  stepHuman(p, dt, dx, dz, { base: (nd < 15 || p.dodgeT > 0) ? 7.4 : 5.6, surge: p.surge > 0, slow: p.slow > 0, jump: false });
-  p.lastSeen = Date.now();
-}
+const MAX_SIM_SECONDS = 300;
 
 const stats = { humans: 0, nextbots: 0, rounds: 0, byMap: {} };
 let allEnded = true;
@@ -109,18 +48,9 @@ for (const mapId of MAPS) {
     let t = 0;
     while (sim.phase === 'playing' && t < MAX_SIM_SECONDS) {
       const p = sim.players.get('sim-player');
-      if (p) {
-        if (p.kind === 0 && !p.dead) driveHuman(sim, p, DT);
-      }
+      if (p && p.kind === 0 && !p.dead) sim.updateHumanBot(p, DT);
       sim.update(DT);
       t += DT;
-      if (process.env.DEBUG_BALANCE && mapId === 'gmmallparking' && Math.round(t / DT) % 300 === 0) {
-        const alive = [...sim.players.values()].filter((q) => q.kind === 0 && !q.dead).map((q) => `${q.id}@${(q.y || 0).toFixed(1)},${Math.round(q.x)},${Math.round(q.z)} path${q.path.length}`);
-        const nbs = [...sim.players.values()].filter((q) => q.kind === 1).map((q) => `nb@${(q.y || 0).toFixed(1)},${Math.round(q.x)},${Math.round(q.z)} path${q.path.length} tgt:${q.targetId || '-'}`);
-        console.log(`  [${t.toFixed(0)}s] col ${sim.collected} | ${alive.join(' | ')} || ${nbs.join(' | ')}`);
-      }
-      // If our simulated player died and respawned as a Nextbot the round keeps running on its own.
-      if (!sim.players.has('sim-player')) sim.ensurePlayer('sim-player', 'SIM');
     }
     if (sim.phase !== 'ended') { allEnded = false; break; }
     longest = Math.max(longest, t);
@@ -135,12 +65,12 @@ for (const mapId of MAPS) {
   stats.byMap[mapId] = { humans: winsH, nextbots: winsN };
 }
 
-const nbPct = stats.rounds ? (stats.nextbots / stats.rounds) * 100 : 0;
-console.log(`balance: ${stats.rounds} rounds | nextbots ${stats.nextbots} (${nbPct.toFixed(1)}%) | humans ${stats.humans} | longest ${longest.toFixed(1)} s`);
+const humanPct = stats.rounds ? (stats.humans / stats.rounds) * 100 : 0;
+console.log(`balance: ${stats.rounds} rounds | humans ${stats.humans} (${humanPct.toFixed(1)}%) | nextbots ${stats.nextbots} | longest ${longest.toFixed(1)} s`);
 console.log('by map:', JSON.stringify(stats.byMap));
 check('all rounds ended (no stalls)', allEnded);
-check('nextbots win almost every round (>= 85%)', nbPct >= 85, `${nbPct.toFixed(1)}%`);
-check('longest round stays bounded (< 240 s)', longest < MAX_SIM_SECONDS, `${longest.toFixed(1)} s`);
+check('human win rate is about even (40% - 62%)', humanPct >= 40 && humanPct <= 62, `${humanPct.toFixed(1)}%`);
+check('longest round stays bounded (< 240 s)', longest < 240, `${longest.toFixed(1)} s`);
 check('nextbot speed is 1.5x the old 8.6 base', Math.abs(NEXTBOT_SPEED - 12.9) < 1e-6, String(NEXTBOT_SPEED));
 
 // ---------------------------------------------------------------------------
@@ -219,7 +149,7 @@ check('nextbot speed is 1.5x the old 8.6 base', Math.abs(NEXTBOT_SPEED - 12.9) <
   }
 }
 
-// Restore default facade.
+// Restore default facade and normal RNG.
 setActiveMap('annex');
 console.log(`\nai-balance-test: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

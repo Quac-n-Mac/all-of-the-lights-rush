@@ -448,7 +448,11 @@ function buildMapFromDef(def) {
         if (open) openCells.push({ x, z, ix, iz, y: openY || 0 });
       }
     }
+    // On flat maps, drop spots that sit in a sealed pocket of the nav grid (e.g. closed-off
+    // building interiors): cores and bots must never be placed where nobody can walk.
+    const reach = walkLv ? null : mainWalkMask(walk, gridN);
     const floorSpots = openCells.filter((c) => {
+      if (reach && !reach[c.iz * gridN + c.ix]) return false;
       for (const l of lockers) {
         if (Math.hypot(c.x - l.frontX, c.z - l.frontZ) < 1.9) return false;
       }

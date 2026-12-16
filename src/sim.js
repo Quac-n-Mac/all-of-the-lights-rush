@@ -46,9 +46,10 @@ export const MAX_PLAYERS = 32;
 export const DEATH_RESPAWN_SECONDS = 3.0;
 
 const BOT_NAMES = ['MAYA', 'JUNO', 'ROOK'];
-export const HUMAN_BOT_FLEE = 6.7;     // AI human bot sprint when hunted (still slower than a running player)
-export const HUMAN_BOT_RUN = 5.5;      // AI human bot cruise speed
+export const HUMAN_BOT_FLEE = HUMAN_RUN; // AI humans use the full 320 u/s run; a bhop chain adds bursts
+export const HUMAN_BOT_RUN = HUMAN_RUN;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const wrapPi = (a) => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
 const r2 = (v) => Math.round(v * 100) / 100;
 const r1 = (v) => Math.round(v * 10) / 10;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -448,6 +449,7 @@ export class HostSim {
       img: '', custom: false, lastSeen: Date.now(), path: [], pathT: 0, flee: false, goal: null, goalT: 0, dodgeT: 0, dodgeX: 0, dodgeZ: 0, stun: 0, lungeFlag: false,
       recoverT: 0, flankSide: 0, stuckT: 0, stuckX: 0, stuckZ: 0, pathGoalX: 0, pathGoalZ: 0, dodgeCD: 0,
       stall: 0, dead: 0, deadUntil: 0, killerId: null, killerName: '',
+      hop: false, goalKind: '', aimOrbId: 0, rescueT: 0, hideT: 0, lockerCD: 0,
       char: DEFAULT_CHARACTER_ID, nb: DEFAULT_NEXTBOT_ID,
     };
   }
@@ -469,6 +471,7 @@ export class HostSim {
     p.surge = 0; p.shield = 0; p.slow = 0; p.invuln = 1.8; p.lungeT = 0; p.sp = 0; p.onGround = true;
     p.path = []; p.pathT = 0; p.flee = false; p.goal = null; p.goalT = 0; p.dodgeT = 0; p.stun = 0; p.stall = 0;
     p.recoverT = 0; p.stuckT = 0; p.dodgeCD = 0; p.flankSide = Math.random() < 0.5 ? 1 : -1;
+    p.hop = false; p.goalKind = ''; p.aimOrbId = 0; p.rescueT = 0; p.hideT = 0; p.lockerCD = 0;
     p.targetId = ''; p.pathGoalX = 0; p.pathGoalZ = 0; p.stuckX = 0; p.stuckZ = 0;
     p.custom = !!p.img;
     p.dead = 0; p.deadUntil = 0; p.killerId = null; p.killerName = '';
@@ -617,6 +620,8 @@ export class HostSim {
       const strict = pass === 0;
       for (let i = 0; i < 70; i++) {
         const c = FLOOR_SPOTS[(Math.random() * FLOOR_SPOTS.length) | 0];
+        // Cores never drop in deep water: swimming is slow and the lake bed is not play space.
+        if (this.humanDeepWater(c.x, c.z, Number.isFinite(+c.y) ? +c.y : this.groundY(c.x, c.z))) continue;
         let minOrb = 30;
         for (const o of this.orbs) minOrb = Math.min(minOrb, dist2(c.x, c.z, o.x, o.z));
         let minPup = 30;
@@ -774,6 +779,33 @@ export class HostSim {
     return true;
   }
 
+  // Human-bot locker use (same rules as a player pressing E): only from the locker front, one
+  // occupant at a time, and stepping out leaves a short invulnerability window.
+  botHide(p, locker) {
+    const l = LOCKERS[locker];
+    if (!l || p.hidden >= 0) return false;
+    for (const q of this.players.values()) if (q !== p && q.hidden === locker) return false;
+    p.hidden = locker;
+    p.vx = 0; p.vz = 0; p.vy = 0; p.sp = 0; p.onGround = true; p.hop = false;
+    p.y = Number.isFinite(+l.y) ? +l.y : this.groundY(l.frontX, l.frontZ, p.y || 0);
+    p.x = l.frontX; p.z = l.frontZ;
+    return true;
+  }
+
+  botUnhide(p) {
+    if (p.hidden < 0) return false;
+    const l = LOCKERS[p.hidden];
+    p.hidden = -1;
+    if (l) {
+      p.x = l.outX; p.z = l.outZ; p.yaw = l.yaw;
+      p.y = Number.isFinite(+l.outY) ? +l.outY : this.groundY(l.outX, l.outZ, p.y || 0);
+    }
+    p.vx = 0; p.vz = 0; p.vy = 0; p.sp = 0;
+    p.invuln = Math.max(p.invuln, 0.75);
+    p.lockerCD = 2.2;
+    return true;
+  }
+
   handleSlam(id) {
     const p = this.players.get(id);
     if (!p || p.kind !== 1) return false;
@@ -847,6 +879,7 @@ export class HostSim {
     p.surge = 0; p.shield = 0; p.slow = 0; p.invuln = 0; p.lungeT = 0; p.y = this.groundY(p.x, p.z, p.y || 0); p.vy = 0;
     p.dead = 0; p.deadUntil = 0; p.killerId = null; p.killerName = '';
     p.vx *= 0.3; p.vz *= 0.3; p.path = []; p.pathT = 0; p.flee = false; p.stall = 0; p.recoverT = 0; p.dodgeCD = 0;
+    p.hop = false; p.goal = null; p.goalKind = ''; p.aimOrbId = 0; p.dodgeT = 0; p.rescueT = 0; p.hideT = 0; p.lockerCD = 0;
     p.onGround = true;
     // Never come back as a Nextbot inside a wall or a sealed pocket: use a free Nextbot spawn instead.
     if (!isFree(p.x, p.z, NEXTBOT_R - 0.02, p.y || 0)) {
@@ -1000,6 +1033,7 @@ export class HostSim {
     h.vx = 0; h.vz = 0; h.vy = 0; h.sp = 0; h.y = this.groundY(h.x, h.z, h.y || 0); h.onGround = true;
     h.invuln = Math.max(h.invuln, DEATH_RESPAWN_SECONDS + 0.4);
     h.path = []; h.pathT = 0; h.flee = false; h.goal = null; h.goalT = 0; h.stall = 0;
+    h.hop = false; h.goalKind = ''; h.aimOrbId = 0; h.dodgeT = 0;
     this.emit('death', `${h.name} was caught by ${nb ? nb.name : 'the Nextbot'}`, h.x, h.z, 'death', h.id);
   }
 
@@ -1016,8 +1050,485 @@ export class HostSim {
   }
 
   // ---------- NPC human AI ----------
+  // Human bots use the same Source movement as a real player: full 320 u/s run, sharp ground turns,
+  // auto-bhop + air-strafing (holding SPACE and strafe-aiming builds speed above the Nextbot chase
+  // speed on open ground), lunge side-steps ("break its ankles"), slam spacing, open-space escapes,
+  // corner cutting, and team-spread core picks. They read only cues a player can read: Nextbot
+  // position and velocity, a lunge or a recovery, and the slam cooldown.
+
+  humanThreats(p) {
+    const py = p.y || 0;
+    const out = [];
+    for (const q of this.players.values()) {
+      if (q.kind !== 1) continue;
+      const dx = p.x - q.x, dz = p.z - q.z;
+      const d2 = Math.hypot(dx, dz);
+      const dy = Math.abs(py - (q.y || 0));
+      const d = Math.hypot(d2, dy);
+      const qvx = q.vx || 0, qvz = q.vz || 0;
+      const qs = Math.hypot(qvx, qvz);
+      out.push({
+        q, dx, dz, d2, dy, d, qvx, qvz, qs,
+        lunging: (q.lungeT || 0) > 0,
+        recovering: (q.recoverT || 0) > 0,
+        slamReady: this.time >= (this.cooldowns.get('slam:' + q.id) || 0),
+        lungeReady: this.time >= (this.cooldowns.get('lunge:' + q.id) || 0),
+        sameDeck: dy <= 1.95,
+      });
+    }
+    out.sort((a, b) => a.d - b.d);
+    return out;
+  }
+
+  // Straight dry, walkable line between two points (water-aware companion to lineClear).
+  humanLineDry(x1, z1, x2, z2, y, r = 0.45) {
+    const dx = x2 - x1, dz = z2 - z1;
+    const len = Math.hypot(dx, dz);
+    if (len < 0.01) return true;
+    if (!lineClear(x1, z1, x2, z2, r, y)) return false;
+    const m = getActiveMap();
+    if (!m || !m.waterAt) return true;
+    const n = Math.max(1, Math.ceil(len / 1.5));
+    for (let i = 1; i <= n; i++) {
+      const t = i / n;
+      if (this.humanDeepWater(x1 + dx * t, z1 + dz * t, y)) return false;
+    }
+    return true;
+  }
+
+  // Deep water (swimming depth) is slow and leads nowhere on foot: bots route around it.
+  humanDeepWater(x, z, y) {
+    const m = getActiveMap();
+    const wy = waterSurfaceAt(m, x, z);
+    if (wy == null) return false;
+    const mf = m && typeof m.floorAt === 'function' ? +m.floorAt(x, z, y) : y;
+    return wy - (Number.isFinite(mf) ? mf : y) >= 0.85;
+  }
+
+  // Free distance along a ray (up to len), sampled every `step` metres at the bot's floor level.
+  // Multi-level maps: a ray that runs off a deck / into a floor above is treated as blocked.
+  humanClear(p, dx, dz, len, r = 0.44, step = 0.5) {
+    const y = p.y || 0;
+    const m = getActiveMap();
+    const fa = m && typeof m.floorAt === 'function' ? m.floorAt : null;
+    const n = Math.max(1, Math.ceil(len / step));
+    for (let i = 1; i <= n; i++) {
+      const t = (i / n) * len;
+      const x = p.x + dx * t, z = p.z + dz * t;
+      if (!isFree(x, z, r, y)) return ((i - 1) / n) * len;
+      if (fa) {
+        const f = +fa(x, z, y);
+        if (!Number.isFinite(f) || f - y > 0.62 || y - f > 1.3) return ((i - 1) / n) * len;
+      }
+      if (m && m.waterAt && this.humanDeepWater(x, z, y)) return ((i - 1) / n) * len;
+    }
+    return len;
+  }
+
+  // A locker to duck into while hunted: close, reachable on foot before the chaser, with a
+  // visible team-mate still in the open (the Nextbot switches to them while we hide).
+  humanLockerEscape(p, threats) {
+    if (!LOCKERS.length || (p.lockerCD || 0) > 0) return null;
+    const near = threats[0];
+    if (!near || !near.sameDeck || near.d > 10.5) return null;
+    let mate = false;
+    for (const h of this.players.values()) {
+      if (h === p || h.kind !== 0 || h.dead || h.hidden >= 0) continue;
+      mate = true; break;
+    }
+    if (!mate) return null; // last human out: hiding only stalls the round
+    const py = p.y || 0;
+    let best = null, bestD = 15;
+    for (const l of LOCKERS) {
+      const d = dist2(p.x, p.z, l.frontX, l.frontZ);
+      if (d >= bestD) continue;
+      const ly = Number.isFinite(+l.y) ? +l.y : this.groundY(l.frontX, l.frontZ, py);
+      if (Math.abs(ly - py) > 1.6) continue;
+      let taken = false;
+      for (const q of this.players.values()) if (q !== p && q.hidden === l.id) { taken = true; break; }
+      if (taken) continue;
+      if (d > 1.6 && !this.humanLineDry(p.x, p.z, l.frontX, l.frontZ, py)) continue;
+      let ok = true;
+      for (const t of threats) {
+        if (!t.sameDeck) continue;
+        const dq = Math.hypot(l.frontX - t.q.x, l.frontZ - t.q.z);
+        if (dq < 4.4) { ok = false; break; }
+        // Running to the locker is only safe if we get there before the chaser (and it is not
+        // already close enough to lunge at us on the way).
+        if (t.d2 < 5.6 && d > 3.5) { ok = false; break; }
+        const v = t.lunging ? 12 : Math.min(11.0, Math.max(t.qs, 7.5));
+        if (d / 8.0 + 0.15 > (dq - 1.4) / v) { ok = false; break; }
+      }
+      if (!ok) continue;
+      best = l; bestD = d;
+    }
+    return best;
+  }
+
+  // Inside a locker: every Nextbot has lost us. Slip out once the heat has moved on, or at once
+  // when we are the last human in the open.
+  updateHiddenHuman(p, dt) {
+    p.hideT -= dt;
+    p.hop = false; p.vx = 0; p.vz = 0; p.sp = 0;
+    const l = LOCKERS[p.hidden];
+    if (!l) { p.hidden = -1; return; }
+    let mates = 0, nearOut = 99;
+    for (const q of this.players.values()) {
+      if (q.kind === 0 && !q.dead && q.hidden < 0) mates++;
+      if (q.kind === 1) nearOut = Math.min(nearOut, Math.hypot(l.outX - q.x, l.outZ - q.z, (q.y || 0) - (p.y || 0)));
+    }
+    if (p.hideT <= 0 && (nearOut > 5.5 || mates === 0 || p.hideT < -1.0)) {
+      this.botUnhide(p);
+      p.goal = null; p.goalT = 0; p.pathT = 0; p.flee = false; p.goalKind = ''; p.aimOrbId = 0;
+    }
+  }
+
+  // An open escape spot: cast 16 rays and take the farthest clear point on each (so the run is a
+  // straight dash, never a blind corner or a U-turn), then score those spots by distance from every
+  // Nextbot, room to move, and walls between the spot and the nearest chaser.
+  humanEscapeSpot(p, threats, minT, rMin, rMax, tries = 36, needLos = true) {
+    const py = p.y || 0;
+    const m = getActiveMap();
+    const dirs = 16;
+    const phase = Math.random() * Math.PI * 2;
+    let best = null, bestScore = -Infinity;
+    for (let i = 0; i < dirs; i++) {
+      const a = phase + (i / dirs) * Math.PI * 2;
+      const cx = Math.cos(a), cz = Math.sin(a);
+      let d = this.humanClear(p, cx, cz, rMax, 0.44, 0.6);
+      if (d < rMin) continue;
+      d = Math.min(d - 0.2, rMax);
+      const c = { x: p.x + cx * d, z: p.z + cz * d, y: py };
+      if (m && typeof m.floorAt === 'function') {
+        const fy = +m.floorAt(c.x, c.z, py);
+        if (!Number.isFinite(fy) || Math.abs(fy - py) > 1.2) continue;
+        c.y = fy;
+      }
+      if (this.humanDeepWater(c.x, c.z, py)) continue;
+      if (needLos && !this.humanLineDry(p.x, p.z, c.x, c.z, py)) continue;
+      const dSelf = d;
+      let minD = 80;
+      for (const t of threats) minD = Math.min(minD, Math.hypot(c.x - t.q.x, c.z - t.q.z, c.y - (t.q.y || 0)));
+      if (minD < minT) continue;
+      let open = 0;
+      for (let k = 0; k < 8; k++) {
+        const aa = k * 0.7853981633974483 + 0.3927;
+        if (isFree(c.x + Math.cos(aa) * 3.2, c.z + Math.sin(aa) * 3.2, 0.45, c.y)) open++;
+      }
+      if (open < 3) continue; // dead-end pocket or tight corner
+      // Walls between the spot and the nearest Nextbot buy routing time (and stop its lunge).
+      // A slam-ready chaser makes cover urgent: its dash into 4.3 m sits the human down for a slow.
+      let hidden = 0;
+      for (const t of threats) {
+        if (t.d < 26 && !lineClear(t.q.x, t.q.z, c.x, c.z, 0.5, t.q.y || 0)) hidden = 1;
+      }
+      const score = Math.min(minD, 30) * 1.35 + open * 0.75 + hidden * 3.5 - dSelf * 0.22 + Math.random() * 2.2;
+      if (score > bestScore) { bestScore = score; best = c; }
+    }
+    return best;
+  }
+
+  // Pick a goal and route: escape when hunted, otherwise the best safe core (or a nearby powerup).
+  planHumanBot(p, threats) {
+    const near = threats[0] || null;
+    // Team status: the last human alive cannot wait for safe cores any more (it must win alone).
+    let teamAlive = 0;
+    for (const h of this.players.values()) if (h.kind === 0 && !h.dead) teamAlive++;
+    const solo = teamAlive <= 1, thin = teamAlive === 2;
+    // Am I the Nextbot's target? It chases the closest visible human. React early when hunted,
+    // later when it is busy with a team-mate (it can switch if I get closer).
+    let hunted = false;
+    if (near && near.d < 19.5) {
+      let closest = Infinity;
+      for (const h of this.players.values()) {
+        if (h.kind !== 0 || h.dead || h.hidden >= 0) continue;
+        closest = Math.min(closest, Math.hypot(dist2(h.x, h.z, near.q.x, near.q.z), (h.y || 0) - (near.q.y || 0)));
+      }
+      hunted = near.d <= closest * 1.25 && near.d < 19;
+    }
+    let danger = false;
+    for (const t of threats) {
+      if (!t.sameDeck) continue;
+      // Stay outside the 6.2 m slam ring whenever the slam is ready (unless a shield can eat it).
+      const ring = (t.slamReady && p.shield <= 0) ? 10.5 : 8.0;
+      if (t.d < ring || t.lunging) { danger = true; break; }
+    }
+    const fleeing = hunted || danger || !!(p.flee && near && near.d < 15);
+
+    if (fleeing) {
+      // Keep the current escape route while it is still safe; otherwise pick a new open spot
+      // far from every Nextbot.
+      if (p.flee && p.goal && p.goalKind === 'flee' && p.goalT > 0) {
+        const dg = dist2(p.x, p.z, p.goal.x, p.goal.z);
+        let minD = 80;
+        for (const t of threats) minD = Math.min(minD, dist2(p.goal.x, p.goal.z, t.q.x, t.q.z));
+        if (dg > 2.2 && minD > 7.5) {
+          const path = p.path && p.path.length === 1 ? null : this.usablePath(p, p.goal.x, p.goal.z, p.goal.y);
+          if ((p.path && p.path.length === 1) || path) { p.path = path || p.path; p.pathT = rnd(0.25, 0.45); return; }
+        }
+      }
+      // Keep scoring while hunted: grab a core that is clear of every Nextbot, even while they
+      // chase us around a room (the local steering keeps them off us on the way).
+      {
+        const cands = [];
+        for (const o of this.orbs) {
+          if (this.humanDeepWater(o.x, o.z, o.y || 0)) continue;
+          const dMe = dist2(p.x, p.z, o.x, o.z);
+          if (dMe > (solo ? 400 : thin ? 60 : 30)) continue;
+          let minD = 80;
+          for (const t of threats) minD = Math.min(minD, Math.hypot(dist2(o.x, o.z, t.q.x, t.q.z), (o.y || 0) - (t.q.y || 0)));
+          if (minD < (solo ? 4.0 : thin ? 8.5 : 10.5)) continue;
+          let claimed = false;
+          for (const h of this.players.values()) {
+            if (h === p || h.kind !== 0 || h.dead || h.hidden >= 0) continue;
+            if (h.goalKind === 'orb' && h.aimOrbId === o.id && dist2(h.x, h.z, o.x, o.z) < dMe - 0.5) { claimed = true; break; }
+          }
+          if (claimed) continue;
+          const sc = -dMe + Math.min(minD, 24) * 1.1 - (p.goalKind === 'orb' && p.aimOrbId === o.id ? 3 : 0) + Math.random() * 1.2;
+          cands.push({ o, sc });
+        }
+        cands.sort((a, b) => b.sc - a.sc);
+        for (let i = 0; i < Math.min(3, cands.length); i++) {
+          const bo = cands[i].o;
+          const path = this.usablePath(p, bo.x, bo.z, bo.y);
+          if (path) {
+            p.flee = true; p.goal = bo; p.goalKind = 'orb'; p.aimOrbId = bo.id;
+            p.goalT = rnd(0.8, 1.2); p.path = path; p.pathT = rnd(0.28, 0.42);
+            return;
+          }
+        }
+      }
+      // A locker close by is the safest escape: duck in and the pack loses us.
+      const lk = this.humanLockerEscape(p, threats);
+      if (lk) {
+        const path = this.usablePath(p, lk.frontX, lk.frontZ, lk.y);
+        if (path) {
+          p.flee = true; p.goal = { x: lk.frontX, z: lk.frontZ, y: lk.y || 0, locker: lk.id };
+          p.goalKind = 'locker'; p.goalT = rnd(0.9, 1.3); p.path = path; p.pathT = rnd(0.22, 0.32); p.aimOrbId = 0;
+          return;
+        }
+      }
+      // Long clear runs first: a committed dash down a lane gives the hop chain room to build speed.
+      let c = this.humanEscapeSpot(p, threats, 11.0, 4, 52, 48, true);
+      if (!c) c = this.humanEscapeSpot(p, threats, 8.5, 3, 52, 36, true);
+      if (c) {
+        // Clear straight run: no route search needed.
+        p.flee = true; p.goal = c; p.goalKind = 'flee'; p.goalT = rnd(0.9, 1.4);
+        p.path = [{ x: c.x, z: c.z }]; p.pathT = rnd(0.22, 0.36); p.aimOrbId = 0;
+        return;
+      }
+      c = this.humanEscapeSpot(p, threats, 9.0, 4, 38, 30, false);
+      if (c) {
+        const path = this.usablePath(p, c.x, c.z, c.y);
+        if (path) {
+          p.flee = true; p.goal = c; p.goalKind = 'flee'; p.goalT = rnd(0.9, 1.4);
+          p.path = path; p.pathT = rnd(0.25, 0.42); p.aimOrbId = 0;
+          return;
+        }
+      }
+      if (p.goal && p.goalKind === 'flee') { p.pathT = 0.3; p.flee = true; return; }
+    }
+
+    // Collect: closest safe core that no closer team-mate is already going for.
+    const cands = [];
+    for (const o of this.orbs) {
+      if (this.humanDeepWater(o.x, o.z, o.y || 0)) continue;
+      const dMe = dist2(p.x, p.z, o.x, o.z);
+      let minD = 80;
+      for (const t of threats) minD = Math.min(minD, Math.hypot(dist2(o.x, o.z, t.q.x, t.q.z), (o.y || 0) - (t.q.y || 0)));
+      if (minD < (solo ? 4.0 : thin ? 8.5 : 11.5)) continue; // contested core: leave it
+      let claimed = false;
+      for (const h of this.players.values()) {
+        if (h === p || h.kind !== 0 || h.dead || h.hidden >= 0) continue;
+        if (h.goalKind === 'orb' && h.aimOrbId === o.id && dist2(h.x, h.z, o.x, o.z) < dMe - 0.5) { claimed = true; break; }
+      }
+      if (claimed) continue;
+      const score = -dMe + Math.min(minD, 24) * 1.5 - (p.goalKind === 'orb' && p.aimOrbId === o.id ? 3.0 : 0) + Math.random() * 1.8;
+      cands.push({ p: o, score, kind: 'orb', orbId: o.id });
+    }
+    // A powerup right under our nose is worth a detour.
+    for (const u of this.pups) {
+      if (Math.abs((u.y || 0) - (p.y || 0)) > 1.8) continue; // another deck
+      const dMe = dist2(p.x, p.z, u.x, u.z);
+      if (dMe > 12) continue;
+      let minD = 80;
+      for (const t of threats) minD = Math.min(minD, dist2(u.x, u.z, t.q.x, t.q.z));
+      if (minD < 12) continue;
+      const score = -dMe + 8 + (u.type === 'surge' ? 2.5 : 3) + Math.min(minD, 20) * 0.35
+        - (p.goalKind === 'pup' && p.aimOrbId === u.id ? 3 : 0);
+      cands.push({ p: u, score, kind: 'pup', orbId: u.id });
+    }
+    cands.sort((a, b) => b.score - a.score);
+    for (let i = 0; i < Math.min(4, cands.length); i++) {
+      const cnd = cands[i];
+      const path = this.usablePath(p, cnd.p.x, cnd.p.z, cnd.p.y);
+      if (path) {
+        p.flee = false; p.goal = cnd.p; p.goalKind = cnd.kind; p.aimOrbId = cnd.orbId;
+        p.goalT = rnd(0.9, 1.4); p.path = path; p.pathT = rnd(0.4, 0.65);
+        return;
+      }
+    }
+    // No safe core and not hunted: drift to a safe open spot and wait for a better spawn.
+    const c = this.humanEscapeSpot(p, threats, 9.0, 3, 22, 30, true);
+    if (c) {
+      p.flee = false; p.goal = c; p.goalKind = 'wait'; p.goalT = rnd(0.7, 1.2);
+      p.path = [{ x: c.x, z: c.z }]; p.pathT = rnd(0.28, 0.45); p.aimOrbId = 0;
+      return;
+    }
+    // Last resort: keep the old goal if any, else pick a random spot.
+    p.flee = false; p.goalT = 0.5; p.pathT = 0.3;
+    if (!p.goal) { p.goal = FLOOR_SPOTS.length ? FLOOR_SPOTS[(Math.random() * FLOOR_SPOTS.length) | 0] : { x: 0, z: 0 }; p.goalKind = 'wait'; }
+    p.path = this.usablePath(p, p.goal.x, p.goal.z, p.goal.y) || [{ x: p.goal.x, z: p.goal.z }];
+  }
+
+  // Local steering near Nextbots: try 16 directions, keep the one that is open, keeps a predicted
+  // gap to the Nextbot (or its lunge lane), and still heads toward the route.
+  steerHuman(p, threats, bx, bz, hasBase, baseW = 1.7, reckless = false) {
+    const spd = Math.max(HUMAN_RUN * (p.surge > 0 ? 1.42 : 1), Math.hypot(p.vx || 0, p.vz || 0));
+    const rel = [];
+    for (const t of threats) {
+      if (!t.sameDeck || t.d2 > 15) continue;
+      const prox = 1 - Math.min(1, t.d2 / 15);
+      let w = 1.1 + prox * 2.4;
+      if (t.lunging) w += 2.6;
+      if (t.slamReady && t.d2 < 10 && p.shield <= 0) w += 1.8;
+      if (t.recovering) w *= 0.8;
+      if (t.qs > 0.5 && (t.qvx * t.dx + t.qvz * t.dz) < 0) w *= 0.8;
+      // A bunched pack acts as one chaser, not four: do not let stacked bodies panic the steering.
+      for (const o of rel) {
+        if (Math.hypot(t.q.x - o.t.q.x, t.q.z - o.t.q.z) < 2.2) { w *= 0.3; break; }
+      }
+      // Last human alive: it must still take cores to win, so it takes more risk.
+      if (reckless) w *= 0.3;
+      rel.push({ t, w, ux: t.d2 > 0.01 ? t.dx / t.d2 : 1, uz: t.d2 > 0.01 ? t.dz / t.d2 : 0 });
+    }
+    const N = 16;
+    let bestX = bx, bestZ = bz, bestScore = -Infinity;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      const cx = Math.cos(a), cz = Math.sin(a);
+      const needC = Math.min(2.2, 0.85 + spd * 0.13); // room to turn at this speed
+      const nearC = this.humanClear(p, cx, cz, 2.6, 0.44, 0.45);
+      if (nearC < needC) continue;
+      let score = Math.min(nearC, 2.6) * 1.5;
+      score += Math.min(this.humanClear(p, cx, cz, 7.0, 0.44, 0.6), 7.0) * 0.42;
+      if (hasBase) score += (cx * bx + cz * bz) * baseW;
+      for (const r of rel) {
+        const t = r.t;
+        score += (cx * r.ux + cz * r.uz) * r.w * 1.25;
+        const slamThreat = t.slamReady && p.shield <= 0 && t.d2 < 15;
+        const tau = t.lunging ? 0.4 : slamThreat ? 0.5 : 0.28;
+        const qpx = t.q.x + t.qvx * tau, qpz = t.q.z + t.qvz * tau;
+        const mx = p.x + cx * spd * tau, mz = p.z + cz * spd * tau;
+        let gap = Math.hypot(mx - qpx, mz - qpz);
+        if (!t.lunging && !t.recovering) gap = Math.max(0, gap - t.qs * tau * 0.45);
+        // Comfort gap: stay well outside the slam ring (6.2 m) when it is ready, and never hug it.
+        const gapCap = (t.slamReady && p.shield <= 0) ? 9.6 : 7.6;
+        score += (Math.min(gap, gapCap) - gapCap) * r.w * 1.0;
+        score += (Math.min(gap, 4.0) - 2.0) * r.w * 0.5;
+        // Never pick a line that walks through its body.
+        const bd = Math.hypot(p.x + cx * 2.2 - t.q.x, p.z + cz * 2.2 - t.q.z);
+        if (bd < 2.4) score -= (2.4 - bd) * r.w * 2.2;
+      }
+      if (score > bestScore) { bestScore = score; bestX = cx; bestZ = cz; }
+    }
+    if (bestScore === -Infinity) return { x: bx, z: bz };
+    return { x: bestX, z: bestZ };
+  }
+
+  // Hop only where it is safe: flat, open ground with no stairs, ledges or water in the next few
+  // metres. Airborne movers cannot step up, so ramps and stairs are run on foot.
+  humanCanHop(p, dx, dz) {
+    const m = getActiveMap();
+    const y = p.y || 0;
+    const v = Math.hypot(p.vx || 0, p.vz || 0);
+    // Land before a corner or the goal: a hop takes about half a second to come down, and the
+    // last metres need sharp ground steering to hit a core (1.2 m pickup) or make a turn.
+    const stopD = 3.0 + v * 0.42;
+    if (p.path && p.path.length > 1) {
+      const w0 = p.path[0], w1 = p.path[1];
+      const dW = Math.hypot(w0.x - p.x, w0.z - p.z);
+      const nx = w1.x - w0.x, nz = w1.z - w0.z;
+      const nl = Math.hypot(nx, nz) || 1;
+      if (dW < stopD && (dx * nx + dz * nz) / nl < 0.92) return false;
+    } else if (p.path && p.path.length === 1) {
+      const w0 = p.path[0];
+      if (Math.hypot(w0.x - p.x, w0.z - p.z) < stopD) return false;
+    }
+    // Air-strafing turns on a radius of about v^2 / 22.8 m, so a fast hop needs a long clear run
+    // ahead; in tight rooms the bots stay on foot and turn on a dime instead of eating a wall.
+    const turnR = (Math.max(v, 6) * Math.max(v, 6)) / 22.8;
+    const needWish = Math.min(13, 2.0 + turnR * 0.9);
+    const lenW = Math.max(3.0, needWish + 0.5);
+    if (this.humanClear(p, dx, dz, lenW, 0.44, 0.5) < needWish) return false;
+    if (v > 2.2) {
+      const ux = p.vx / v, uz = p.vz / v;
+      const needVel = Math.min(13, 1.2 + turnR * 0.8);
+      const lenV = Math.max(2.4, needVel + 0.5);
+      if (this.humanClear(p, ux, uz, lenV, 0.44, 0.5) < needVel) return false;
+    }
+    const w = waterSurfaceAt(m, p.x, p.z);
+    if (w != null && w - y > 0.2) return false;
+    if (m && typeof m.floorAt === 'function') {
+      const sx = -dz, sz = dx;
+      for (const [f, s] of [[2.4, 0], [1.5, 1.5], [1.5, -1.5]]) {
+        const fv = +m.floorAt(p.x + dx * f + sx * s, p.z + dz * f + sz * s, y);
+        if (!Number.isFinite(fv) || Math.abs(fv - y) > 0.22) return false;
+      }
+      const w2 = waterSurfaceAt(m, p.x + dx * 2.6, p.z + dz * 2.6);
+      if (w2 != null && w2 - y > 0.05) return false;
+    }
+    return true;
+  }
+
+  // Source movement for a bot: auto-bhop (hold SPACE) with bang-bang air-strafing toward the wish
+  // direction. Air acceleration is capped by addspeed, so aiming slightly past perpendicular to
+  // the velocity turns on a dime and adds ~0.76 m/s each tick: speed climbs while on route.
+  moveHumanBot(p, dt, dx, dz, noHop) {
+    const dir = Math.hypot(dx, dz);
+    if (dir < 0.01) {
+      p.hop = false;
+      stepHuman(p, dt, 0, 0, { base: HUMAN_RUN, surge: p.surge > 0, slow: p.slow > 0, jump: false });
+      return;
+    }
+    let wx = dx / dir, wz = dz / dir, jump = false;
+    const v = Math.hypot(p.vx || 0, p.vz || 0);
+    // Cruising for cores: keep the hop chain under control (~12 m/s); hunted bots do not cap.
+    const capped = !p.flee && !p.dodgeT && v > 13.5;
+    const wantHop = !noHop && !capped && this.humanCanHop(p, wx, wz);
+    if (p.onGround) {
+      if (wantHop && v > 6.0) { jump = true; p.hop = true; }
+      else p.hop = false;
+    }
+    if (!p.onGround && p.hop) {
+      jump = wantHop;
+      const vs = Math.hypot(p.vx || 0, p.vz || 0);
+      if (vs > 1.2) {
+        const ux = p.vx / vs, uz = p.vz / vs;
+        const err = wrapPi(Math.atan2(wz, wx) - Math.atan2(uz, ux));
+        const side = err > 0 ? 1 : -1;
+        wx = -uz * side; wz = ux * side;
+        if (Math.abs(err) > 2.0) jump = false; // nearly backwards: land and turn on foot
+      }
+    }
+    stepHuman(p, dt, wx, wz, { base: HUMAN_RUN, surge: p.surge > 0, slow: p.slow > 0, jump });
+  }
+
   updateHumanBot(p, dt) {
     if (p.dead) { p.vx = 0; p.vz = 0; p.sp = 0; return; }
+    if (p.hidden >= 0) { this.updateHiddenHuman(p, dt); return; }
+    if (p.goalKind === 'locker' && p.goal && p.goal.locker != null) {
+      const lk = p.goal;
+      if ((p.y || 0) - (lk.y || 0) < 2.0 && dist2(p.x, p.z, lk.x, lk.z) < 2.3) {
+        let mate = false;
+        for (const h of this.players.values()) if (h !== p && h.kind === 0 && !h.dead && h.hidden < 0) { mate = true; break; }
+        if (mate && this.botHide(p, lk.locker)) {
+          p.hideT = rnd(1.0, 1.8);
+          p.goal = null; p.goalT = 0; p.path = []; p.pathT = 0; p.flee = false; p.goalKind = '';
+          return;
+        }
+      }
+    }
     // Rescue: if a bot ends up wedged inside geometry or a sealed gap, steer straight to the nearest
     // free cell instead of standing still for the rest of the round.
     if (isFree(p.x, p.z, 0.3, p.y || 0)) p.rescueT = 0;
@@ -1036,173 +1547,113 @@ export class HostSim {
       }
       if (best) {
         const ex = best.x - p.x, ez = best.z - p.z, el = Math.hypot(ex, ez) || 1;
-        stepHuman(p, dt, ex / el, ez / el, { base: HUMAN_BOT_FLEE, surge: false, slow: false, jump: false });
+        stepHuman(p, dt, ex / el, ez / el, { base: HUMAN_RUN, surge: false, slow: false, jump: false });
         return;
       }
     }
-    p.pathT -= dt;
-    p.goalT -= dt;
-    if (p.dodgeCD > 0) p.dodgeCD = Math.max(0, p.dodgeCD - dt);
-    if (p.pathT <= 0 || !p.path || p.path.length === 0) {
-      p.pathT = p.flee ? rnd(0.6, 0.9) : rnd(0.35, 0.6);
-      this.planHumanBot(p);
-    }
-    // Drop an orb route at once when a Nextbot shows up close.
-    if (!p.flee && p.pathT > 0.1) {
-      for (const q of this.players.values()) {
-        if (q.kind !== 1 || q.dead) continue;
-        if (Math.hypot(dist2(p.x, p.z, q.x, q.z), (q.y || 0) - (p.y || 0)) < 13) { p.pathT = 0; this.planHumanBot(p); break; }
-      }
-    }
-    while (p.path.length > 1 && dist2(p.x, p.z, p.path[0].x, p.path[0].z) < 0.55) p.path.shift();
-    let dx = 0, dz = 0;
-    if (p.path.length) {
-      const wp = p.path[0];
-      const ddx = wp.x - p.x, ddz = wp.z - p.z;
-      const len = Math.hypot(ddx, ddz);
-      if (len > 0.05) { dx = ddx / len; dz = ddz / len; }
-      if (len < 0.45) p.path.shift();
-    }
-    // Weave: read a charging Nextbot's velocity and step off its line. A dash cannot turn, so the
-    // Nextbot flies past ("break its ankles") and needs its recovery window to turn back.
+    p.pathT -= dt; p.goalT -= dt;
     if (p.dodgeT > 0) p.dodgeT = Math.max(0, p.dodgeT - dt);
-    if (p.dodgeT <= 0 && !(p.dodgeCD > 0)) {
-      for (const q of this.players.values()) {
-        if (q.kind !== 1 || q.dead) continue;
-        const rx = p.x - q.x, rz = p.z - q.z;
-        const d = Math.hypot(rx, rz, (p.y || 0) - (q.y || 0));
-        if (d > 9.5 || d < 0.25) continue;
-        const qs = Math.hypot(q.vx || 0, q.vz || 0);
-        const lunging = (q.lungeT || 0) > 0;
-        const closing = qs > 3.5 && ((q.vx || 0) * rx + (q.vz || 0) * rz) / (Math.max(0.01, Math.hypot(rx, rz)) * qs) > 0.55;
-        if (!lunging && !(closing && d < 6.5)) continue;
-        const vx = lunging ? (q.vx || 0) : rx, vz = lunging ? (q.vz || 0) : rz;
-        const vl = Math.hypot(vx, vz) || 1;
-        let sx = -vz / vl, sz = vx / vl;
-        if (!isFree(p.x + sx * 1.8, p.z + sz * 1.8, 0.46, p.y || 0)) { sx = -sx; sz = -sz; }
-        if (!isFree(p.x + sx * 1.8, p.z + sz * 1.8, 0.46, p.y || 0)) { sx = rx / Math.max(0.01, d); sz = rz / Math.max(0.01, d); }
-        p.dodgeX = sx; p.dodgeZ = sz; p.dodgeT = 0.42; p.dodgeCD = 0.85; p.stall = 0;
-        break;
+    if (p.dodgeCD > 0) p.dodgeCD = Math.max(0, p.dodgeCD - dt);
+    if (p.lockerCD > 0) p.lockerCD = Math.max(0, p.lockerCD - dt);
+    const threats = this.humanThreats(p);
+    const near = threats[0] || null;
+    // Re-plan on the timer, or at once when a Nextbot comes close or our core disappears.
+    let replan = p.pathT <= 0 || !p.goal || p.goalT <= 0 || !p.path || p.path.length === 0;
+    if (!replan && p.goalKind === 'orb') {
+      let live = false;
+      for (const o of this.orbs) if (o.id === p.aimOrbId) { live = true; break; }
+      if (!live) replan = true;
+    }
+    if (!replan && p.goalKind === 'pup') {
+      let live = false;
+      for (const u of this.pups) if (u.id === p.aimOrbId) { live = true; break; }
+      if (!live) replan = true;
+    }
+    if (!replan && near && near.sameDeck && ((near.d < 10 && !p.flee) || (near.d < 7.5 && near.lunging))) replan = true;
+    if (replan) this.planHumanBot(p, threats);
+
+    // Path following: drop reached waypoints and cut corners we can see past.
+    const ey = p.y || 0;
+    while (p.path.length > 1 && dist2(p.x, p.z, p.path[0].x, p.path[0].z) < 0.65) p.path.shift();
+    while (p.path.length > 1 && lineClear(p.x, p.z, p.path[1].x, p.path[1].z, 0.44, ey)) p.path.shift();
+    let dx = 0, dz = 0;
+    const wp = p.path.length ? p.path[0] : p.goal;
+    if (wp) {
+      const ex = wp.x - p.x, ez = wp.z - p.z, el = Math.hypot(ex, ez);
+      if (el > 0.05) { dx = ex / el; dz = ez / el; }
+    }
+
+    // Lunge dodge: a committed dash can barely steer (and recovery is slow to turn). Step off
+    // its line and keep moving sideways until it has gone past, then run again.
+    for (const t of threats) {
+      if (!t.sameDeck || t.d2 > 14 || t.qs < 2) continue;
+      if (!t.lunging && !(t.recovering && t.qs > 4.5)) continue;
+      const ux = t.qvx / t.qs, uz = t.qvz / t.qs;
+      const along = t.dx * ux + t.dz * uz;
+      if (along < -0.7) continue;                 // it already went past us
+      const lat = -t.dx * uz + t.dz * ux;
+      if (Math.abs(lat) > 3.0) continue;          // this lunge is going to miss
+      let ex, ez;
+      if (Math.abs(lat) > 0.3) {
+        const side = lat >= 0 ? 1 : -1;
+        ex = -uz * side; ez = ux * side;
+      } else {
+        // Dead ahead: keep the drift we already have, else take the more open side.
+        const vl = (p.vx || 0) * -uz + (p.vz || 0) * ux;
+        let side;
+        if (Math.abs(vl) > 1.2) side = vl >= 0 ? 1 : -1;
+        else side = this.humanClear(p, -uz, ux, 3.0, 0.42, 0.45) >= this.humanClear(p, uz, -ux, 3.0, 0.42, 0.45) ? 1 : -1;
+        ex = -uz * side; ez = ux * side;
+      }
+      if (this.humanClear(p, ex, ez, 3.0, 0.42, 0.45) < 2.0 && Math.abs(lat) < 0.9) {
+        const ox = -ex, oz = -ez;
+        if (this.humanClear(p, ox, oz, 3.0, 0.42, 0.45) >= 1.3) { ex = ox; ez = oz; }
+      }
+      if (this.humanClear(p, ex, ez, 3.0, 0.42, 0.45) >= 1.3) {
+        p.dodgeX = ex; p.dodgeZ = ez; p.dodgeT = 0.22;
+      }
+      break;
+    }
+    let nearThreatD = 99;
+    for (const t of threats) if (t.sameDeck && t.d < nearThreatD) nearThreatD = t.d;
+    if (p.dodgeT > 0) {
+      dx = p.dodgeX; dz = p.dodgeZ;
+    } else if (nearThreatD < 11.5) {
+      // Chasing a core while hunted: commit to the route more, or a trailing pack turns every run
+      // into an endless circling stand-off. The last human alive has to be bolder still.
+      let solo = false;
+      if (p.flee && p.goalKind === 'orb') {
+        let alive = 0;
+        for (const h of this.players.values()) if (h.kind === 0 && !h.dead) alive++;
+        solo = alive <= 1;
+      }
+      const bw = (p.flee && p.goalKind === 'orb') ? (solo ? 6.0 : 2.9) : 1.7;
+      const st = this.steerHuman(p, threats, dx, dz, dx !== 0 || dz !== 0, bw, solo);
+      dx = st.x; dz = st.z;
+    }
+    let noHop = p.dodgeT > 0 || nearThreatD < 3.6;
+    // Stay on the ground while a lunge could reach us: a hop lasts about half a second and a
+    // grounded side-step is what beats a lunge. Do not take off if a lunge-ready Nextbot will be
+    // inside lunge range (8.2 m) before we land.
+    if (!noHop) {
+      const pvx = p.vx || 0, pvz = p.vz || 0;
+      for (const t of threats) {
+        if (!t.sameDeck || t.d2 > 30) continue;
+        const ux = t.d2 > 0.01 ? t.dx / t.d2 : 1, uz = t.d2 > 0.01 ? t.dz / t.d2 : 0;
+        if (t.lunging) { noHop = true; break; }
+        if ((t.d2 <= 6.5 && t.qs > 3) || (t.d2 <= 8.5 && t.lungeReady)) { noHop = true; break; }
+        const closing = (t.qvx - pvx) * ux + (t.qvz - pvz) * uz; // > 0 while the gap shrinks
+        if (closing <= 0.1) continue;
+        // It will be at point-blank before we come down: a hop cannot turn or stop in time.
+        if ((t.d2 - 6.0) / closing < 0.55) { noHop = true; break; }
+        if (t.lungeReady && (t.d2 - 8.5) / closing < 0.62) { noHop = true; break; }
       }
     }
-    if (p.dodgeT > 0) {
-      dx = dx * 0.1 + p.dodgeX * 1.3;
-      dz = dz * 0.1 + p.dodgeZ * 1.3;
-      const dl = Math.hypot(dx, dz) || 1;
-      dx /= dl; dz /= dl;
-    }
+    this.moveHumanBot(p, dt, dx, dz, noHop);
     if (p.flee) p.stall += dt; else p.stall = 0;
-    stepHuman(p, dt, dx, dz, {
-      base: (p.flee || p.dodgeT > 0) ? HUMAN_BOT_FLEE : HUMAN_BOT_RUN, surge: p.surge > 0, slow: p.slow > 0, jump: false,
-    });
-    if (p.flee && Math.hypot(p.vx, p.vz) < 1.0 && p.stall > 0.45) {
+    if (p.flee && Math.hypot(p.vx, p.vz) < 1.0 && p.stall > 0.4) {
       p.stall = 0; p.goal = null; p.goalT = 0; p.pathT = 0;
     }
-  }
-
-  planHumanBot(p) {
-    const threats = [];
-    let nearest = null, nd = Infinity;
-    for (const q of this.players.values()) {
-      if (q.kind !== 1) continue;
-      const d = dist2(p.x, p.z, q.x, q.z);
-      threats.push(q);
-      if (d < nd) { nd = d; nearest = q; }
-    }
-    const fleeing = !!nearest && nd < 16.5;
-    let goal = null;
-
-    if (fleeing) {
-      // Keep the current escape route unless it became dangerous or was reached.
-      if (p.flee && p.goal && p.goalT > 0) {
-        const dg = dist2(p.x, p.z, p.goal.x, p.goal.z);
-        let minT = 30;
-        for (const t of threats) minT = Math.min(minT, dist2(p.goal.x, p.goal.z, t.x, t.z));
-        if (dg > 2.0 && minT > 7.5) goal = p.goal;
-      }
-      if (!goal) {
-        let bestScore = -Infinity;
-        for (let i = 0; i < 34; i++) {
-          const c = FLOOR_SPOTS[(Math.random() * FLOOR_SPOTS.length) | 0];
-          const dSelf = Math.hypot(c.x - p.x, c.z - p.z);
-          if (dSelf < 5 || dSelf > 26) continue;
-          let minT = 30;
-          for (const t of threats) minT = Math.min(minT, dist2(c.x, c.z, t.x, t.z));
-          if (minT < 8.5) continue;
-          const score = minT * 1.45 + Math.min(dSelf, 16) * 0.15 + Math.random() * 1.5;
-          if (score > bestScore) { bestScore = score; goal = c; }
-        }
-        if (!goal) {
-          let far = 0;
-          for (let i = 0; i < 10; i++) {
-            const c = FLOOR_SPOTS[(Math.random() * FLOOR_SPOTS.length) | 0];
-            let minT = 30;
-            for (const t of threats) minT = Math.min(minT, dist2(c.x, c.z, t.x, t.z));
-            if (minT > far) { far = minT; goal = c; }
-          }
-        }
-        p.goalT = rnd(1.5, 2.2);
-      }
-    }
-    if (!goal) {
-      let bestScore = -Infinity;
-      for (const o of this.orbs) {
-        const d = dist2(p.x, p.z, o.x, o.z);
-        let minT = 30;
-        for (const t of threats) minT = Math.min(minT, dist2(o.x, o.z, t.x, t.z));
-        if (minT < 7.2) continue;
-        const score = -d + Math.min(minT, 16) * 1.35 + Math.random() * 2.0;
-        if (score > bestScore) { bestScore = score; goal = o; }
-      }
-      if (!goal) {
-        for (const u of this.pups) {
-          const d = dist2(p.x, p.z, u.x, u.z);
-          if (d < 9 && nd > 12) { goal = u; break; }
-        }
-      }
-      if (!goal) {
-        let bestScore = -Infinity;
-        for (let i = 0; i < 16; i++) {
-          const c = FLOOR_SPOTS[(Math.random() * FLOOR_SPOTS.length) | 0];
-          const dSelf = Math.hypot(c.x - p.x, c.z - p.z);
-          if (dSelf < 3 || dSelf > 14) continue;
-          let minT = 30;
-          for (const t of threats) minT = Math.min(minT, dist2(c.x, c.z, t.x, t.z));
-          const score = minT + Math.random() * 2;
-          if (score > bestScore) { bestScore = score; goal = c; }
-        }
-      }
-    }
-    if (!goal) goal = FLOOR_SPOTS.length ? FLOOR_SPOTS[(FLOOR_SPOTS.length * 0.5) | 0] : { x: 0, z: 0 };
-    p.flee = fleeing;
-    p.goal = goal;
-    if (!fleeing) p.goalT = rnd(1.0, 1.6);
-    let path = this.usablePath(p, goal.x, goal.z, goal.y);
-          if (!path) {
-        // Goal is unreachable (blocked or sealed deck): fall back to a nearby reachable free spot.
-        let best = null, bestScore = -Infinity;
-        // If the area has no usable route at all (nav gap), keep walking toward the goal and slide
-        // along walls: stepHuman's collision handling gets a bot out of most pockets.
-        path = [{ x: goal.x, z: goal.z }];
-        p.goalT = 0.8;
-      for (let i = 0; i < 28; i++) {
-        const c = FLOOR_SPOTS[(Math.random() * FLOOR_SPOTS.length) | 0];
-        const d = Math.hypot(c.x - p.x, c.z - p.z);
-        if (d < 2 || d > 16) continue;
-        if (Math.abs((c.y || 0) - (p.y || 0)) > 2.4) continue;
-        const cy = c.y ?? (p.y || 0);
-        if (!isFree(c.x, c.z, 0.45, cy)) continue;
-        let minT = 30;
-        if (fleeing) for (const t of threats) minT = Math.min(minT, dist2(c.x, c.z, t.x, t.z));
-        if (fleeing && minT < 6.5) continue;
-        const candPath = this.usablePath(p, c.x, c.z, c.y);
-        if (!candPath) continue;
-        const sc = (fleeing ? minT : 0) - d * 0.05 + Math.random();
-        if (sc > bestScore) { bestScore = sc; best = { c, candPath }; }
-      }
-      if (best) { goal = best.c; path = best.candPath; p.goal = goal; }
-    }
-    p.path = path;
   }
 
   // ---------- NPC Nextbot AI ----------
@@ -1394,6 +1845,7 @@ export class HostSim {
       p.lastSeen = Date.now();
       p.path = []; p.pathT = 0; p.flee = false; p.goal = null; p.goalT = 0; p.dodgeT = 0; p.stun = 0;
       p.recoverT = 0; p.dodgeCD = 0; p.stuckT = 0; p.flankSide = Math.random() < 0.5 ? 1 : -1;
+      p.hop = false; p.goalKind = ''; p.aimOrbId = 0; p.rescueT = 0; p.hideT = 0; p.lockerCD = 0;
       if (p.isBot) {
         if (p.kind === 1) {
           p.invuln = 0;
