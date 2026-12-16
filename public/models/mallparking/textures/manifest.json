@@ -1,0 +1,2254 @@
+{
+ "?.vmt": {
+  "color": "#7f7f7f",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "default_gray.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "procedural": true,
+  "roughness": 0.88
+ },
+ "materials/brick/brickwall001a": {
+  "color": "#5d4e44",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "brick_brickwall001a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/brick/brickwall001a.vtf"
+ },
+ "materials/building_template/building_template007f": {
+  "color": "#b2aea3",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "building_template_building_template007f.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.88,
+  "source": "source/hl2e/materials/building_template/building_template007f.vtf"
+ },
+ "materials/concrete/concrete_floor_10": {
+  "color": "#85837f",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concrete_floor_10.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "gm_mallparking/concrete/concrete_floor_10.vtf"
+ },
+ "materials/concrete/concreteceiling001a": {
+  "color": "#878785",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concreteceiling001a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concreteceiling001a.vtf"
+ },
+ "materials/concrete/concreteceiling003a": {
+  "color": "#b4b5ad",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concreteceiling003a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concreteceiling003a.vtf"
+ },
+ "materials/concrete/concretefloor026a": {
+  "color": "#716d6a",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretefloor026a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretefloor026a.vtf"
+ },
+ "materials/concrete/concretefloor038c": {
+  "color": "#58544d",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretefloor038c.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "via": "css/materials/concrete/concretefloor038b.vtf"
+ },
+ "materials/concrete/concretestair005a": {
+  "color": "#544f49",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretestair005a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretestair005a.vtf"
+ },
+ "materials/concrete/concretestair006a": {
+  "color": "#35312e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretestair006a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretestair006a.vtf"
+ },
+ "materials/concrete/concretewall002a": {
+  "color": "#5f5d51",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall002a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/css/materials/concrete/concretewall002a.vtf"
+ },
+ "materials/concrete/concretewall002b": {
+  "color": "#6a6760",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall002b.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretewall002b.vtf"
+ },
+ "materials/concrete/concretewall008a": {
+  "color": "#4c4944",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall008a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretewall008a.vtf"
+ },
+ "materials/concrete/concretewall008b": {
+  "color": "#6f685e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall008b.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretewall008b.vtf"
+ },
+ "materials/concrete/concretewall010a": {
+  "color": "#a4a7a3",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall010a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretewall010a.vtf"
+ },
+ "materials/concrete/concretewall010c": {
+  "color": "#979995",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall010c.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretewall010c.vtf"
+ },
+ "materials/concrete/concretewall020a": {
+  "color": "#9a9992",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall020a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretewall020a.vtf"
+ },
+ "materials/concrete/concretewall022a": {
+  "color": "#979994",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall022a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretewall022a.vtf"
+ },
+ "materials/concrete/concretewall023c": {
+  "color": "#8c8982",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall023c.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretewall023c.vtf"
+ },
+ "materials/concrete/concretewall032a": {
+  "color": "#888882",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall032a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretewall032a.vtf"
+ },
+ "materials/concrete/concretewall041a": {
+  "color": "#b6bab7",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall041a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretewall041a.vtf"
+ },
+ "materials/concrete/concretewall041b": {
+  "color": "#afb0ac",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall041b.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/css/materials/concrete/concretewall041b.vtf"
+ },
+ "materials/concrete/concretewall041c": {
+  "color": "#b4b7b5",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall041c.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/css/materials/concrete/concretewall041c.vtf"
+ },
+ "materials/concrete/concretewall041d": {
+  "color": "#adada9",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall041d.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/css/materials/concrete/concretewall041d.vtf"
+ },
+ "materials/concrete/concretewall061a": {
+  "color": "#6b6661",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall061a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretewall061a.vtf"
+ },
+ "materials/concrete/concretewall061b": {
+  "color": "#615950",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall061b.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretewall061b.vtf"
+ },
+ "materials/concrete/concretewall064a": {
+  "color": "#a2a09a",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall064a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretewall064a.vtf"
+ },
+ "materials/concrete/concretewall064b": {
+  "color": "#87847c",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall064b.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretewall064b.vtf"
+ },
+ "materials/concrete/concretewall064c": {
+  "color": "#919089",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall064c.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretewall064c.vtf"
+ },
+ "materials/concrete/concretewall064d": {
+  "color": "#99968f",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall064d.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretewall064d.vtf"
+ },
+ "materials/concrete/concretewall065b": {
+  "color": "#5d564e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "concrete_concretewall065b.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/concrete/concretewall065b.vtf"
+ },
+ "materials/custommat/graffiti004": {
+  "color": "#80868e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "custommat_graffiti004.png",
+  "metalness": 0.0,
+  "opacity": 0.99,
+  "roughness": 0.9,
+  "source": "gm_mallparking/custommat/graffiti004.vtf"
+ },
+ "materials/custommat/powershields": {
+  "color": "#c5c6cc",
+  "emissive": "#3aa8ff",
+  "emissiveIntensity": 0.7,
+  "file": "custommat_powershields.png",
+  "metalness": 0.2,
+  "opacity": 1.0,
+  "roughness": 0.3,
+  "source": "gm_mallparking/custommat/powershields.vtf"
+ },
+ "materials/decals/decalwire002a": {
+  "color": "#868579",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "decals_decalwire002a.png",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/decals/decalwire002a.vtf"
+ },
+ "materials/decals/hr_decals/plaster_stain_1": {
+  "color": "#534e4d",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "decals_hr_decals_plaster_stain_1.png",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "gm_mallparking/decals/hr_decals/plaster_stain_1.vtf"
+ },
+ "materials/decals/hr_decals/plaster_stain_8": {
+  "color": "#4f4d40",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "decals_hr_decals_plaster_stain_8.png",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "gm_mallparking/decals/hr_decals/plaster_stain_8.vtf"
+ },
+ "materials/decals/hr_decals/plaster_stain_9": {
+  "color": "#616060",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "decals_hr_decals_plaster_stain_9.png",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "gm_mallparking/decals/hr_decals/plaster_stain_9.vtf"
+ },
+ "materials/dev/dev_measurecolorscale01": {
+  "color": "#4f4641",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "dev_dev_measurecolorscale01.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.88,
+  "via": "csgo/materials/dev/dev_measurecolorscale.vtf"
+ },
+ "materials/glass/glasswindow031b": {
+  "color": "#878883",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "glass_glasswindow031b.jpg",
+  "metalness": 0.05,
+  "opacity": 0.42,
+  "roughness": 0.08,
+  "source": "source/hl2e/materials/glass/glasswindow031b.vtf"
+ },
+ "materials/glass/glasswindowbreak070a": {
+  "color": "#707871",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "glass_glasswindowbreak070a.png",
+  "metalness": 0.05,
+  "opacity": 0.85,
+  "roughness": 0.08,
+  "source": "source/css/materials/glass/glasswindowbreak070a.vtf"
+ },
+ "materials/glass/reflectiveglass001": {
+  "color": "#292e31",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "glass_reflectiveglass001.png",
+  "metalness": 0.25,
+  "opacity": 0.55,
+  "roughness": 0.04,
+  "via": "hl2e/materials/glass/reflectiveglass002.vtf"
+ },
+ "materials/halflife/black": {
+  "color": "#000000",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "halflife_black.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.88,
+  "source": "source/hl2e/materials/halflife/black.vtf"
+ },
+ "materials/lights/storefrontlight1": {
+  "color": "#a6ad92",
+  "emissive": "#ffffff",
+  "emissiveIntensity": 1.5,
+  "file": "lights_storefrontlight1.png",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.4,
+  "source": "gm_mallparking/lights/storefrontlight1.vtf"
+ },
+ "materials/metal/citadel_metalwall060a": {
+  "color": "#33322e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_citadel_metalwall060a.jpg",
+  "metalness": 0.45,
+  "opacity": 1.0,
+  "roughness": 0.5,
+  "via": "metal/metalwall060a"
+ },
+ "materials/metal/metalceiling005a": {
+  "color": "#9ea0a4",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalceiling005a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metalceiling005a.vtf"
+ },
+ "materials/metal/metaldoor004a": {
+  "color": "#6c6d69",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metaldoor004a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metaldoor004a.vtf"
+ },
+ "materials/metal/metaldoor008a": {
+  "color": "#474842",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metaldoor008a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metaldoor008a.vtf"
+ },
+ "materials/metal/metaldoor009a": {
+  "color": "#304e67",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metaldoor009a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metaldoor009a.vtf"
+ },
+ "materials/metal/metaldoor010a": {
+  "color": "#5c5c58",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metaldoor010a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metaldoor010a.vtf"
+ },
+ "materials/metal/metaldoor011a": {
+  "color": "#5a5a55",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metaldoor011a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metaldoor011a.vtf"
+ },
+ "materials/metal/metaldoor013a": {
+  "color": "#7c7e78",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metaldoor013a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metaldoor013a.vtf"
+ },
+ "materials/metal/metaldoor017a": {
+  "color": "#919591",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metaldoor017a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "gm_mallparking/metal/metaldoor017a.vtf"
+ },
+ "materials/metal/metaldoor029a": {
+  "color": "#75726e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metaldoor029a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metaldoor029a.vtf"
+ },
+ "materials/metal/metaldoor032a": {
+  "color": "#737673",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metaldoor032a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metaldoor032a.vtf"
+ },
+ "materials/metal/metaldoor053a": {
+  "color": "#676461",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metaldoor053a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metaldoor053a.vtf"
+ },
+ "materials/metal/metaldoor063a": {
+  "color": "#46403e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metaldoor063a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metaldoor063a.vtf"
+ },
+ "materials/metal/metalfloor003a": {
+  "color": "#676562",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalfloor003a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metalfloor003a.vtf"
+ },
+ "materials/metal/metalgate001a": {
+  "color": "#424442",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalgate001a.png",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metalgate001a.vtf"
+ },
+ "materials/metal/metalgrate013a2": {
+  "color": "#656661",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalgrate013a2.png",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "via": "hl2e/materials/metal/metalgrate013a.vtf"
+ },
+ "materials/metal/metalgrate013b": {
+  "color": "#4a4b47",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalgrate013b.png",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metalgrate013b.vtf"
+ },
+ "materials/metal/metalgrate014a": {
+  "color": "#4e4e4a",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalgrate014a.png",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metalgrate014a.vtf"
+ },
+ "materials/metal/metalhull003a": {
+  "color": "#34322f",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalhull003a.jpg",
+  "metalness": 0.45,
+  "opacity": 1.0,
+  "roughness": 0.5,
+  "source": "source/hl2e/materials/metal/metalhull003a.vtf"
+ },
+ "materials/metal/metalhull010b": {
+  "color": "#b0b1ae",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalhull010b.jpg",
+  "metalness": 0.45,
+  "opacity": 1.0,
+  "roughness": 0.5,
+  "source": "source/hl2e/materials/metal/metalhull010b.vtf"
+ },
+ "materials/metal/metalhull010c": {
+  "color": "#a7a8a6",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalhull010c.jpg",
+  "metalness": 0.45,
+  "opacity": 1.0,
+  "roughness": 0.5,
+  "source": "source/hl2e/materials/metal/metalhull010c.vtf"
+ },
+ "materials/metal/metalpipe002a": {
+  "color": "#6d5f52",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalpipe002a.jpg",
+  "metalness": 0.45,
+  "opacity": 1.0,
+  "roughness": 0.5,
+  "source": "source/hl2e/materials/metal/metalpipe002a.vtf"
+ },
+ "materials/metal/metalpipe006a": {
+  "color": "#b4b1b0",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalpipe006a.jpg",
+  "metalness": 0.45,
+  "opacity": 1.0,
+  "roughness": 0.5,
+  "source": "source/hl2e/materials/metal/metalpipe006a.vtf"
+ },
+ "materials/metal/metalpipe008a": {
+  "color": "#81623c",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalpipe008a.jpg",
+  "metalness": 0.45,
+  "opacity": 1.0,
+  "roughness": 0.5,
+  "source": "source/hl2e/materials/metal/metalpipe008a.vtf"
+ },
+ "materials/metal/metalpipe009a": {
+  "color": "#8f9197",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalpipe009a.jpg",
+  "metalness": 0.45,
+  "opacity": 1.0,
+  "roughness": 0.5,
+  "source": "source/hl2e/materials/metal/metalpipe009a.vtf"
+ },
+ "materials/metal/metalrail012c": {
+  "color": "#7f807f",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalrail012c.png",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metalrail012c.vtf"
+ },
+ "materials/metal/metalvent001a": {
+  "color": "#6c6b66",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalvent001a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metalvent001a.vtf"
+ },
+ "materials/metal/metalvent005a": {
+  "color": "#333531",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalvent005a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metalvent005a.vtf"
+ },
+ "materials/metal/metalwall015b": {
+  "color": "#687d5e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalwall015b.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metalwall015b.vtf"
+ },
+ "materials/metal/metalwall031a": {
+  "color": "#9d9e99",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalwall031a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metalwall031a.vtf"
+ },
+ "materials/metal/metalwall032a": {
+  "color": "#c4c2bf",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalwall032a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metalwall032a.vtf"
+ },
+ "materials/metal/metalwall032b": {
+  "color": "#bcb9b5",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalwall032b.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metalwall032b.vtf"
+ },
+ "materials/metal/metalwall032c": {
+  "color": "#bebbb7",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalwall032c.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metalwall032c.vtf"
+ },
+ "materials/metal/metalwall054b": {
+  "color": "#5e5a53",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalwall054b.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metalwall054b.vtf"
+ },
+ "materials/metal/metalwall060a": {
+  "color": "#33322e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalwall060a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metalwall060a.vtf"
+ },
+ "materials/metal/metalwall069a": {
+  "color": "#5a5653",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "metal_metalwall069a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/metal/metalwall069a.vtf"
+ },
+ "materials/models/combine_room/combine_panel001": {
+  "color": "#2c3238",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_combine_room_combine_panel001.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "procedural": true,
+  "roughness": 0.76
+ },
+ "materials/models/props/de_vertigo/wood_pallet_01": {
+  "color": "#6c6353",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_de_vertigo_wood_pallet_01.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "via": "csgo/materials/models/props/de_train/wood_pallet_01.vtf"
+ },
+ "materials/models/props_c17/cagebulb01": {
+  "color": "#d78380",
+  "emissive": "#ffe6b0",
+  "emissiveIntensity": 1.2,
+  "file": "models_props_c17_cagebulb01.png",
+  "metalness": 0.1,
+  "opacity": 0.99,
+  "roughness": 0.6,
+  "source": "source/csgo/materials/models/props_c17/cagebulb01.vtf"
+ },
+ "materials/models/props_c17/chair_office01a": {
+  "color": "#595b4f",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_c17_chair_office01a.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_c17/chair_office01a.vtf"
+ },
+ "materials/models/props_c17/computer01": {
+  "color": "#535454",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_c17_computer01.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "via": "csgo/materials/models/props/cs_office/computer.vtf"
+ },
+ "materials/models/props_c17/door01a": {
+  "color": "#83817d",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_c17_door01a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "via": "wood/wooddoor010a"
+ },
+ "materials/models/props_c17/fence_alpha": {
+  "color": "#808080",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_c17_fence_alpha.png",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_c17/fence_alpha.vtf"
+ },
+ "materials/models/props_c17/fence_composite01": {
+  "color": "#46423e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_c17_fence_composite01.png",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_c17/fence_composite01.vtf"
+ },
+ "materials/models/props_c17/furniture_detailprops001a": {
+  "color": "#64615a",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_c17_furniture_detailprops001a.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "procedural": true,
+  "roughness": 0.76
+ },
+ "materials/models/props_c17/furnituretoletsink001a": {
+  "color": "#767271",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_c17_furnituretoletsink001a.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "via": "models/props_interiors/sinkkitchen01a"
+ },
+ "materials/models/props_c17/gasmeters001a": {
+  "color": "#5e6d6c",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_c17_gasmeters001a.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_c17/gasmeters001a.vtf"
+ },
+ "materials/models/props_c17/metaltruss012b": {
+  "color": "#302c2a",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_c17_metaltruss012b.png",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "via": "hl2e/materials/metal/metaltruss002a.vtf"
+ },
+ "materials/models/props_c17/pushbroom_sheet": {
+  "color": "#7b5f39",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_c17_pushbroom_sheet.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "procedural": true,
+  "roughness": 0.76
+ },
+ "materials/models/props_canal/generator02": {
+  "color": "#6e5925",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_canal_generator02.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "procedural": true,
+  "roughness": 0.76
+ },
+ "materials/models/props_canal/generator02_handrails": {
+  "color": "#7f807f",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_canal_generator02_handrails.png",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "via": "metal/metalrail012c"
+ },
+ "materials/models/props_combine/combine_button01": {
+  "color": "#413539",
+  "emissive": "#ff4020",
+  "emissiveIntensity": 0.25,
+  "file": "models_props_combine_combine_button01.jpg",
+  "metalness": 0.25,
+  "opacity": 1.0,
+  "procedural": true,
+  "roughness": 0.5
+ },
+ "materials/models/props_interiors/furniture_chair03a": {
+  "color": "#505757",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_interiors_furniture_chair03a.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_interiors/furniture_chair03a.vtf"
+ },
+ "materials/models/props_interiors/furniture_couch01a": {
+  "color": "#1c242d",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_interiors_furniture_couch01a.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_interiors/furniture_couch01a.vtf"
+ },
+ "materials/models/props_interiors/handrail02a": {
+  "color": "#7f807f",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_interiors_handrail02a.png",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "via": "metal/metalrail012c"
+ },
+ "materials/models/props_interiors/sinkkitchen01a": {
+  "color": "#767271",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_interiors_sinkkitchen01a.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_interiors/sinkkitchen01a.vtf"
+ },
+ "materials/models/props_junk/cardboard_boxes001a": {
+  "color": "#827e70",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_junk_cardboard_boxes001a.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "gm_mallparking/models/props_junk/cardboard_boxes001a.vtf"
+ },
+ "materials/models/props_junk/garbage001a_01": {
+  "color": "#655f50",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_junk_garbage001a_01.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_junk/garbage001a_01.vtf"
+ },
+ "materials/models/props_junk/garbage002a_01": {
+  "color": "#706963",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_junk_garbage002a_01.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_junk/garbage002a_01.vtf"
+ },
+ "materials/models/props_junk/garbage003a_01": {
+  "color": "#797258",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_junk_garbage003a_01.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_junk/garbage003a_01.vtf"
+ },
+ "materials/models/props_junk/plastic_junk001a": {
+  "color": "#272b3e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_junk_plastic_junk001a.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "gm_mallparking/models/props_junk/plastic_junk001a.vtf"
+ },
+ "materials/models/props_junk/plasticcrate01a": {
+  "color": "#50555b",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_junk_plasticcrate01a.png",
+  "metalness": 0.1,
+  "opacity": 0.99,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_junk/plasticcrate01a.vtf"
+ },
+ "materials/models/props_junk/pushcart01a": {
+  "color": "#3e3020",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_junk_pushcart01a.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "via": "csgo/materials/models/props/de_prodigy/pushcart01a.vtf"
+ },
+ "materials/models/props_junk/trashdumpster02": {
+  "color": "#455160",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_junk_trashdumpster02.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_junk/trashdumpster02.vtf"
+ },
+ "materials/models/props_junk/wood_palletcrate001a": {
+  "color": "#8f8b7d",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_junk_wood_palletcrate001a.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_junk/wood_palletcrate001a.vtf"
+ },
+ "materials/models/props_lab/freightelevator_sheet": {
+  "color": "#666967",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_lab_freightelevator_sheet.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "procedural": true,
+  "roughness": 0.76
+ },
+ "materials/models/props_lab/handrail01_exterior_system": {
+  "color": "#7f807f",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_lab_handrail01_exterior_system.png",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "via": "metal/metalrail012c"
+ },
+ "materials/models/props_lab/lab_objects02": {
+  "color": "#505b61",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_lab_lab_objects02.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "procedural": true,
+  "roughness": 0.76
+ },
+ "materials/models/props_lab/monitor02": {
+  "color": "#676861",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_lab_monitor02.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_lab/monitor02.vtf"
+ },
+ "materials/models/props_lab/powerbox001": {
+  "color": "#65635a",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_lab_powerbox001.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_lab/powerbox001.vtf"
+ },
+ "materials/models/props_lab/security_screens": {
+  "color": "#263f4f",
+  "emissive": "#5fb8ff",
+  "emissiveIntensity": 0.32,
+  "file": "models_props_lab_security_screens.jpg",
+  "metalness": 0.15,
+  "opacity": 1.0,
+  "procedural": true,
+  "roughness": 0.45
+ },
+ "materials/models/props_lab/security_screens2": {
+  "color": "#1e4052",
+  "emissive": "#5fb8ff",
+  "emissiveIntensity": 0.32,
+  "file": "models_props_lab_security_screens2.jpg",
+  "metalness": 0.15,
+  "opacity": 1.0,
+  "procedural": true,
+  "roughness": 0.45
+ },
+ "materials/models/props_lab/security_sheet": {
+  "color": "#44494e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_lab_security_sheet.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "procedural": true,
+  "roughness": 0.76
+ },
+ "materials/models/props_lab/server_wires": {
+  "color": "#1d1c1b",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_lab_server_wires.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "procedural": true,
+  "roughness": 0.76
+ },
+ "materials/models/props_lab/servers_disp": {
+  "color": "#1b1f21",
+  "emissive": "#5fb8ff",
+  "emissiveIntensity": 0.32,
+  "file": "models_props_lab_servers_disp.jpg",
+  "metalness": 0.15,
+  "opacity": 1.0,
+  "procedural": true,
+  "roughness": 0.45
+ },
+ "materials/models/props_lab/servers_sheet": {
+  "color": "#32363a",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_lab_servers_sheet.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "procedural": true,
+  "roughness": 0.76
+ },
+ "materials/models/props_pipes/interiorpipe002a": {
+  "color": "#653125",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_pipes_interiorpipe002a.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_pipes/interiorpipe002a.vtf"
+ },
+ "materials/models/props_pipes/pipemetal001a": {
+  "color": "#544130",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_pipes_pipemetal001a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/csgo/materials/models/props_pipes/pipemetal001a.vtf"
+ },
+ "materials/models/props_pipes/pipemetal004a": {
+  "color": "#979285",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_pipes_pipemetal004a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/csgo/materials/models/props_pipes/pipemetal004a.vtf"
+ },
+ "materials/models/props_pipes/pipeset_metal": {
+  "color": "#533f2d",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_pipes_pipeset_metal.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/csgo/materials/models/props_pipes/pipeset_metal.vtf"
+ },
+ "materials/models/props_pipes/pipeset_metal02": {
+  "color": "#8f9197",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_pipes_pipeset_metal02.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/csgo/materials/models/props_pipes/pipeset_metal02.vtf"
+ },
+ "materials/models/props_trainstation/lobby_fixtures002a": {
+  "color": "#666a6f",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_trainstation_lobby_fixtures002a.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "procedural": true,
+  "roughness": 0.76
+ },
+ "materials/models/props_trainstation/trackprops01a": {
+  "color": "#161616",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_trainstation_trackprops01a.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "via": "metal/metalrail012c"
+ },
+ "materials/models/props_wasteland/controlroom_cabinets001": {
+  "color": "#a3a2a2",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_wasteland_controlroom_cabinets001.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "gm_mallparking/models/props_wasteland/controlroom_cabinets001.vtf"
+ },
+ "materials/models/props_wasteland/controlroom_tables001": {
+  "color": "#393935",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_wasteland_controlroom_tables001.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_wasteland/controlroom_tables001.vtf"
+ },
+ "materials/models/props_wasteland/fence_alpha": {
+  "color": "#808080",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_wasteland_fence_alpha.png",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "via": "models/props_c17/fence_alpha"
+ },
+ "materials/models/props_wasteland/fence_sheet01": {
+  "color": "#44403c",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_wasteland_fence_sheet01.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_wasteland/fence_sheet01.vtf"
+ },
+ "materials/models/props_wasteland/fence_sheet02": {
+  "color": "#34322e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_wasteland_fence_sheet02.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_wasteland/fence_sheet02.vtf"
+ },
+ "materials/models/props_wasteland/prison_lamp001a": {
+  "color": "#7a605e",
+  "emissive": "#ffe6b0",
+  "emissiveIntensity": 1.2,
+  "file": "models_props_wasteland_prison_lamp001a.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.6,
+  "via": "models/props_c17/cagebulb01"
+ },
+ "materials/models/props_wasteland/prison_objects001": {
+  "color": "#84796e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_wasteland_prison_objects001.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_wasteland/prison_objects001.vtf"
+ },
+ "materials/models/props_wasteland/prison_objects004": {
+  "color": "#6f695d",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_wasteland_prison_objects004.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_wasteland/prison_objects004.vtf"
+ },
+ "materials/models/props_wasteland/prison_objects004_on": {
+  "color": "#6f695d",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_wasteland_prison_objects004_on.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "via": "models/props_wasteland/prison_objects004"
+ },
+ "materials/models/props_wasteland/prison_objects005": {
+  "color": "#383531",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_wasteland_prison_objects005.png",
+  "metalness": 0.1,
+  "opacity": 0.99,
+  "roughness": 0.76,
+  "source": "source/csgo/materials/models/props_wasteland/prison_objects005.vtf"
+ },
+ "materials/models/props_wasteland/prisonkitchen01": {
+  "color": "#525251",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_wasteland_prisonkitchen01.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "via": "models/props_interiors/kitchen_props_industrial01"
+ },
+ "materials/models/props_wasteland/prisonkitchen02": {
+  "color": "#525251",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "models_props_wasteland_prisonkitchen02.jpg",
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "roughness": 0.76,
+  "via": "models/props_interiors/kitchen_props_industrial01"
+ },
+ "materials/nature/dirtfloor001a": {
+  "color": "#4f453c",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "nature_dirtfloor001a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.95,
+  "source": "source/hl2e/materials/nature/dirtfloor001a.vtf"
+ },
+ "materials/overlays/urban_paintswatch_03a": {
+  "color": "#cdcbc5",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "overlays_urban_paintswatch_03a.png",
+  "metalness": 0.0,
+  "opacity": 0.99,
+  "roughness": 0.9,
+  "source": "gm_mallparking/overlays/urban_paintswatch_03a.vtf"
+ },
+ "materials/overlays/urban_paintswatch_04a": {
+  "color": "#cdcac2",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "overlays_urban_paintswatch_04a.png",
+  "metalness": 0.0,
+  "opacity": 0.99,
+  "roughness": 0.9,
+  "source": "gm_mallparking/overlays/urban_paintswatch_04a.vtf"
+ },
+ "materials/parking_lot/abasralsa": {
+  "color": "#d8d8d8",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_abasralsa.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.88,
+  "source": "gm_mallparking/parking_lot/abasralsa.vtf"
+ },
+ "materials/parking_lot/ac_indoor": {
+  "color": "#c8cacb",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_ac_indoor.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "gm_mallparking/parking_lot/ac_indoor.vtf"
+ },
+ "materials/parking_lot/apologize": {
+  "color": "#92968d",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_apologize.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.88,
+  "source": "gm_mallparking/parking_lot/apologize.vtf"
+ },
+ "materials/parking_lot/avoiddeathsign": {
+  "color": "#b9b9b7",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_avoiddeathsign.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.88,
+  "source": "gm_mallparking/parking_lot/avoiddeathsign.vtf"
+ },
+ "materials/parking_lot/billboard10": {
+  "color": "#8ca595",
+  "emissive": "#ffffff",
+  "emissiveIntensity": 0.16,
+  "file": "parking_lot_billboard10.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.55,
+  "source": "gm_mallparking/parking_lot/billboard10.vtf"
+ },
+ "materials/parking_lot/billboard6": {
+  "color": "#798771",
+  "emissive": "#ffffff",
+  "emissiveIntensity": 0.16,
+  "file": "parking_lot_billboard6.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.55,
+  "source": "gm_mallparking/parking_lot/billboard6.vtf"
+ },
+ "materials/parking_lot/billboard7": {
+  "color": "#76886c",
+  "emissive": "#ffffff",
+  "emissiveIntensity": 0.16,
+  "file": "parking_lot_billboard7.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.55,
+  "source": "gm_mallparking/parking_lot/billboard7.vtf"
+ },
+ "materials/parking_lot/billboard8": {
+  "color": "#757a71",
+  "emissive": "#ffffff",
+  "emissiveIntensity": 0.16,
+  "file": "parking_lot_billboard8.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.55,
+  "source": "gm_mallparking/parking_lot/billboard8.vtf"
+ },
+ "materials/parking_lot/billboardoff": {
+  "color": "#895e2e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_billboardoff.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.55,
+  "source": "gm_mallparking/parking_lot/billboardoff.vtf"
+ },
+ "materials/parking_lot/ceilingtilea_light": {
+  "color": "#bdbeb6",
+  "emissive": "#fff2cf",
+  "emissiveIntensity": 1.25,
+  "file": "parking_lot_ceilingtilea_light.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.45,
+  "source": "gm_mallparking/parking_lot/ceilingtilea_light.vtf"
+ },
+ "materials/parking_lot/concrete_pillar_parking": {
+  "color": "#beb779",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_concrete_pillar_parking.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.87,
+  "source": "gm_mallparking/parking_lot/concrete_pillar_parking.vtf"
+ },
+ "materials/parking_lot/concretefloor_parking": {
+  "color": "#8c8c8c",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_concretefloor_parking.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.87,
+  "source": "gm_mallparking/parking_lot/concretefloor_parking.vtf"
+ },
+ "materials/parking_lot/concretefloor_warehouse": {
+  "color": "#8a8a8a",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_concretefloor_warehouse.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.87,
+  "source": "gm_mallparking/parking_lot/concretefloor_warehouse.vtf"
+ },
+ "materials/parking_lot/concretewall064a_painted": {
+  "color": "#e2e2dd",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_concretewall064a_painted.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.87,
+  "source": "gm_mallparking/parking_lot/concretewall064a_painted.vtf"
+ },
+ "materials/parking_lot/escallatorplate": {
+  "color": "#85806c",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_escallatorplate.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.88,
+  "source": "gm_mallparking/parking_lot/escallatorplate.vtf"
+ },
+ "materials/parking_lot/escallatorstep": {
+  "color": "#47493f",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_escallatorstep.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.88,
+  "source": "gm_mallparking/parking_lot/escallatorstep.vtf"
+ },
+ "materials/parking_lot/extingusher": {
+  "color": "#817575",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_extingusher.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.88,
+  "source": "gm_mallparking/parking_lot/extingusher.vtf"
+ },
+ "materials/parking_lot/hekerwall": {
+  "color": "#212021",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_hekerwall.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.88,
+  "source": "gm_mallparking/parking_lot/hekerwall.vtf"
+ },
+ "materials/parking_lot/interiorboards": {
+  "color": "#b2ad98",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_interiorboards.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.88,
+  "source": "gm_mallparking/parking_lot/interiorboards.vtf"
+ },
+ "materials/parking_lot/puddlefloor": {
+  "color": "#737470",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_puddlefloor.jpg",
+  "metalness": 0.06,
+  "opacity": 1.0,
+  "roughness": 0.2,
+  "source": "gm_mallparking/parking_lot/puddlefloor.vtf"
+ },
+ "materials/parking_lot/salebanner": {
+  "color": "#5d656c",
+  "emissive": "#ffffff",
+  "emissiveIntensity": 0.16,
+  "file": "parking_lot_salebanner.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.55,
+  "source": "gm_mallparking/parking_lot/salebanner.vtf"
+ },
+ "materials/parking_lot/storebillboard2": {
+  "color": "#b8b595",
+  "emissive": "#ffffff",
+  "emissiveIntensity": 0.16,
+  "file": "parking_lot_storebillboard2.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.55,
+  "source": "gm_mallparking/parking_lot/storebillboard2.vtf"
+ },
+ "materials/parking_lot/storechiller": {
+  "color": "#7e8193",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_storechiller.png",
+  "metalness": 0.0,
+  "opacity": 0.99,
+  "roughness": 0.88,
+  "source": "gm_mallparking/parking_lot/storechiller.vtf"
+ },
+ "materials/parking_lot/storeguidance": {
+  "color": "#617e4f",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_storeguidance.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.88,
+  "source": "gm_mallparking/parking_lot/storeguidance.vtf"
+ },
+ "materials/parking_lot/vending": {
+  "color": "#6e6870",
+  "emissive": "#cfe2ff",
+  "emissiveIntensity": 0.35,
+  "file": "parking_lot_vending.png",
+  "metalness": 0.0,
+  "opacity": 0.99,
+  "roughness": 0.5,
+  "source": "gm_mallparking/parking_lot/vending.vtf"
+ },
+ "materials/parking_lot/vending2": {
+  "color": "#5e6861",
+  "emissive": "#cfe2ff",
+  "emissiveIntensity": 0.35,
+  "file": "parking_lot_vending2.png",
+  "metalness": 0.0,
+  "opacity": 0.99,
+  "roughness": 0.5,
+  "source": "gm_mallparking/parking_lot/vending2.vtf"
+ },
+ "materials/parking_lot/warehousedoor": {
+  "color": "#3e3e3d",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_warehousedoor.png",
+  "metalness": 0.36,
+  "opacity": 0.99,
+  "roughness": 0.56,
+  "source": "gm_mallparking/parking_lot/warehousedoor.vtf"
+ },
+ "materials/parking_lot/whiteboat": {
+  "color": "#cec7c7",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "parking_lot_whiteboat.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.88,
+  "source": "gm_mallparking/parking_lot/whiteboat.vtf"
+ },
+ "materials/plaster/ceiling_insulation05": {
+  "color": "#5b5d5d",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "plaster_ceiling_insulation05.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "gm_mallparking/plaster/ceiling_insulation05.vtf"
+ },
+ "materials/plaster/plasterwall021a": {
+  "color": "#8e897d",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "plaster_plasterwall021a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/plaster/plasterwall021a.vtf"
+ },
+ "materials/plaster/plasterwall037e": {
+  "color": "#685f54",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "plaster_plasterwall037e.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/plaster/plasterwall037e.vtf"
+ },
+ "materials/plaster/plasterwall037f": {
+  "color": "#615f5e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "plaster_plasterwall037f.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "source/hl2e/materials/plaster/plasterwall037f.vtf"
+ },
+ "materials/plaster/sheetrock02": {
+  "color": "#97928a",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "plaster_sheetrock02.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "gm_mallparking/plaster/sheetrock02.vtf"
+ },
+ "materials/plaster/urban_plasterwall_00a": {
+  "color": "#d9d6cd",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "plaster_urban_plasterwall_00a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "gm_mallparking/plaster/urban_plasterwall_00a.vtf"
+ },
+ "materials/plaster/urban_plasterwall_01a": {
+  "color": "#d9d6cf",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "plaster_urban_plasterwall_01a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.9,
+  "source": "gm_mallparking/plaster/urban_plasterwall_01a.vtf"
+ },
+ "materials/props/metalbox005a": {
+  "color": "#252823",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_metalbox005a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/props/metalbox005a.vtf"
+ },
+ "materials/props/metalduct004a": {
+  "color": "#a9acac",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_metalduct004a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/props/metalduct004a.vtf"
+ },
+ "materials/props/metalfan001a": {
+  "color": "#767672",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_metalfan001a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/props/metalfan001a.vtf"
+ },
+ "materials/props/metallockers004a": {
+  "color": "#7a453e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_metallockers004a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/props/metallockers004a.vtf"
+ },
+ "materials/props/metalpanel003a": {
+  "color": "#7c7e83",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_metalpanel003a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/props/metalpanel003a.vtf"
+ },
+ "materials/props/metalpanel010a": {
+  "color": "#808080",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_metalpanel010a.png",
+  "metalness": 0.36,
+  "opacity": 0.99,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/props/metalpanel010a.vtf"
+ },
+ "materials/props/metalpanel011a": {
+  "color": "#808080",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_metalpanel011a.png",
+  "metalness": 0.36,
+  "opacity": 0.99,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/props/metalpanel011a.vtf"
+ },
+ "materials/props/metalpanel013b": {
+  "color": "#a9aaa9",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_metalpanel013b.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/props/metalpanel013b.vtf"
+ },
+ "materials/props/metalpanel014a": {
+  "color": "#808080",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_metalpanel014a.png",
+  "metalness": 0.36,
+  "opacity": 0.99,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/props/metalpanel014a.vtf"
+ },
+ "materials/props/metalpanel015a": {
+  "color": "#7f8286",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_metalpanel015a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/props/metalpanel015a.vtf"
+ },
+ "materials/props/metalpanel016a": {
+  "color": "#8f9294",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_metalpanel016a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/props/metalpanel016a.vtf"
+ },
+ "materials/props/metalpanel016b": {
+  "color": "#959799",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_metalpanel016b.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/props/metalpanel016b.vtf"
+ },
+ "materials/props/metalpanel017a": {
+  "color": "#9c9d9c",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_metalpanel017a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/props/metalpanel017a.vtf"
+ },
+ "materials/props/metalpanel018a": {
+  "color": "#656565",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_metalpanel018a.jpg",
+  "metalness": 0.36,
+  "opacity": 1.0,
+  "roughness": 0.56,
+  "source": "source/hl2e/materials/props/metalpanel018a.vtf"
+ },
+ "materials/props/plasticexitsign001b": {
+  "color": "#138825",
+  "emissive": "#35d07a",
+  "emissiveIntensity": 0.65,
+  "file": "props_plasticexitsign001b.png",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.5,
+  "source": "source/hl2e/materials/props/plasticexitsign001b.vtf"
+ },
+ "materials/props/woodcrate001a": {
+  "color": "#756341",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_woodcrate001a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/hl2e/materials/props/woodcrate001a.vtf"
+ },
+ "materials/props/woodcrate003a": {
+  "color": "#8d8272",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_woodcrate003a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/hl2e/materials/props/woodcrate003a.vtf"
+ },
+ "materials/props/woodcrate003b": {
+  "color": "#716250",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_woodcrate003b.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/hl2e/materials/props/woodcrate003b.vtf"
+ },
+ "materials/props/woodcrate003d": {
+  "color": "#908675",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_woodcrate003d.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/hl2e/materials/props/woodcrate003d.vtf"
+ },
+ "materials/props/woodcrate004a": {
+  "color": "#b6ab94",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_woodcrate004a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/hl2e/materials/props/woodcrate004a.vtf"
+ },
+ "materials/props/woodcrate004b": {
+  "color": "#9e8c73",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "props_woodcrate004b.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/hl2e/materials/props/woodcrate004b.vtf"
+ },
+ "materials/storefront_template/storefront_template001b": {
+  "color": "#767975",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "storefront_template_storefront_template001b.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.22,
+  "source": "source/hl2e/materials/storefront_template/storefront_template001b.vtf"
+ },
+ "materials/storefront_template/storefront_template001c": {
+  "color": "#878b86",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "storefront_template_storefront_template001c.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.22,
+  "source": "source/hl2e/materials/storefront_template/storefront_template001c.vtf"
+ },
+ "materials/storefront_template/storefront_template001d": {
+  "color": "#5e615f",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "storefront_template_storefront_template001d.png",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.22,
+  "source": "source/hl2e/materials/storefront_template/storefront_template001d.vtf"
+ },
+ "materials/tile/ceilingtilea": {
+  "color": "#c2c1b9",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "tile_ceilingtilea.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.7,
+  "source": "gm_mallparking/tile/ceilingtilea.vtf"
+ },
+ "materials/tile/tilefloor011a": {
+  "color": "#c5bbae",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "tile_tilefloor011a.jpg",
+  "metalness": 0.04,
+  "opacity": 1.0,
+  "roughness": 0.5,
+  "source": "source/css/materials/tile/tilefloor011a.vtf"
+ },
+ "materials/tile/tilefloor012a": {
+  "color": "#adaba9",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "tile_tilefloor012a.jpg",
+  "metalness": 0.04,
+  "opacity": 1.0,
+  "roughness": 0.5,
+  "source": "source/hl2e/materials/tile/tilefloor012a.vtf"
+ },
+ "materials/tile/tilefloor012b": {
+  "color": "#a3a19f",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "tile_tilefloor012b.jpg",
+  "metalness": 0.04,
+  "opacity": 1.0,
+  "roughness": 0.5,
+  "source": "source/hl2e/materials/tile/tilefloor012b.vtf"
+ },
+ "materials/tile/tilewall006a": {
+  "color": "#bbb6b2",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "tile_tilewall006a.jpg",
+  "metalness": 0.04,
+  "opacity": 1.0,
+  "roughness": 0.5,
+  "source": "source/hl2e/materials/tile/tilewall006a.vtf"
+ },
+ "materials/tile/tilewall006b": {
+  "color": "#9d968e",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "tile_tilewall006b.jpg",
+  "metalness": 0.04,
+  "opacity": 1.0,
+  "roughness": 0.5,
+  "source": "source/hl2e/materials/tile/tilewall006b.vtf"
+ },
+ "materials/tile/tilewall006c": {
+  "color": "#b9b5b0",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "tile_tilewall006c.jpg",
+  "metalness": 0.04,
+  "opacity": 1.0,
+  "roughness": 0.5,
+  "source": "source/hl2e/materials/tile/tilewall006c.vtf"
+ },
+ "materials/tile/tilewall007e": {
+  "color": "#a6a4a2",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "tile_tilewall007e.jpg",
+  "metalness": 0.04,
+  "opacity": 1.0,
+  "roughness": 0.5,
+  "source": "source/hl2e/materials/tile/tilewall007e.vtf"
+ },
+ "materials/tile/vertigo_ceilingtileframe": {
+  "color": "#808080",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "tile_vertigo_ceilingtileframe.png",
+  "metalness": 0.1,
+  "opacity": 0.99,
+  "roughness": 0.4,
+  "source": "gm_mallparking/tile/vertigo_ceilingtileframe.vtf"
+ },
+ "materials/tools/toolsinvisible": {
+  "color": "#d50586",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "tools_toolsinvisible.jpg",
+  "hidden": true,
+  "metalness": 0.0,
+  "opacity": 0.0,
+  "roughness": 1.0,
+  "source": "source/csgo/materials/tools/toolsinvisible.vtf"
+ },
+ "materials/tools/toolsnodraw": {
+  "color": "#edce21",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "tools_toolsnodraw.jpg",
+  "hidden": true,
+  "metalness": 0.0,
+  "opacity": 0.0,
+  "roughness": 1.0,
+  "source": "source/csgo/materials/tools/toolsnodraw.vtf"
+ },
+ "materials/wood/wooddoor010a": {
+  "color": "#83817d",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "wood_wooddoor010a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/hl2e/materials/wood/wooddoor010a.vtf"
+ },
+ "materials/wood/wooddoor011a": {
+  "color": "#77736b",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "wood_wooddoor011a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/hl2e/materials/wood/wooddoor011a.vtf"
+ },
+ "materials/wood/woodfloor002a": {
+  "color": "#807767",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "wood_woodfloor002a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/hl2e/materials/wood/woodfloor002a.vtf"
+ },
+ "materials/wood/woodfloor007a": {
+  "color": "#534234",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "wood_woodfloor007a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/hl2e/materials/wood/woodfloor007a.vtf"
+ },
+ "materials/wood/woodshelf002a": {
+  "color": "#a6aaa9",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "wood_woodshelf002a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/hl2e/materials/wood/woodshelf002a.vtf"
+ },
+ "materials/wood/woodshelf006a": {
+  "color": "#a8968d",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "wood_woodshelf006a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/hl2e/materials/wood/woodshelf006a.vtf"
+ },
+ "materials/wood/woodshelf008a": {
+  "color": "#b19989",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "wood_woodshelf008a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/hl2e/materials/wood/woodshelf008a.vtf"
+ },
+ "materials/wood/woodwall003a": {
+  "color": "#b2aaa5",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "wood_woodwall003a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/hl2e/materials/wood/woodwall003a.vtf"
+ },
+ "materials/wood/woodwall005a": {
+  "color": "#ab988a",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "wood_woodwall005a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/hl2e/materials/wood/woodwall005a.vtf"
+ },
+ "materials/wood/woodwall009a": {
+  "color": "#76695a",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "wood_woodwall009a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/css/materials/wood/woodwall009a.vtf"
+ },
+ "materials/wood/woodwall018a": {
+  "color": "#998d84",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "wood_woodwall018a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/hl2e/materials/wood/woodwall018a.vtf"
+ },
+ "materials/wood/woodwall040a": {
+  "color": "#5b7c8f",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "wood_woodwall040a.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.84,
+  "source": "source/hl2e/materials/wood/woodwall040a.vtf"
+ },
+ "~4_v0Aqtg/building_trainstation_window001a": {
+  "color": "#878883",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "x_window_building_trainstation_window001a.jpg",
+  "metalness": 0.05,
+  "opacity": 0.42,
+  "roughness": 0.08,
+  "via": "glass/glasswindow031b"
+ },
+ "~NOyTYmKw/props_wasteland/controlroom_filecabinets001": {
+  "color": "#535251",
+  "emissive": null,
+  "emissiveIntensity": 0.0,
+  "file": "x_cabinet_props_wasteland_controlroom_filecabinets001.jpg",
+  "metalness": 0.0,
+  "opacity": 1.0,
+  "roughness": 0.88,
+  "via": "models/props_wasteland/controlroom_filecabinets001"
+ }
+}

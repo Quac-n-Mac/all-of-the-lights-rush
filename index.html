@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07090b">
+  <meta name="description" content="All of the Lights — Rush. A shared-room 3D infection chase. Collect 30 light cores before the Nextbot catches everyone.">
+  <title>ALL OF THE LIGHTS — RUSH</title>
+  <link rel="preload" as="image" href="./assets/nextbots/obunga.webp">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <canvas id="scene" aria-label="Game view"></canvas>
+
+  <!-- ============================== START SCREEN ============================== -->
+  <section id="start-screen" aria-label="Start screen">
+    <header class="start-nav">
+      <div class="brand" aria-label="All of the Lights Rush">
+        <span class="brand-mark">AOTL</span><span class="brand-slash">//</span><span class="brand-word">RUSH</span>
+      </div>
+      <div class="nav-right">
+        <span class="nav-chip"><i aria-hidden="true"></i> GLOBAL ROOM</span>
+        <span class="nav-chip nav-chip--secret"><kbd>K</kbd> SECRET + MUSIC</span>
+      </div>
+    </header>
+
+    <div class="start-grid">
+      <div class="start-copy">
+        <div class="eyebrow" aria-label="Setting">
+          <span>5 BIG ARENAS</span>
+          <span>53 MINI ARENAS</span>
+          <span>21 NEXTBOTS</span>
+        </div>
+
+        <h1 class="title" aria-label="All of the Lights Rush">
+          <span class="title-kicker">ALL OF THE</span>
+          <span class="title-main">
+            <span class="title-lights">LIGHTS</span>
+            <span class="title-rush"><span class="title-slash" aria-hidden="true">/</span>RUSH</span>
+          </span>
+        </h1>
+
+        <div class="start-lede">
+          <p class="lede">Thirty stolen light cores. Six on the floor at once. One thing in the halls that used to be a man.</p>
+          <p class="desc">A GMod-style nextbot chase, stripped to the chase. Pick a character from the Half-Life / GMod roster, drop into a <strong>big featured arena</strong> (no navmap — learn the layout) or a quick <strong>mini arena</strong>, and recover <strong>30 light cores</strong> before one of the <strong>21 Nextbots</strong> gets you. Get caught and you drop, the screen floods red, your ragdoll yeets away, and you respawn as a Nextbot. Your crowbar is, sadly, useless. <em>One shared room. Everyone hunts everyone.</em></p>
+        </div>
+
+        <div class="start-actions">
+          <button id="start-btn" type="button">
+            <span class="start-btn-main">START RUSH</span>
+            <span class="start-btn-sub">ENTER THE SHARED ROOM</span>
+            <span class="start-btn-arrow" aria-hidden="true">→</span>
+          </button>
+          <div class="start-meta">
+            <span id="start-players">ONE SHARED ROOM • LIVE</span>
+            <span class="meta-rule"><b>HUMANS</b> recover 30 cores</span>
+            <span class="meta-rule"><b>NEXTBOTS</b> tag every human</span>
+          </div>
+        </div>
+
+        <div class="map-picker" aria-label="Starting arena">
+          <div class="map-picker-head">
+            <span>SELECT ARENA <em id="start-map-count">62 ARENAS · 9 FEATURED + 53 MINI</em></span>
+            <span class="map-picker-tools">
+              <button id="start-map-random" type="button">RANDOM</button>
+              <button id="start-map-all" type="button">ALL 62 ARENAS ↗</button>
+            </span>
+          </div>
+          <div id="start-map-rail" class="arena-rail" role="group" aria-label="Starting arena"></div>
+        </div>
+
+        <div class="map-picker char-picker" aria-label="Playable character">
+          <div class="map-picker-head">
+            <span>PLAY AS <em id="start-char-label">CITIZEN // BLUE</em></span>
+            <span class="map-picker-tools">
+              <button id="start-char-next" type="button">NEXT CHARACTER ↻</button>
+            </span>
+          </div>
+          <div id="start-char-rail" class="char-rail" role="group" aria-label="Playable character"></div>
+        </div>
+
+        <div class="control-chips" aria-label="Controls">
+          <span><kbd>WASD</kbd> Move</span>
+          <span><kbd>SHIFT</kbd> Walk / Lunge</span>
+          <span><kbd>SPACE</kbd> Jump / Bhop</span>
+          <span><kbd>MOUSE</kbd> Look · First Person</span>
+          <span><kbd>E</kbd> Locker</span>
+          <span><kbd>F</kbd> Crowbar / Slam</span>
+          <span><kbd>Q</kbd> Frenzy</span>
+          <span><kbd>K</kbd> Secret + Music</span>
+          <span><kbd>V</kbd> Arena</span>
+        </div>
+      </div>
+
+      <aside class="start-poster" aria-label="Subject 001 — the Nextbot">
+        <div class="poster-glow" aria-hidden="true"></div>
+        <div class="poster-shadow" aria-hidden="true">NEXTBOT</div>
+        <div class="poster-frame">
+          <div class="poster-top">
+            <span>SUBJECT 001</span>
+            <span>FILE // AOTL-11</span>
+          </div>
+          <div class="poster-image">
+            <img id="poster-img" src="./assets/nextbots/obunga.webp" alt="Obunga — Nextbot" draggable="false">
+            <div class="poster-scan" aria-hidden="true"></div>
+            <div class="poster-vignette" aria-hidden="true"></div>
+            <span class="poster-corner poster-corner--tl" aria-hidden="true"></span>
+            <span class="poster-corner poster-corner--tr" aria-hidden="true"></span>
+            <span class="poster-corner poster-corner--bl" aria-hidden="true"></span>
+            <span class="poster-corner poster-corner--br" aria-hidden="true"></span>
+            <div class="poster-tag poster-tag--class"><span>CLASS</span><b>RUSH</b></div>
+            <div class="poster-tag poster-tag--status"><span>CONTAINMENT</span><b>FAILED</b></div>
+          </div>
+          <div class="poster-bottom">
+            <p>“IT DOES NOT GET TIRED. IT DOES NOT STOP.”</p>
+            <div class="hazard" aria-hidden="true"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="start-footer">
+      <span>KEYBOARD + MOUSE / TOUCHPAD</span>
+      <span class="footer-mid">AUDIO ON START</span>
+      <span>ONE GLOBAL ROOM</span>
+      <span class="footer-secret"><kbd>K</kbd> CUSTOM NEXTBOT + SPOTIFY MUSIC</span>
+    </footer>
+  </section>
+
+  <!-- ================================== HUD ================================== -->
+  <div id="hud" class="hidden" aria-live="off">
+    <!-- Top-left: objective -->
+    <section class="hud-panel objective-panel" aria-label="Objective">
+      <div class="panel-head">
+        <span>LIGHT CORES</span>
+        <span class="panel-tag">OBJECTIVE</span>
+      </div>
+      <div class="orb-total">
+        <span id="orb-count">0</span><span id="orb-goal">/30</span>
+      </div>
+      <div class="orb-bar" aria-hidden="true"><div id="orb-bar-fill"></div></div>
+      <div class="objective-meta">
+        <span id="round-label">ROUND 01</span>
+        <span class="meta-dot" aria-hidden="true"></span>
+        <span id="timer-label">00:00</span>
+        <span class="meta-dot" aria-hidden="true"></span>
+        <span id="wins-label">HUMANS 0 — NEXTBOTS 0</span>
+      </div>
+      <div class="objective-foot">
+        <button id="map-btn" type="button" title="Switch arena (V)">ARENA // ANNEX</button>
+        <button id="mute-btn" type="button" title="Mute audio (M)">SOUND ON</button>
+      </div>
+    </section>
+
+    <!-- Top-center: network + role -->
+    <div class="hud-top-center">
+      <div id="net-pill" data-state="connecting"><i aria-hidden="true"></i><span id="net-text">CONNECTING</span></div>
+      <div id="role-banner" data-role="human">
+        <span id="role-kicker">YOU ARE</span>
+        <span id="role-name">SURVIVOR</span>
+        <span id="role-sub">Collect the cores. Stay out of reach.</span>
+      </div>
+    </div>
+
+    <!-- Top-right: minimap -->
+    <section class="hud-panel minimap-panel" aria-label="Minimap">
+      <div class="minimap-head">
+        <span>FLOOR PLAN</span>
+        <span id="minimap-room">HUB</span>
+      </div>
+      <div class="minimap-canvas-wrap">
+        <canvas id="minimap" width="440" height="440" aria-label="Map of rooms, players, orbs and powerups"></canvas>
+        <div id="navmap-off" class="navmap-off hidden" aria-hidden="true"><b>NO NAVMAP</b><span>BIG ARENA // LEARN THE LAYOUT</span></div>
+      </div>
+      <div class="minimap-legend">
+        <span><i class="dot dot-self" aria-hidden="true"></i>You</span>
+        <span><i class="dot dot-red" aria-hidden="true"></i>Nextbot</span>
+        <span><i class="dot dot-white" aria-hidden="true"></i>Humans</span>
+        <span><i class="dot dot-gold" aria-hidden="true"></i>Orbs</span>
+        <span><i class="dot dot-blue" aria-hidden="true"></i>Powerups</span>
+      </div>
+    </section>
+
+    <!-- Left-middle: live feed -->
+    <div id="feed" aria-live="polite"></div>
+
+    <!-- Bottom-left: player card -->
+    <section class="hud-panel player-card" aria-label="Player status">
+      <div class="player-avatar" aria-hidden="true"><span id="player-color"></span></div>
+      <div class="player-info">
+        <div class="player-row">
+          <span id="player-name">GUEST</span>
+          <span id="player-role">SURVIVOR</span>
+        </div>
+        <div id="player-status">IN THE OPEN</div>
+      </div>
+      <div id="buff-list"></div>
+    </section>
+
+    <!-- Bottom-center: prompt, controls, music -->
+    <div class="hud-bottom-center">
+      <div id="interact-prompt" class="hidden"><kbd>E</kbd><span>ENTER LOCKER</span></div>
+      <div id="controls-hint">
+        <div id="hint-human"><b>WASD</b> Move &nbsp;·&nbsp; <b>SHIFT</b> Walk &nbsp;·&nbsp; <b>SPACE / hold</b> Jump &amp; Bhop &nbsp;·&nbsp; <b>E</b> Locker &nbsp;·&nbsp; <b>F / Left Click</b> Crowbar (useless) &nbsp;·&nbsp; <b>Mouse</b> Look</div>
+        <div id="hint-nextbot" class="hidden"><b>WASD</b> Move &nbsp;·&nbsp; <b>SHIFT</b> Lunge &nbsp;·&nbsp; <b>F</b> Slam &nbsp;·&nbsp; <b>Q</b> Frenzy &nbsp;·&nbsp; <b>Mouse</b> Look</div>
+      </div>
+      <div id="music-label" data-level="off">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span id="music-text">SOUNDTRACK // SILENT</span>
+      </div>
+    </div>
+
+    <!-- Bottom-right: tools / nextbot abilities -->
+    <div class="hud-bottom-right">
+      <div id="human-tools" class="tools-row">
+        <div class="tool-chip"><kbd>SHIFT</kbd><span>WALK</span></div>
+        <div class="tool-chip"><kbd>SPACE</kbd><span>JUMP / BHOP</span></div>
+        <div class="tool-chip"><kbd>E</kbd><span>LOCKER</span></div>
+      </div>
+      <div id="nextbot-tools" class="tools-row hidden">
+        <div class="ability" id="ability-lunge" data-ability="lunge">
+          <span class="ability-cd"></span>
+          <span class="ability-name">LUNGE</span>
+          <span class="ability-desc">Burst forward. Carry momentum.</span>
+          <kbd>SHIFT</kbd>
+        </div>
+        <div class="ability" id="ability-slam" data-ability="slam">
+          <span class="ability-cd"></span>
+          <span class="ability-name">SLAM</span>
+          <span class="ability-desc">Shockwave slows nearby humans.</span>
+          <kbd>F</kbd>
+        </div>
+        <div class="ability" id="ability-frenzy" data-ability="frenzy">
+          <span class="ability-cd"></span>
+          <span class="ability-name">FRENZY</span>
+          <span class="ability-desc">Short surge of speed and grip.</span>
+          <kbd>Q</kbd>
+        </div>
+      </div>
+    </div>
+
+    <!-- GMod-style bottom HUD: vitals + weapon -->
+    <div id="gmod-hud" aria-hidden="true">
+      <div class="gh-panel gh-vitals">
+        <div class="gh-vital-row">
+          <span class="gh-num" id="gh-health">100</span>
+          <span class="gh-label">HEALTH</span>
+          <span class="gh-bar"><i id="gh-health-fill"></i></span>
+        </div>
+        <div class="gh-vital-row gh-vital-sub">
+          <span class="gh-num gh-num-sm" id="gh-armor">0</span>
+          <span class="gh-label">ARMOR</span>
+          <span class="gh-char" id="gh-char">CITIZEN // BLUE</span>
+        </div>
+      </div>
+      <div class="gh-panel gh-weapon">
+        <span class="gh-weapon-tag" id="gh-weapon-tag">WEAPON // MELEE</span>
+        <div class="gh-weapon-row">
+          <span id="gh-weapon-name">CROWBAR</span>
+          <span id="gh-ammo">—</span>
+        </div>
+        <div class="gh-weapon-note" id="gh-weapon-note">USELESS · F / CLICK TO SWING</div>
+      </div>
+    </div>
+
+    <div id="reticle" aria-hidden="true"></div>
+    <div id="toast-layer" aria-live="polite"></div>
+  </div>
+
+  <!-- ============================== GMOD DEATH OVERLAY ============================== -->
+  <div id="death-overlay" class="hidden" aria-live="assertive">
+    <div class="death-vignette" aria-hidden="true"></div>
+    <div class="death-center">
+      <span class="death-kicker" id="death-kicker">YOU WERE CAUGHT</span>
+      <b class="death-title">YOU DIED</b>
+      <span class="death-sub" id="death-sub">RESPAWNING AS NEXTBOT IN 3.0</span>
+      <div class="death-bar"><i id="death-bar-fill"></i></div>
+      <span class="death-note" id="death-note">CITIZEN // BLUE → OBUNGA</span>
+    </div>
+  </div>
+
+  <!-- ============================== LOCKER OVERLAY ============================== -->
+  <div id="locker-overlay" class="hidden" role="dialog" aria-label="Inside locker">
+    <p>Press E to get out</p>
+  </div>
+
+  <!-- ============================== RESULT OVERLAY ============================== -->
+  <div id="result-overlay" class="hidden" data-winner="humans" role="dialog" aria-live="assertive">
+    <div class="result-card">
+      <span id="result-kicker">ROUND COMPLETE</span>
+      <h2 id="result-title">SURVIVORS WIN</h2>
+      <p id="result-sub">The lights go dark again — for now.</p>
+      <div id="result-stats"></div>
+      <div id="result-next">NEXT ROUND IN 08</div>
+    </div>
+  </div>
+
+  <!-- ============================== CUSTOM MODAL (K) ============================== -->
+  <div id="custom-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="custom-title">
+    <div class="custom-card control-card">
+      <button id="custom-close" type="button" aria-label="Close">×</button>
+      <span class="custom-kicker">SECRET // CONTROL ROOM</span>
+      <h2 id="custom-title">CONTROL ROOM</h2>
+      <div class="custom-section">
+        <h3 class="custom-h3"><span>01</span> CHARACTER SELECT</h3>
+        <p class="custom-copy">Play as the default man in blue clothes, or pick anyone from Gordon Freeman and Kleiner to Alyx, the G-Man, Father Grigori, a Combine soldier or a Vortigaunt. Everyone in the room sees your character.</p>
+        <div id="char-grid" class="char-grid" role="group" aria-label="Character select"></div>
+      </div>
+      <div class="custom-section">
+        <h3 class="custom-h3"><span>02</span> NEXTBOT ROSTER · TOP 20</h3>
+        <p class="custom-copy">Choose the Nextbot you become when you are caught (or when you join as one). Each one has its own portrait and synthesized proximity voice. A custom image below overrides the roster form.</p>
+        <div id="nextbot-grid" class="nextbot-grid" role="group" aria-label="Nextbot roster"></div>
+      </div>
+      <div class="custom-section">
+        <h3 class="custom-h3"><span>03</span> CUSTOM NEXTBOT IMAGE</h3>
+        <p class="custom-copy">Paste a direct link to any image. PNG transparency works. Any resolution or aspect ratio is fitted to your Nextbot body without stretching. Everyone in the room will see it.</p>
+        <form id="custom-form" autocomplete="off" novalidate>
+          <label class="sr-only" for="custom-url">Direct image link</label>
+          <input id="custom-url" type="url" inputmode="url" maxlength="200" placeholder="https://example.com/image.png" spellcheck="false" autocapitalize="off">
+          <button id="custom-submit" type="submit">BECOME NEXTBOT</button>
+        </form>
+        <div id="custom-error" role="alert"></div>
+      </div>
+      <div class="custom-section music-section">
+        <h3 class="custom-h3"><span>04</span> SPOTIFY SOUNDTRACK</h3>
+        <p class="custom-copy">Paste a Spotify track, album or playlist link. It replaces the in-game soundtrack for you only. Spotify previews are 30 seconds: one track loops, and an album or playlist moves to the next preview automatically.</p>
+        <form id="music-form" autocomplete="off" novalidate>
+          <label class="sr-only" for="music-url">Spotify track, album or playlist link</label>
+          <input id="music-url" type="text" inputmode="url" maxlength="500" placeholder="https://open.spotify.com/track/..." spellcheck="false" autocapitalize="off">
+          <button id="music-load" type="submit">LOAD MUSIC</button>
+        </form>
+        <div id="music-error" role="alert"></div>
+        <div id="music-now" class="music-now hidden">
+          <img id="music-cover" alt="" hidden>
+          <div class="music-now-text">
+            <b id="music-now-title">—</b>
+            <span id="music-now-sub">—</span>
+          </div>
+          <div class="music-now-ctrls">
+            <button id="music-prev" type="button" title="Previous track" aria-label="Previous track">◀</button>
+            <button id="music-next" type="button" title="Next track" aria-label="Next track">▶</button>
+            <button id="music-clear" type="button" title="Stop custom music">STOP</button>
+          </div>
+        </div>
+      </div>
+      <div class="custom-foot">
+        <button id="custom-clear" type="button">RETURN TO NORMAL</button>
+        <span>Press K anytime. Everyone sees your Nextbot; the Spotify audio plays for you only.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== MAP MODAL (V / ALL ARENAS) ============================== -->
+  <div id="map-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="map-title">
+    <div class="custom-card map-modal-card">
+      <button id="map-close" type="button" aria-label="Close">×</button>
+      <span class="custom-kicker">SHARED ROOM // ARENA SELECT</span>
+      <h2 id="map-title">62 ARENAS</h2>
+      <p id="map-copy" class="custom-copy">5 big featured arenas (no navmap, full prop dressing) and 53 mini arenas. Pick where the room plays next. Every player switches together — a fresh round starts there at once and your Nextbot comes along. Any player can call the switch.</p>
+      <div class="map-tools">
+        <input id="map-search" type="search" placeholder="SEARCH ARENAS, ZONES, TAGS…" aria-label="Search arenas" autocomplete="off" spellcheck="false">
+        <button id="modal-map-random" type="button">RANDOM</button>
+        <span id="map-count">58 / 58</span>
+      </div>
+      <div id="map-zones" class="zone-chips" role="group" aria-label="Filter by zone"></div>
+      <div id="map-modal-grid" class="map-grid map-grid--modal"></div>
+      <div class="custom-foot">
+        <span id="map-current">CURRENT ARENA // THE ANNEX</span>
+        <span id="map-foot-hint">Press V anytime · changes apply room-wide</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

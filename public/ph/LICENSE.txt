@@ -1,0 +1,4 @@
+Poly Haven assets — CC0 (public domain).
+Source: https://polyhaven.com
+Textures and models are converted to WebP for web delivery.
+No attribution is required; this file records the source as good practice.

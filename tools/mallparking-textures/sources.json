@@ -1,0 +1,1119 @@
+{
+ "materials/brick/brickwall001a": {
+  "vtf": "source/hl2e/materials/brick/brickwall001a.vtf",
+  "from": "hl2e",
+  "orig": "brick/brickwall001a"
+ },
+ "materials/building_template/building_template007f": {
+  "vtf": "source/hl2e/materials/building_template/building_template007f.vtf",
+  "from": "hl2e",
+  "orig": "building_template/building_template007f"
+ },
+ "materials/concrete/concrete_floor_10": {
+  "vtf": "gm_mallparking/concrete/concrete_floor_10.vtf",
+  "from": "gm_mallparking",
+  "orig": "concrete/concrete_floor_10"
+ },
+ "materials/concrete/concreteceiling001a": {
+  "vtf": "source/hl2e/materials/concrete/concreteceiling001a.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concreteceiling001a"
+ },
+ "materials/concrete/concreteceiling003a": {
+  "vtf": "source/hl2e/materials/concrete/concreteceiling003a.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concreteceiling003a"
+ },
+ "materials/concrete/concretefloor026a": {
+  "vtf": "source/hl2e/materials/concrete/concretefloor026a.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretefloor026a"
+ },
+ "materials/concrete/concretestair005a": {
+  "vtf": "source/hl2e/materials/concrete/concretestair005a.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretestair005a"
+ },
+ "materials/concrete/concretestair006a": {
+  "vtf": "source/hl2e/materials/concrete/concretestair006a.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretestair006a"
+ },
+ "materials/concrete/concretewall002a": {
+  "vtf": "source/css/materials/concrete/concretewall002a.vtf",
+  "from": "css",
+  "orig": "concrete/concretewall002a"
+ },
+ "materials/concrete/concretewall002b": {
+  "vtf": "source/hl2e/materials/concrete/concretewall002b.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretewall002b"
+ },
+ "materials/concrete/concretewall008a": {
+  "vtf": "source/hl2e/materials/concrete/concretewall008a.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretewall008a"
+ },
+ "materials/concrete/concretewall008b": {
+  "vtf": "source/hl2e/materials/concrete/concretewall008b.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretewall008b"
+ },
+ "materials/concrete/concretewall010a": {
+  "vtf": "source/hl2e/materials/concrete/concretewall010a.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretewall010a"
+ },
+ "materials/concrete/concretewall010c": {
+  "vtf": "source/hl2e/materials/concrete/concretewall010c.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretewall010c"
+ },
+ "materials/concrete/concretewall020a": {
+  "vtf": "source/hl2e/materials/concrete/concretewall020a.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretewall020a"
+ },
+ "materials/concrete/concretewall022a": {
+  "vtf": "source/hl2e/materials/concrete/concretewall022a.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretewall022a"
+ },
+ "materials/concrete/concretewall023c": {
+  "vtf": "source/hl2e/materials/concrete/concretewall023c.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretewall023c"
+ },
+ "materials/concrete/concretewall032a": {
+  "vtf": "source/hl2e/materials/concrete/concretewall032a.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretewall032a"
+ },
+ "materials/concrete/concretewall041a": {
+  "vtf": "source/hl2e/materials/concrete/concretewall041a.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretewall041a"
+ },
+ "materials/concrete/concretewall041b": {
+  "vtf": "source/css/materials/concrete/concretewall041b.vtf",
+  "from": "css",
+  "orig": "concrete/concretewall041b"
+ },
+ "materials/concrete/concretewall041c": {
+  "vtf": "source/css/materials/concrete/concretewall041c.vtf",
+  "from": "css",
+  "orig": "concrete/concretewall041c"
+ },
+ "materials/concrete/concretewall041d": {
+  "vtf": "source/css/materials/concrete/concretewall041d.vtf",
+  "from": "css",
+  "orig": "concrete/concretewall041d"
+ },
+ "materials/concrete/concretewall061a": {
+  "vtf": "source/hl2e/materials/concrete/concretewall061a.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretewall061a"
+ },
+ "materials/concrete/concretewall061b": {
+  "vtf": "source/hl2e/materials/concrete/concretewall061b.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretewall061b"
+ },
+ "materials/concrete/concretewall064a": {
+  "vtf": "source/hl2e/materials/concrete/concretewall064a.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretewall064a"
+ },
+ "materials/concrete/concretewall064b": {
+  "vtf": "source/hl2e/materials/concrete/concretewall064b.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretewall064b"
+ },
+ "materials/concrete/concretewall064c": {
+  "vtf": "source/hl2e/materials/concrete/concretewall064c.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretewall064c"
+ },
+ "materials/concrete/concretewall064d": {
+  "vtf": "source/hl2e/materials/concrete/concretewall064d.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretewall064d"
+ },
+ "materials/concrete/concretewall065b": {
+  "vtf": "source/hl2e/materials/concrete/concretewall065b.vtf",
+  "from": "hl2e",
+  "orig": "concrete/concretewall065b"
+ },
+ "materials/custommat/graffiti004": {
+  "vtf": "gm_mallparking/custommat/graffiti004.vtf",
+  "from": "gm_mallparking",
+  "orig": "custommat/graffiti004"
+ },
+ "materials/custommat/powershields": {
+  "vtf": "gm_mallparking/custommat/powershields.vtf",
+  "from": "gm_mallparking",
+  "orig": "custommat/powershields"
+ },
+ "materials/decals/decalwire002a": {
+  "vtf": "source/hl2e/materials/decals/decalwire002a.vtf",
+  "from": "hl2e",
+  "orig": "decals/decalwire002a"
+ },
+ "materials/decals/hr_decals/plaster_stain_1": {
+  "vtf": "gm_mallparking/decals/hr_decals/plaster_stain_1.vtf",
+  "from": "gm_mallparking",
+  "orig": "decals/hr_decals/plaster_stain_1"
+ },
+ "materials/decals/hr_decals/plaster_stain_8": {
+  "vtf": "gm_mallparking/decals/hr_decals/plaster_stain_8.vtf",
+  "from": "gm_mallparking",
+  "orig": "decals/hr_decals/plaster_stain_8"
+ },
+ "materials/decals/hr_decals/plaster_stain_9": {
+  "vtf": "gm_mallparking/decals/hr_decals/plaster_stain_9.vtf",
+  "from": "gm_mallparking",
+  "orig": "decals/hr_decals/plaster_stain_9"
+ },
+ "materials/glass/glasswindow031b": {
+  "vtf": "source/hl2e/materials/glass/glasswindow031b.vtf",
+  "from": "hl2e",
+  "orig": "glass/glasswindow031b"
+ },
+ "materials/glass/glasswindowbreak070a": {
+  "vtf": "source/css/materials/glass/glasswindowbreak070a.vtf",
+  "from": "css",
+  "orig": "glass/glasswindowbreak070a"
+ },
+ "materials/halflife/black": {
+  "vtf": "source/hl2e/materials/halflife/black.vtf",
+  "from": "hl2e",
+  "orig": "halflife/black"
+ },
+ "materials/lights/storefrontlight1": {
+  "vtf": "gm_mallparking/lights/storefrontlight1.vtf",
+  "from": "gm_mallparking",
+  "orig": "lights/storefrontlight1"
+ },
+ "materials/metal/metalceiling005a": {
+  "vtf": "source/hl2e/materials/metal/metalceiling005a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalceiling005a"
+ },
+ "materials/metal/metaldoor004a": {
+  "vtf": "source/hl2e/materials/metal/metaldoor004a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metaldoor004a"
+ },
+ "materials/metal/metaldoor008a": {
+  "vtf": "source/hl2e/materials/metal/metaldoor008a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metaldoor008a"
+ },
+ "materials/metal/metaldoor009a": {
+  "vtf": "source/hl2e/materials/metal/metaldoor009a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metaldoor009a"
+ },
+ "materials/metal/metaldoor010a": {
+  "vtf": "source/hl2e/materials/metal/metaldoor010a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metaldoor010a"
+ },
+ "materials/metal/metaldoor011a": {
+  "vtf": "source/hl2e/materials/metal/metaldoor011a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metaldoor011a"
+ },
+ "materials/metal/metaldoor013a": {
+  "vtf": "source/hl2e/materials/metal/metaldoor013a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metaldoor013a"
+ },
+ "materials/metal/metaldoor017a": {
+  "vtf": "gm_mallparking/metal/metaldoor017a.vtf",
+  "from": "gm_mallparking",
+  "orig": "metal/metaldoor017a"
+ },
+ "materials/metal/metaldoor029a": {
+  "vtf": "source/hl2e/materials/metal/metaldoor029a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metaldoor029a"
+ },
+ "materials/metal/metaldoor032a": {
+  "vtf": "source/hl2e/materials/metal/metaldoor032a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metaldoor032a"
+ },
+ "materials/metal/metaldoor053a": {
+  "vtf": "source/hl2e/materials/metal/metaldoor053a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metaldoor053a"
+ },
+ "materials/metal/metaldoor063a": {
+  "vtf": "source/hl2e/materials/metal/metaldoor063a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metaldoor063a"
+ },
+ "materials/metal/metalfloor003a": {
+  "vtf": "source/hl2e/materials/metal/metalfloor003a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalfloor003a"
+ },
+ "materials/metal/metalgate001a": {
+  "vtf": "source/hl2e/materials/metal/metalgate001a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalgate001a"
+ },
+ "materials/metal/metalgrate013b": {
+  "vtf": "source/hl2e/materials/metal/metalgrate013b.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalgrate013b"
+ },
+ "materials/metal/metalgrate014a": {
+  "vtf": "source/hl2e/materials/metal/metalgrate014a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalgrate014a"
+ },
+ "materials/metal/metalhull003a": {
+  "vtf": "source/hl2e/materials/metal/metalhull003a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalhull003a"
+ },
+ "materials/metal/metalhull010b": {
+  "vtf": "source/hl2e/materials/metal/metalhull010b.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalhull010b"
+ },
+ "materials/metal/metalhull010c": {
+  "vtf": "source/hl2e/materials/metal/metalhull010c.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalhull010c"
+ },
+ "materials/metal/metalpipe002a": {
+  "vtf": "source/hl2e/materials/metal/metalpipe002a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalpipe002a"
+ },
+ "materials/metal/metalpipe006a": {
+  "vtf": "source/hl2e/materials/metal/metalpipe006a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalpipe006a"
+ },
+ "materials/metal/metalpipe008a": {
+  "vtf": "source/hl2e/materials/metal/metalpipe008a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalpipe008a"
+ },
+ "materials/metal/metalpipe009a": {
+  "vtf": "source/hl2e/materials/metal/metalpipe009a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalpipe009a"
+ },
+ "materials/metal/metalrail012c": {
+  "vtf": "source/hl2e/materials/metal/metalrail012c.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalrail012c"
+ },
+ "materials/metal/metalvent001a": {
+  "vtf": "source/hl2e/materials/metal/metalvent001a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalvent001a"
+ },
+ "materials/metal/metalvent005a": {
+  "vtf": "source/hl2e/materials/metal/metalvent005a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalvent005a"
+ },
+ "materials/metal/metalwall015b": {
+  "vtf": "source/hl2e/materials/metal/metalwall015b.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalwall015b"
+ },
+ "materials/metal/metalwall031a": {
+  "vtf": "source/hl2e/materials/metal/metalwall031a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalwall031a"
+ },
+ "materials/metal/metalwall032a": {
+  "vtf": "source/hl2e/materials/metal/metalwall032a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalwall032a"
+ },
+ "materials/metal/metalwall032b": {
+  "vtf": "source/hl2e/materials/metal/metalwall032b.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalwall032b"
+ },
+ "materials/metal/metalwall032c": {
+  "vtf": "source/hl2e/materials/metal/metalwall032c.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalwall032c"
+ },
+ "materials/metal/metalwall054b": {
+  "vtf": "source/hl2e/materials/metal/metalwall054b.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalwall054b"
+ },
+ "materials/metal/metalwall060a": {
+  "vtf": "source/hl2e/materials/metal/metalwall060a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalwall060a"
+ },
+ "materials/metal/metalwall069a": {
+  "vtf": "source/hl2e/materials/metal/metalwall069a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalwall069a"
+ },
+ "materials/models/props_c17/cagebulb01": {
+  "vtf": "source/csgo/materials/models/props_c17/cagebulb01.vtf",
+  "from": "csgo",
+  "orig": "models/props_c17/cagebulb01"
+ },
+ "materials/models/props_c17/chair_office01a": {
+  "vtf": "source/csgo/materials/models/props_c17/chair_office01a.vtf",
+  "from": "csgo",
+  "orig": "models/props_c17/chair_office01a"
+ },
+ "materials/models/props_c17/fence_alpha": {
+  "vtf": "source/csgo/materials/models/props_c17/fence_alpha.vtf",
+  "from": "csgo",
+  "orig": "models/props_c17/fence_alpha"
+ },
+ "materials/models/props_c17/fence_composite01": {
+  "vtf": "source/csgo/materials/models/props_c17/fence_composite01.vtf",
+  "from": "csgo",
+  "orig": "models/props_c17/fence_composite01"
+ },
+ "materials/models/props_c17/gasmeters001a": {
+  "vtf": "source/csgo/materials/models/props_c17/gasmeters001a.vtf",
+  "from": "csgo",
+  "orig": "models/props_c17/gasmeters001a"
+ },
+ "materials/models/props_interiors/furniture_chair03a": {
+  "vtf": "source/csgo/materials/models/props_interiors/furniture_chair03a.vtf",
+  "from": "csgo",
+  "orig": "models/props_interiors/furniture_chair03a"
+ },
+ "materials/models/props_interiors/furniture_couch01a": {
+  "vtf": "source/csgo/materials/models/props_interiors/furniture_couch01a.vtf",
+  "from": "csgo",
+  "orig": "models/props_interiors/furniture_couch01a"
+ },
+ "materials/models/props_interiors/sinkkitchen01a": {
+  "vtf": "source/csgo/materials/models/props_interiors/sinkkitchen01a.vtf",
+  "from": "csgo",
+  "orig": "models/props_interiors/sinkkitchen01a"
+ },
+ "materials/models/props_junk/cardboard_boxes001a": {
+  "vtf": "gm_mallparking/models/props_junk/cardboard_boxes001a.vtf",
+  "from": "gm_mallparking",
+  "orig": "models/props_junk/cardboard_boxes001a"
+ },
+ "materials/models/props_junk/garbage001a_01": {
+  "vtf": "source/csgo/materials/models/props_junk/garbage001a_01.vtf",
+  "from": "csgo",
+  "orig": "models/props_junk/garbage001a_01"
+ },
+ "materials/models/props_junk/garbage002a_01": {
+  "vtf": "source/csgo/materials/models/props_junk/garbage002a_01.vtf",
+  "from": "csgo",
+  "orig": "models/props_junk/garbage002a_01"
+ },
+ "materials/models/props_junk/garbage003a_01": {
+  "vtf": "source/csgo/materials/models/props_junk/garbage003a_01.vtf",
+  "from": "csgo",
+  "orig": "models/props_junk/garbage003a_01"
+ },
+ "materials/models/props_junk/plastic_junk001a": {
+  "vtf": "gm_mallparking/models/props_junk/plastic_junk001a.vtf",
+  "from": "gm_mallparking",
+  "orig": "models/props_junk/plastic_junk001a"
+ },
+ "materials/models/props_junk/plasticcrate01a": {
+  "vtf": "source/csgo/materials/models/props_junk/plasticcrate01a.vtf",
+  "from": "csgo",
+  "orig": "models/props_junk/plasticcrate01a"
+ },
+ "materials/models/props_junk/trashdumpster02": {
+  "vtf": "source/csgo/materials/models/props_junk/trashdumpster02.vtf",
+  "from": "csgo",
+  "orig": "models/props_junk/trashdumpster02"
+ },
+ "materials/models/props_junk/wood_palletcrate001a": {
+  "vtf": "source/csgo/materials/models/props_junk/wood_palletcrate001a.vtf",
+  "from": "csgo",
+  "orig": "models/props_junk/wood_palletcrate001a"
+ },
+ "materials/models/props_lab/monitor02": {
+  "vtf": "source/csgo/materials/models/props_lab/monitor02.vtf",
+  "from": "csgo",
+  "orig": "models/props_lab/monitor02"
+ },
+ "materials/models/props_lab/powerbox001": {
+  "vtf": "source/csgo/materials/models/props_lab/powerbox001.vtf",
+  "from": "csgo",
+  "orig": "models/props_lab/powerbox001"
+ },
+ "materials/models/props_pipes/interiorpipe002a": {
+  "vtf": "source/csgo/materials/models/props_pipes/interiorpipe002a.vtf",
+  "from": "csgo",
+  "orig": "models/props_pipes/interiorpipe002a"
+ },
+ "materials/models/props_pipes/pipemetal001a": {
+  "vtf": "source/csgo/materials/models/props_pipes/pipemetal001a.vtf",
+  "from": "csgo",
+  "orig": "models/props_pipes/pipemetal001a"
+ },
+ "materials/models/props_pipes/pipemetal004a": {
+  "vtf": "source/csgo/materials/models/props_pipes/pipemetal004a.vtf",
+  "from": "csgo",
+  "orig": "models/props_pipes/pipemetal004a"
+ },
+ "materials/models/props_pipes/pipeset_metal": {
+  "vtf": "source/csgo/materials/models/props_pipes/pipeset_metal.vtf",
+  "from": "csgo",
+  "orig": "models/props_pipes/pipeset_metal"
+ },
+ "materials/models/props_pipes/pipeset_metal02": {
+  "vtf": "source/csgo/materials/models/props_pipes/pipeset_metal02.vtf",
+  "from": "csgo",
+  "orig": "models/props_pipes/pipeset_metal02"
+ },
+ "materials/models/props_wasteland/controlroom_cabinets001": {
+  "vtf": "gm_mallparking/models/props_wasteland/controlroom_cabinets001.vtf",
+  "from": "gm_mallparking",
+  "orig": "models/props_wasteland/controlroom_cabinets001"
+ },
+ "materials/models/props_wasteland/controlroom_tables001": {
+  "vtf": "source/csgo/materials/models/props_wasteland/controlroom_tables001.vtf",
+  "from": "csgo",
+  "orig": "models/props_wasteland/controlroom_tables001"
+ },
+ "materials/models/props_wasteland/fence_sheet01": {
+  "vtf": "source/csgo/materials/models/props_wasteland/fence_sheet01.vtf",
+  "from": "csgo",
+  "orig": "models/props_wasteland/fence_sheet01"
+ },
+ "materials/models/props_wasteland/fence_sheet02": {
+  "vtf": "source/csgo/materials/models/props_wasteland/fence_sheet02.vtf",
+  "from": "csgo",
+  "orig": "models/props_wasteland/fence_sheet02"
+ },
+ "materials/models/props_wasteland/prison_objects001": {
+  "vtf": "source/csgo/materials/models/props_wasteland/prison_objects001.vtf",
+  "from": "csgo",
+  "orig": "models/props_wasteland/prison_objects001"
+ },
+ "materials/models/props_wasteland/prison_objects004": {
+  "vtf": "source/csgo/materials/models/props_wasteland/prison_objects004.vtf",
+  "from": "csgo",
+  "orig": "models/props_wasteland/prison_objects004"
+ },
+ "materials/models/props_wasteland/prison_objects005": {
+  "vtf": "source/csgo/materials/models/props_wasteland/prison_objects005.vtf",
+  "from": "csgo",
+  "orig": "models/props_wasteland/prison_objects005"
+ },
+ "materials/nature/dirtfloor001a": {
+  "vtf": "source/hl2e/materials/nature/dirtfloor001a.vtf",
+  "from": "hl2e",
+  "orig": "nature/dirtfloor001a"
+ },
+ "materials/overlays/urban_paintswatch_03a": {
+  "vtf": "gm_mallparking/overlays/urban_paintswatch_03a.vtf",
+  "from": "gm_mallparking",
+  "orig": "overlays/urban_paintswatch_03a"
+ },
+ "materials/overlays/urban_paintswatch_04a": {
+  "vtf": "gm_mallparking/overlays/urban_paintswatch_04a.vtf",
+  "from": "gm_mallparking",
+  "orig": "overlays/urban_paintswatch_04a"
+ },
+ "materials/parking_lot/abasralsa": {
+  "vtf": "gm_mallparking/parking_lot/abasralsa.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/abasralsa"
+ },
+ "materials/parking_lot/ac_indoor": {
+  "vtf": "gm_mallparking/parking_lot/ac_indoor.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/ac_indoor"
+ },
+ "materials/parking_lot/apologize": {
+  "vtf": "gm_mallparking/parking_lot/apologize.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/apologize"
+ },
+ "materials/parking_lot/avoiddeathsign": {
+  "vtf": "gm_mallparking/parking_lot/avoiddeathsign.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/avoiddeathsign"
+ },
+ "materials/parking_lot/billboard10": {
+  "vtf": "gm_mallparking/parking_lot/billboard10.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/billboard10"
+ },
+ "materials/parking_lot/billboard6": {
+  "vtf": "gm_mallparking/parking_lot/billboard6.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/billboard6"
+ },
+ "materials/parking_lot/billboard7": {
+  "vtf": "gm_mallparking/parking_lot/billboard7.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/billboard7"
+ },
+ "materials/parking_lot/billboard8": {
+  "vtf": "gm_mallparking/parking_lot/billboard8.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/billboard8"
+ },
+ "materials/parking_lot/billboardoff": {
+  "vtf": "gm_mallparking/parking_lot/billboardoff.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/billboardoff"
+ },
+ "materials/parking_lot/ceilingtilea_light": {
+  "vtf": "gm_mallparking/parking_lot/ceilingtilea_light.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/ceilingtilea_light"
+ },
+ "materials/parking_lot/concrete_pillar_parking": {
+  "vtf": "gm_mallparking/parking_lot/concrete_pillar_parking.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/concrete_pillar_parking"
+ },
+ "materials/parking_lot/concretefloor_parking": {
+  "vtf": "gm_mallparking/parking_lot/concretefloor_parking.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/concretefloor_parking"
+ },
+ "materials/parking_lot/concretefloor_warehouse": {
+  "vtf": "gm_mallparking/parking_lot/concretefloor_warehouse.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/concretefloor_warehouse"
+ },
+ "materials/parking_lot/concretewall064a_painted": {
+  "vtf": "gm_mallparking/parking_lot/concretewall064a_painted.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/concretewall064a_painted"
+ },
+ "materials/parking_lot/escallatorplate": {
+  "vtf": "gm_mallparking/parking_lot/escallatorplate.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/escallatorplate"
+ },
+ "materials/parking_lot/escallatorstep": {
+  "vtf": "gm_mallparking/parking_lot/escallatorstep.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/escallatorstep"
+ },
+ "materials/parking_lot/extingusher": {
+  "vtf": "gm_mallparking/parking_lot/extingusher.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/extingusher"
+ },
+ "materials/parking_lot/hekerwall": {
+  "vtf": "gm_mallparking/parking_lot/hekerwall.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/hekerwall"
+ },
+ "materials/parking_lot/interiorboards": {
+  "vtf": "gm_mallparking/parking_lot/interiorboards.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/interiorboards"
+ },
+ "materials/parking_lot/puddlefloor": {
+  "vtf": "gm_mallparking/parking_lot/puddlefloor.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/puddlefloor"
+ },
+ "materials/parking_lot/salebanner": {
+  "vtf": "gm_mallparking/parking_lot/salebanner.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/salebanner"
+ },
+ "materials/parking_lot/storebillboard2": {
+  "vtf": "gm_mallparking/parking_lot/storebillboard2.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/storebillboard2"
+ },
+ "materials/parking_lot/storechiller": {
+  "vtf": "gm_mallparking/parking_lot/storechiller.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/storechiller"
+ },
+ "materials/parking_lot/storeguidance": {
+  "vtf": "gm_mallparking/parking_lot/storeguidance.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/storeguidance"
+ },
+ "materials/parking_lot/vending": {
+  "vtf": "gm_mallparking/parking_lot/vending.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/vending"
+ },
+ "materials/parking_lot/vending2": {
+  "vtf": "gm_mallparking/parking_lot/vending2.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/vending2"
+ },
+ "materials/parking_lot/warehousedoor": {
+  "vtf": "gm_mallparking/parking_lot/warehousedoor.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/warehousedoor"
+ },
+ "materials/parking_lot/whiteboat": {
+  "vtf": "gm_mallparking/parking_lot/whiteboat.vtf",
+  "from": "gm_mallparking",
+  "orig": "parking_lot/whiteboat"
+ },
+ "materials/plaster/ceiling_insulation05": {
+  "vtf": "gm_mallparking/plaster/ceiling_insulation05.vtf",
+  "from": "gm_mallparking",
+  "orig": "plaster/ceiling_insulation05"
+ },
+ "materials/plaster/plasterwall021a": {
+  "vtf": "source/hl2e/materials/plaster/plasterwall021a.vtf",
+  "from": "hl2e",
+  "orig": "plaster/plasterwall021a"
+ },
+ "materials/plaster/plasterwall037e": {
+  "vtf": "source/hl2e/materials/plaster/plasterwall037e.vtf",
+  "from": "hl2e",
+  "orig": "plaster/plasterwall037e"
+ },
+ "materials/plaster/plasterwall037f": {
+  "vtf": "source/hl2e/materials/plaster/plasterwall037f.vtf",
+  "from": "hl2e",
+  "orig": "plaster/plasterwall037f"
+ },
+ "materials/plaster/sheetrock02": {
+  "vtf": "gm_mallparking/plaster/sheetrock02.vtf",
+  "from": "gm_mallparking",
+  "orig": "plaster/sheetrock02"
+ },
+ "materials/plaster/urban_plasterwall_00a": {
+  "vtf": "gm_mallparking/plaster/urban_plasterwall_00a.vtf",
+  "from": "gm_mallparking",
+  "orig": "plaster/urban_plasterwall_00a"
+ },
+ "materials/plaster/urban_plasterwall_01a": {
+  "vtf": "gm_mallparking/plaster/urban_plasterwall_01a.vtf",
+  "from": "gm_mallparking",
+  "orig": "plaster/urban_plasterwall_01a"
+ },
+ "materials/props/metalbox005a": {
+  "vtf": "source/hl2e/materials/props/metalbox005a.vtf",
+  "from": "hl2e",
+  "orig": "props/metalbox005a"
+ },
+ "materials/props/metalduct004a": {
+  "vtf": "source/hl2e/materials/props/metalduct004a.vtf",
+  "from": "hl2e",
+  "orig": "props/metalduct004a"
+ },
+ "materials/props/metalfan001a": {
+  "vtf": "source/hl2e/materials/props/metalfan001a.vtf",
+  "from": "hl2e",
+  "orig": "props/metalfan001a"
+ },
+ "materials/props/metallockers004a": {
+  "vtf": "source/hl2e/materials/props/metallockers004a.vtf",
+  "from": "hl2e",
+  "orig": "props/metallockers004a"
+ },
+ "materials/props/metalpanel003a": {
+  "vtf": "source/hl2e/materials/props/metalpanel003a.vtf",
+  "from": "hl2e",
+  "orig": "props/metalpanel003a"
+ },
+ "materials/props/metalpanel010a": {
+  "vtf": "source/hl2e/materials/props/metalpanel010a.vtf",
+  "from": "hl2e",
+  "orig": "props/metalpanel010a"
+ },
+ "materials/props/metalpanel011a": {
+  "vtf": "source/hl2e/materials/props/metalpanel011a.vtf",
+  "from": "hl2e",
+  "orig": "props/metalpanel011a"
+ },
+ "materials/props/metalpanel013b": {
+  "vtf": "source/hl2e/materials/props/metalpanel013b.vtf",
+  "from": "hl2e",
+  "orig": "props/metalpanel013b"
+ },
+ "materials/props/metalpanel014a": {
+  "vtf": "source/hl2e/materials/props/metalpanel014a.vtf",
+  "from": "hl2e",
+  "orig": "props/metalpanel014a"
+ },
+ "materials/props/metalpanel015a": {
+  "vtf": "source/hl2e/materials/props/metalpanel015a.vtf",
+  "from": "hl2e",
+  "orig": "props/metalpanel015a"
+ },
+ "materials/props/metalpanel016a": {
+  "vtf": "source/hl2e/materials/props/metalpanel016a.vtf",
+  "from": "hl2e",
+  "orig": "props/metalpanel016a"
+ },
+ "materials/props/metalpanel016b": {
+  "vtf": "source/hl2e/materials/props/metalpanel016b.vtf",
+  "from": "hl2e",
+  "orig": "props/metalpanel016b"
+ },
+ "materials/props/metalpanel017a": {
+  "vtf": "source/hl2e/materials/props/metalpanel017a.vtf",
+  "from": "hl2e",
+  "orig": "props/metalpanel017a"
+ },
+ "materials/props/metalpanel018a": {
+  "vtf": "source/hl2e/materials/props/metalpanel018a.vtf",
+  "from": "hl2e",
+  "orig": "props/metalpanel018a"
+ },
+ "materials/props/plasticexitsign001b": {
+  "vtf": "source/hl2e/materials/props/plasticexitsign001b.vtf",
+  "from": "hl2e",
+  "orig": "props/plasticexitsign001b"
+ },
+ "materials/props/woodcrate001a": {
+  "vtf": "source/hl2e/materials/props/woodcrate001a.vtf",
+  "from": "hl2e",
+  "orig": "props/woodcrate001a"
+ },
+ "materials/props/woodcrate003a": {
+  "vtf": "source/hl2e/materials/props/woodcrate003a.vtf",
+  "from": "hl2e",
+  "orig": "props/woodcrate003a"
+ },
+ "materials/props/woodcrate003b": {
+  "vtf": "source/hl2e/materials/props/woodcrate003b.vtf",
+  "from": "hl2e",
+  "orig": "props/woodcrate003b"
+ },
+ "materials/props/woodcrate003d": {
+  "vtf": "source/hl2e/materials/props/woodcrate003d.vtf",
+  "from": "hl2e",
+  "orig": "props/woodcrate003d"
+ },
+ "materials/props/woodcrate004a": {
+  "vtf": "source/hl2e/materials/props/woodcrate004a.vtf",
+  "from": "hl2e",
+  "orig": "props/woodcrate004a"
+ },
+ "materials/props/woodcrate004b": {
+  "vtf": "source/hl2e/materials/props/woodcrate004b.vtf",
+  "from": "hl2e",
+  "orig": "props/woodcrate004b"
+ },
+ "materials/storefront_template/storefront_template001b": {
+  "vtf": "source/hl2e/materials/storefront_template/storefront_template001b.vtf",
+  "from": "hl2e",
+  "orig": "storefront_template/storefront_template001b"
+ },
+ "materials/storefront_template/storefront_template001c": {
+  "vtf": "source/hl2e/materials/storefront_template/storefront_template001c.vtf",
+  "from": "hl2e",
+  "orig": "storefront_template/storefront_template001c"
+ },
+ "materials/storefront_template/storefront_template001d": {
+  "vtf": "source/hl2e/materials/storefront_template/storefront_template001d.vtf",
+  "from": "hl2e",
+  "orig": "storefront_template/storefront_template001d"
+ },
+ "materials/tile/ceilingtilea": {
+  "vtf": "gm_mallparking/tile/ceilingtilea.vtf",
+  "from": "gm_mallparking",
+  "orig": "tile/ceilingtilea"
+ },
+ "materials/tile/tilefloor011a": {
+  "vtf": "source/css/materials/tile/tilefloor011a.vtf",
+  "from": "css",
+  "orig": "tile/tilefloor011a"
+ },
+ "materials/tile/tilefloor012a": {
+  "vtf": "source/hl2e/materials/tile/tilefloor012a.vtf",
+  "from": "hl2e",
+  "orig": "tile/tilefloor012a"
+ },
+ "materials/tile/tilefloor012b": {
+  "vtf": "source/hl2e/materials/tile/tilefloor012b.vtf",
+  "from": "hl2e",
+  "orig": "tile/tilefloor012b"
+ },
+ "materials/tile/tilewall006a": {
+  "vtf": "source/hl2e/materials/tile/tilewall006a.vtf",
+  "from": "hl2e",
+  "orig": "tile/tilewall006a"
+ },
+ "materials/tile/tilewall006b": {
+  "vtf": "source/hl2e/materials/tile/tilewall006b.vtf",
+  "from": "hl2e",
+  "orig": "tile/tilewall006b"
+ },
+ "materials/tile/tilewall006c": {
+  "vtf": "source/hl2e/materials/tile/tilewall006c.vtf",
+  "from": "hl2e",
+  "orig": "tile/tilewall006c"
+ },
+ "materials/tile/tilewall007e": {
+  "vtf": "source/hl2e/materials/tile/tilewall007e.vtf",
+  "from": "hl2e",
+  "orig": "tile/tilewall007e"
+ },
+ "materials/tile/vertigo_ceilingtileframe": {
+  "vtf": "gm_mallparking/tile/vertigo_ceilingtileframe.vtf",
+  "from": "gm_mallparking",
+  "orig": "tile/vertigo_ceilingtileframe"
+ },
+ "materials/tools/toolsinvisible": {
+  "vtf": "source/csgo/materials/tools/toolsinvisible.vtf",
+  "from": "csgo",
+  "orig": "tools/toolsinvisible"
+ },
+ "materials/tools/toolsnodraw": {
+  "vtf": "source/csgo/materials/tools/toolsnodraw.vtf",
+  "from": "csgo",
+  "orig": "tools/toolsnodraw"
+ },
+ "materials/wood/wooddoor010a": {
+  "vtf": "source/hl2e/materials/wood/wooddoor010a.vtf",
+  "from": "hl2e",
+  "orig": "wood/wooddoor010a"
+ },
+ "materials/wood/wooddoor011a": {
+  "vtf": "source/hl2e/materials/wood/wooddoor011a.vtf",
+  "from": "hl2e",
+  "orig": "wood/wooddoor011a"
+ },
+ "materials/wood/woodfloor002a": {
+  "vtf": "source/hl2e/materials/wood/woodfloor002a.vtf",
+  "from": "hl2e",
+  "orig": "wood/woodfloor002a"
+ },
+ "materials/wood/woodfloor007a": {
+  "vtf": "source/hl2e/materials/wood/woodfloor007a.vtf",
+  "from": "hl2e",
+  "orig": "wood/woodfloor007a"
+ },
+ "materials/wood/woodshelf002a": {
+  "vtf": "source/hl2e/materials/wood/woodshelf002a.vtf",
+  "from": "hl2e",
+  "orig": "wood/woodshelf002a"
+ },
+ "materials/wood/woodshelf006a": {
+  "vtf": "source/hl2e/materials/wood/woodshelf006a.vtf",
+  "from": "hl2e",
+  "orig": "wood/woodshelf006a"
+ },
+ "materials/wood/woodshelf008a": {
+  "vtf": "source/hl2e/materials/wood/woodshelf008a.vtf",
+  "from": "hl2e",
+  "orig": "wood/woodshelf008a"
+ },
+ "materials/wood/woodwall003a": {
+  "vtf": "source/hl2e/materials/wood/woodwall003a.vtf",
+  "from": "hl2e",
+  "orig": "wood/woodwall003a"
+ },
+ "materials/wood/woodwall005a": {
+  "vtf": "source/hl2e/materials/wood/woodwall005a.vtf",
+  "from": "hl2e",
+  "orig": "wood/woodwall005a"
+ },
+ "materials/wood/woodwall009a": {
+  "vtf": "source/css/materials/wood/woodwall009a.vtf",
+  "from": "css",
+  "orig": "wood/woodwall009a"
+ },
+ "materials/wood/woodwall018a": {
+  "vtf": "source/hl2e/materials/wood/woodwall018a.vtf",
+  "from": "hl2e",
+  "orig": "wood/woodwall018a"
+ },
+ "materials/wood/woodwall040a": {
+  "vtf": "source/hl2e/materials/wood/woodwall040a.vtf",
+  "from": "hl2e",
+  "orig": "wood/woodwall040a"
+ },
+ "materials/concrete/concretefloor038c": {
+  "vtf": "source/css/materials/concrete/concretefloor038b.vtf",
+  "from": "css",
+  "orig": "concrete/concretefloor038c",
+  "via": "css/materials/concrete/concretefloor038b.vtf"
+ },
+ "materials/dev/dev_measurecolorscale01": {
+  "vtf": "source/csgo/materials/dev/dev_measurecolorscale.vtf",
+  "from": "csgo",
+  "orig": "dev/dev_measurecolorscale01",
+  "via": "csgo/materials/dev/dev_measurecolorscale.vtf"
+ },
+ "materials/glass/reflectiveglass001": {
+  "vtf": "source/hl2e/materials/glass/reflectiveglass002.vtf",
+  "from": "hl2e",
+  "orig": "glass/reflectiveglass001",
+  "via": "hl2e/materials/glass/reflectiveglass002.vtf"
+ },
+ "materials/metal/citadel_metalwall060a": {
+  "vtf": "source/hl2e/materials/metal/metalwall060a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalwall060a",
+  "via": "metal/metalwall060a"
+ },
+ "materials/metal/metalgrate013a2": {
+  "vtf": "source/hl2e/materials/metal/metalgrate013a.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalgrate013a2",
+  "via": "hl2e/materials/metal/metalgrate013a.vtf"
+ },
+ "materials/models/props/de_vertigo/wood_pallet_01": {
+  "vtf": "source/csgo/materials/models/props/de_train/wood_pallet_01.vtf",
+  "from": "csgo",
+  "orig": "models/props/de_vertigo/wood_pallet_01",
+  "via": "csgo/materials/models/props/de_train/wood_pallet_01.vtf"
+ },
+ "materials/models/props_c17/computer01": {
+  "vtf": "source/csgo/materials/models/props/cs_office/computer.vtf",
+  "from": "csgo",
+  "orig": "models/props_c17/computer01",
+  "via": "csgo/materials/models/props/cs_office/computer.vtf"
+ },
+ "materials/models/props_c17/door01a": {
+  "vtf": "source/hl2e/materials/wood/wooddoor010a.vtf",
+  "from": "hl2e",
+  "orig": "wood/wooddoor010a",
+  "via": "wood/wooddoor010a"
+ },
+ "materials/models/props_c17/furnituretoletsink001a": {
+  "vtf": "source/csgo/materials/models/props_interiors/sinkkitchen01a.vtf",
+  "from": "csgo",
+  "orig": "models/props_interiors/sinkkitchen01a",
+  "via": "models/props_interiors/sinkkitchen01a"
+ },
+ "materials/models/props_c17/metaltruss012b": {
+  "vtf": "source/hl2e/materials/metal/metaltruss002a.vtf",
+  "from": "hl2e",
+  "orig": "models/props_c17/metaltruss012b",
+  "via": "hl2e/materials/metal/metaltruss002a.vtf"
+ },
+ "materials/models/props_canal/generator02_handrails": {
+  "vtf": "source/hl2e/materials/metal/metalrail012c.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalrail012c",
+  "via": "metal/metalrail012c"
+ },
+ "materials/models/props_interiors/handrail02a": {
+  "vtf": "source/hl2e/materials/metal/metalrail012c.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalrail012c",
+  "via": "metal/metalrail012c"
+ },
+ "materials/models/props_junk/pushcart01a": {
+  "vtf": "source/csgo/materials/models/props/de_prodigy/pushcart01a.vtf",
+  "from": "csgo",
+  "orig": "models/props_junk/pushcart01a",
+  "via": "csgo/materials/models/props/de_prodigy/pushcart01a.vtf"
+ },
+ "materials/models/props_lab/handrail01_exterior_system": {
+  "vtf": "source/hl2e/materials/metal/metalrail012c.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalrail012c",
+  "via": "metal/metalrail012c"
+ },
+ "materials/models/props_trainstation/trackprops01a": {
+  "vtf": "source/hl2e/materials/metal/metalrail012c.vtf",
+  "from": "hl2e",
+  "orig": "metal/metalrail012c",
+  "via": "metal/metalrail012c"
+ },
+ "materials/models/props_wasteland/fence_alpha": {
+  "vtf": "source/csgo/materials/models/props_c17/fence_alpha.vtf",
+  "from": "csgo",
+  "orig": "models/props_c17/fence_alpha",
+  "via": "models/props_c17/fence_alpha"
+ },
+ "materials/models/props_wasteland/prison_lamp001a": {
+  "vtf": "source/csgo/materials/models/props_c17/cagebulb01.vtf",
+  "from": "csgo",
+  "orig": "models/props_c17/cagebulb01",
+  "via": "models/props_c17/cagebulb01"
+ },
+ "materials/models/props_wasteland/prison_objects004_on": {
+  "vtf": "source/csgo/materials/models/props_wasteland/prison_objects004.vtf",
+  "from": "csgo",
+  "orig": "models/props_wasteland/prison_objects004",
+  "via": "models/props_wasteland/prison_objects004"
+ },
+ "materials/models/props_wasteland/prisonkitchen01": {
+  "vtf": "gm_mallparking/models/props_interiors/kitchen_props_industrial01.vtf",
+  "from": "gm_mallparking",
+  "orig": "models/props_wasteland/prisonkitchen01",
+  "via": "models/props_interiors/kitchen_props_industrial01"
+ },
+ "materials/models/props_wasteland/prisonkitchen02": {
+  "vtf": "gm_mallparking/models/props_interiors/kitchen_props_industrial01.vtf",
+  "from": "gm_mallparking",
+  "orig": "models/props_wasteland/prisonkitchen02",
+  "via": "models/props_interiors/kitchen_props_industrial01"
+ },
+ "~4_v0Aqtg/building_trainstation_window001a": {
+  "vtf": "source/hl2e/materials/glass/glasswindow031b.vtf",
+  "from": "hl2e",
+  "orig": "glass/glasswindow031b",
+  "via": "glass/glasswindow031b"
+ },
+ "~NOyTYmKw/props_wasteland/controlroom_filecabinets001": {
+  "vtf": "gm_mallparking/models/props_wasteland/controlroom_filecabinets001.vtf",
+  "from": "gm_mallparking",
+  "orig": "~NOyTYmKw/props_wasteland/controlroom_filecabinets001",
+  "via": "models/props_wasteland/controlroom_filecabinets001"
+ },
+ "?.vmt": {
+  "proc": "default_gray"
+ },
+ "materials/models/combine_room/combine_panel001": {
+  "proc": "combine_panel"
+ },
+ "materials/models/props_c17/furniture_detailprops001a": {
+  "proc": "detail_props"
+ },
+ "materials/models/props_c17/pushbroom_sheet": {
+  "proc": "pushbroom"
+ },
+ "materials/models/props_canal/generator02": {
+  "proc": "generator"
+ },
+ "materials/models/props_combine/combine_button01": {
+  "proc": "combine_button"
+ },
+ "materials/models/props_lab/freightelevator_sheet": {
+  "proc": "freight_elevator"
+ },
+ "materials/models/props_lab/lab_objects02": {
+  "proc": "lab_objects"
+ },
+ "materials/models/props_lab/security_screens": {
+  "proc": "security_screens"
+ },
+ "materials/models/props_lab/security_screens2": {
+  "proc": "security_screens2"
+ },
+ "materials/models/props_lab/security_sheet": {
+  "proc": "security_sheet"
+ },
+ "materials/models/props_lab/server_wires": {
+  "proc": "server_wires"
+ },
+ "materials/models/props_lab/servers_disp": {
+  "proc": "servers_disp"
+ },
+ "materials/models/props_lab/servers_sheet": {
+  "proc": "servers_sheet"
+ },
+ "materials/models/props_trainstation/lobby_fixtures002a": {
+  "proc": "lobby_fixtures"
+ }
+}

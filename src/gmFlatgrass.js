@@ -1,0 +1,142 @@
+// Bespoke scene builder for GM_FLATGRASS (src/maps/gmflatgrass.js).
+// Draws the imported gm_flatgrass model (public/models/gm_flatgrass.glb: grass island, sand shore,
+// water ring, concrete apron and the two curved brick spawn halls), a daylight gradient sky dome,
+// a shadowed Garry's Mod sun + hemisphere rig, and thin concrete backing walls for the field lockers.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { configureSunShadow, gmodMaterial, requestShadowBake } from './gmodLook.js';
+
+export function buildGmFlatgrass(root, anim, scene, map, lights) {
+  const data = (map && map.flatgrass) || {};
+  const size = (map && map.size) || 384;
+  const H = size / 2;
+  const addLight = (l) => { scene.add(l); lights.push(l); return l; };
+
+  // ---- Sky dome: daylight blue gradient (top #3a78ce -> horizon #cfe3f5) ----
+  const sky = data.sky || { top: '#3a78ce', mid: '#84b2e8', horizon: '#cfe3f5', bottom: '#e2ecf4' };
+  {
+    const R = H * 2 + 12; // 396 m for the 384 m arena; stays inside the camera far plane (718 m)
+    const geo = new THREE.SphereGeometry(R, 32, 18);
+    const pos = geo.attributes.position;
+    const cols = new Float32Array(pos.count * 3);
+    const cTop = new THREE.Color(sky.top), cMid = new THREE.Color(sky.mid);
+    const cHor = new THREE.Color(sky.horizon), cBot = new THREE.Color(sky.bottom);
+    const tmp = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const ny = pos.getY(i) / R; // -1 (nadir) .. 1 (zenith)
+      if (ny <= 0) tmp.copy(cHor).lerp(cBot, Math.min(1, -ny / 0.35));
+      else if (ny < 0.32) tmp.copy(cHor).lerp(cMid, ny / 0.32);
+      else tmp.copy(cMid).lerp(cTop, (ny - 0.32) / 0.68);
+      cols[i * 3] = tmp.r; cols[i * 3 + 1] = tmp.g; cols[i * 3 + 2] = tmp.b;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    const dome = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+      vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false,
+    }));
+    dome.frustumCulled = false; dome.renderOrder = -10;
+    root.add(dome);
+
+    // Bright sun disc high in the sky.
+    const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(15, 32), new THREE.MeshBasicMaterial({
+      color: 0xfff6dc, fog: false, transparent: true, opacity: 0.92, depthWrite: false, toneMapped: false,
+    }));
+    sunDisc.position.set(-H * 0.45, H * 0.9, H * 0.3);
+    sunDisc.lookAt(0, 4, 0);
+    root.add(sunDisc);
+  }
+
+  // ---- Fog + background: clear daylight haze ----
+  const fog = data.fog || { color: '#c9dcea', near: 150, far: 420 };
+  scene.background = new THREE.Color(fog.color);
+  scene.fog = new THREE.Fog(fog.color, fog.near, fog.far);
+
+  // ---- Open daylight: bright hemisphere + shadowed sun + weak sky fill ----
+  addLight(new THREE.HemisphereLight(0xbcd8ff, 0x5a6b45, 1.0));
+  addLight(new THREE.AmbientLight(0x94a9c4, 0.3));
+  const sun = addLight(new THREE.DirectionalLight(0xfff2da, 2.4));
+  sun.position.set(-H * 0.32, H * 0.62, H * 0.22);
+  sun.target.position.set(0, 0, 0);
+  addLight(sun.target);
+  configureSunShadow(sun, H + 12, { mapSize: 2048, far: H * 2.5 + 200, normalBias: 0.08 });
+  const fill = addLight(new THREE.DirectionalLight(0xa8c4e8, 0.3));
+  fill.position.set(H * 0.3, H * 0.25, -H * 0.25);
+  fill.target.position.set(0, 0, 0);
+  addLight(fill.target);
+
+  // ---- Visible concrete slabs for the locker backing walls (map.wallPieces) ----
+  // On this open field the only wallDefs are the four short backing walls behind the field lockers.
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x9a968c, roughness: 0.93, metalness: 0 });
+  for (const p of (map.wallPieces || [])) {
+    if (!p.solid) continue;
+    const y1 = Number.isFinite(p.cy1) ? p.cy1 : 0;
+    const y2 = Number.isFinite(p.cy2) ? p.cy2 : 2.6;
+    const h = y2 - y1;
+    const g = p.axis === 'x'
+      ? new THREE.BoxGeometry(p.to - p.from, h, p.t)
+      : new THREE.BoxGeometry(p.t, h, p.to - p.from);
+    const m = new THREE.Mesh(g, wallMat);
+    if (p.axis === 'x') m.position.set((p.from + p.to) / 2, y1 + h / 2, p.at);
+    else m.position.set(p.at, y1 + h / 2, (p.from + p.to) / 2);
+    m.castShadow = true; m.receiveShadow = true;
+    m.name = 'flatgrass-locker-wall';
+    root.add(m);
+  }
+
+  // ---- The imported gm_flatgrass model ----
+  const base = document.baseURI;
+  const modelUrl = new URL('./' + (data.model || 'models/gm_flatgrass.glb'), base).href;
+  const loader = new GLTFLoader();
+  const waterMats = []; // function scope: the anim below reads it after the async GLB load
+  loader.load(modelUrl, (gltf) => {
+    if (!root.parent) return; // map switched before the GLB finished loading
+    const model = gltf.scene;
+    model.name = 'gmflatgrass-model';
+    model.traverse((o) => {
+      if (!o.isMesh) return;
+      let cast = true;
+      o.receiveShadow = true;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mats) {
+        if (!m) continue;
+        const name = String(m.name || '').toLowerCase();
+        // GMOD LOOK conversion first (matte diffuse surfaces, weak specular, no studio chrome).
+        gmodMaterial(m);
+        if (m.map) m.map.anisotropy = 4;
+        if (name.includes('water')) {
+          // Water ring: translucent blue with a soft sky reflection, animated opacity.
+          m.transparent = true; m.opacity = 0.72; m.depthWrite = false;
+          m.metalness = 0; m.roughness = 0.07; m.envMapIntensity = 1.6;
+          if (m.color) m.color.setHex(0x2f7fa8);
+          m.userData.gmodDone = true;
+          waterMats.push(m);
+          cast = false;
+        } else if (name.includes('grass') || name.includes('sand')) {
+          // Ground: matte grass / sand, never shiny.
+          m.metalness = 0; m.roughness = 0.96; m.envMapIntensity = 0.04;
+          m.userData.gmodDone = true;
+          cast = false;
+        } else if (name.includes('brick') || name.includes('concrete') || name.includes('annex')) {
+          // Building walls / roof / apron: matte masonry.
+          m.metalness = 0; m.roughness = 0.9; m.envMapIntensity = 0.05;
+          m.userData.gmodDone = true;
+        }
+        if (m.transparent) cast = false;
+        if (m.alphaTest > 0.05) cast = false;
+        m.needsUpdate = true;
+      }
+      o.castShadow = cast;
+    });
+    root.add(model);
+    root.userData.gmFlatgrass = { loaded: true, children: model.children.length };
+    // GLB arrived after the first static shadow bake: bake once more with the buildings.
+    requestShadowBake();
+  }, undefined, (err) => {
+    console.warn('[gmflatgrass] model failed to load', err);
+  });
+
+  if (waterMats.length) {
+    anim.push((t) => {
+      for (const m of waterMats) m.opacity = 0.7 + Math.sin(t * 0.6) * 0.035;
+    });
+  }
+}

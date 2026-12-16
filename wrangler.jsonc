@@ -1,0 +1,26 @@
+{
+  // Local development / Workers preview configuration only.
+  // Sites injects its own bindings and the managed realtime helper on deploy.
+  "name": "all-of-the-lights-rush",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "REALTIME",
+        "class_name": "FreebuffRealtime",
+        "script_name": "freebuff-sites-realtime-local"
+      }
+    ]
+  },
+  "dev": {
+    "ip": "127.0.0.1",
+    "port": 8787
+  }
+}

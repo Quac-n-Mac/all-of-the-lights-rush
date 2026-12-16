@@ -1,0 +1,19 @@
+{
+  "name": "all-of-the-lights-rush",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "local": "wrangler dev --local -c wrangler.jsonc --inspector-port 9229"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "wrangler": "4.148.0"
+  }
+}

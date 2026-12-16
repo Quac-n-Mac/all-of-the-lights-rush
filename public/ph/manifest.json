@@ -1,0 +1,1256 @@
+{
+ "license": "CC0",
+ "source": "https://polyhaven.com",
+ "textures": {
+  "asphalt_02": {
+   "slug": "asphalt_02",
+   "source": "https://polyhaven.com/a/asphalt_02",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 1559812
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 2009048
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 1379856
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 1086604
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 407096
+    }
+   }
+  },
+  "concrete_floor_02": {
+   "slug": "concrete_floor_02",
+   "source": "https://polyhaven.com/a/concrete_floor_02",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 1595376
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 1054674
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 601012
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 797148
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 194720
+    }
+   }
+  },
+  "concrete_wall_006": {
+   "slug": "concrete_wall_006",
+   "source": "https://polyhaven.com/a/concrete_wall_006",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 513488
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 1898264
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 18104
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 1633144
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 112818
+    }
+   }
+  },
+  "painted_plaster_wall": {
+   "slug": "painted_plaster_wall",
+   "source": "https://polyhaven.com/a/painted_plaster_wall",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 799216
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 1450980
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 86176
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 367372
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 187186
+    }
+   }
+  },
+  "floor_tiles_08": {
+   "slug": "floor_tiles_08",
+   "source": "https://polyhaven.com/a/floor_tiles_08",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 456990
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 498502
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 154628
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 347230
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 44322
+    }
+   }
+  },
+  "dirty_tiles": {
+   "slug": "dirty_tiles",
+   "source": "https://polyhaven.com/a/dirty_tiles",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 35994
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 53326
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 103082
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 12542
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 6874
+    }
+   }
+  },
+  "ceiling_interior": {
+   "slug": "ceiling_interior",
+   "source": "https://polyhaven.com/a/ceiling_interior",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 85420
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 482826
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 69230
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 126944
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 100462
+    }
+   }
+  },
+  "dirty_carpet": {
+   "slug": "dirty_carpet",
+   "source": "https://polyhaven.com/a/dirty_carpet",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 294468
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 402674
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 28488
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 472516
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 90648
+    }
+   }
+  },
+  "decrepit_wallpaper": {
+   "slug": "decrepit_wallpaper",
+   "source": "https://polyhaven.com/a/decrepit_wallpaper",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 718518
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 674886
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 148356
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 191874
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 16198
+    }
+   }
+  },
+  "painted_metal_shutter": {
+   "slug": "painted_metal_shutter",
+   "source": "https://polyhaven.com/a/painted_metal_shutter",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 75262
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 130824
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 97660
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 11526
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 21824
+    }
+   }
+  },
+  "corrugated_iron": {
+   "slug": "corrugated_iron",
+   "source": "https://polyhaven.com/a/corrugated_iron",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 418002
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 1015152
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 199090
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 23454
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 25280
+    }
+   }
+  },
+  "brick_wall_10": {
+   "slug": "brick_wall_10",
+   "source": "https://polyhaven.com/a/brick_wall_10",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 121796
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 269420
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 25722
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 137054
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 66330
+    }
+   }
+  },
+  "cobblestone_floor_04": {
+   "slug": "cobblestone_floor_04",
+   "source": "https://polyhaven.com/a/cobblestone_floor_04",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 739958
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 1067422
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 855498
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 585088
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 113032
+    }
+   }
+  },
+  "monastery_stone_floor": {
+   "slug": "monastery_stone_floor",
+   "source": "https://polyhaven.com/a/monastery_stone_floor",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 128126
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 386526
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 72378
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 117432
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 31942
+    }
+   }
+  },
+  "wood_floor_worn": {
+   "slug": "wood_floor_worn",
+   "source": "https://polyhaven.com/a/wood_floor_worn",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 61012
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 119810
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 11974
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 222828
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 9746
+    }
+   }
+  },
+  "metal_plate": {
+   "slug": "metal_plate",
+   "source": "https://polyhaven.com/a/metal_plate",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 90062
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 181672
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 254490
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 91742
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 45910
+    }
+   }
+  },
+  "gravel_floor": {
+   "slug": "gravel_floor",
+   "source": "https://polyhaven.com/a/gravel_floor",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 428406
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 638676
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 216918
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 456766
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 171390
+    }
+   }
+  },
+  "snow_floor": {
+   "slug": "snow_floor",
+   "source": "https://polyhaven.com/a/snow_floor",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 295810
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 394928
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 118658
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 55942
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 37216
+    }
+   }
+  },
+  "container_side": {
+   "slug": "container_side",
+   "source": "https://polyhaven.com/a/container_side",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 9996
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 43384
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 4744
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 38182
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 8388
+    }
+   }
+  },
+  "blue_floor_tiles_01": {
+   "slug": "blue_floor_tiles_01",
+   "source": "https://polyhaven.com/a/blue_floor_tiles_01",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 178484
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 265172
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 54814
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 194872
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 39148
+    }
+   }
+  },
+  "worn_plaster_wall": {
+   "slug": "worn_plaster_wall",
+   "source": "https://polyhaven.com/a/worn_plaster_wall",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 148866
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 137562
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 9440
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 42056
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 4234
+    }
+   }
+  },
+  "old_mosaic_floor": {
+   "slug": "old_mosaic_floor",
+   "source": "https://polyhaven.com/a/old_mosaic_floor",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 219086
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 123672
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 97978
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 83468
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 55474
+    }
+   }
+  },
+  "rusted_shutter": {
+   "slug": "rusted_shutter",
+   "source": "https://polyhaven.com/a/rusted_shutter",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 199306
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 389066
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 121266
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 196140
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 64940
+    }
+   }
+  },
+  "grass_ground": {
+   "slug": "grass_ground",
+   "source": "https://polyhaven.com/a/grass_ground",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 188870
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 560988
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 5308
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 383536
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 219834
+    }
+   }
+  },
+  "fabric_pattern_05": {
+   "slug": "fabric_pattern_05",
+   "source": "https://polyhaven.com/a/fabric_pattern_05",
+   "channels": {
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 408164
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 234342
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 284730
+    }
+   }
+  },
+  "fabric_pattern_07": {
+   "slug": "fabric_pattern_07",
+   "source": "https://polyhaven.com/a/fabric_pattern_07",
+   "channels": {
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 339134
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 267024
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 196132
+    }
+   }
+  },
+  "wool_boucle": {
+   "slug": "wool_boucle",
+   "source": "https://polyhaven.com/a/wool_boucle",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 240038
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 297790
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 340222
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 189060
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 192132
+    }
+   }
+  },
+  "damaged_plaster": {
+   "slug": "damaged_plaster",
+   "source": "https://polyhaven.com/a/damaged_plaster",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 171290
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 301634
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 45242
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 89084
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 26568
+    }
+   }
+  },
+  "chipped_concrete": {
+   "slug": "chipped_concrete",
+   "source": "https://polyhaven.com/a/chipped_concrete",
+   "channels": {
+    "diff": {
+     "file": "diff.webp",
+     "bytes": 132952
+    },
+    "nor": {
+     "file": "nor.webp",
+     "bytes": 330454
+    },
+    "rough": {
+     "file": "rough.webp",
+     "bytes": 29352
+    },
+    "ao": {
+     "file": "ao.webp",
+     "bytes": 176766
+    },
+    "disp": {
+     "file": "disp.webp",
+     "bytes": 114558
+    }
+   }
+  }
+ },
+ "models": {
+  "potted_plant_02": {
+   "file": "potted_plant_02.gltf",
+   "source": "https://polyhaven.com/a/potted_plant_02",
+   "bytes": 420553
+  },
+  "potted_plant_04": {
+   "file": "potted_plant_04.gltf",
+   "source": "https://polyhaven.com/a/potted_plant_04",
+   "bytes": 218565
+  },
+  "planter_pot_clay": {
+   "file": "planter_pot_clay.gltf",
+   "source": "https://polyhaven.com/a/planter_pot_clay",
+   "bytes": 133020
+  },
+  "WetFloorSign_01": {
+   "file": "WetFloorSign_01.gltf",
+   "source": "https://polyhaven.com/a/WetFloorSign_01",
+   "bytes": 51641
+  },
+  "metal_trash_can": {
+   "file": "metal_trash_can.gltf",
+   "source": "https://polyhaven.com/a/metal_trash_can",
+   "bytes": 371658
+  },
+  "cardboard_box_01": {
+   "file": "cardboard_box_01.gltf",
+   "source": "https://polyhaven.com/a/cardboard_box_01",
+   "bytes": 184461
+  },
+  "wooden_crate_01": {
+   "file": "wooden_crate_01.gltf",
+   "source": "https://polyhaven.com/a/wooden_crate_01",
+   "bytes": 169368
+  },
+  "plastic_crate_01": {
+   "file": "plastic_crate_01.gltf",
+   "source": "https://polyhaven.com/a/plastic_crate_01",
+   "bytes": 648611
+  },
+  "Barrel_01": {
+   "file": "Barrel_01.gltf",
+   "source": "https://polyhaven.com/a/Barrel_01",
+   "bytes": 184098
+  },
+  "Barrel_02": {
+   "file": "Barrel_02.gltf",
+   "source": "https://polyhaven.com/a/Barrel_02",
+   "bytes": 133126
+  },
+  "WoodenTable_02": {
+   "file": "WoodenTable_02.gltf",
+   "source": "https://polyhaven.com/a/WoodenTable_02",
+   "bytes": 79066
+  },
+  "SchoolChair_01": {
+   "file": "SchoolChair_01.gltf",
+   "source": "https://polyhaven.com/a/SchoolChair_01",
+   "bytes": 185590
+  },
+  "Sofa_01": {
+   "file": "Sofa_01.gltf",
+   "source": "https://polyhaven.com/a/Sofa_01",
+   "bytes": 166267
+  },
+  "CoffeeTable_01": {
+   "file": "CoffeeTable_01.gltf",
+   "source": "https://polyhaven.com/a/CoffeeTable_01",
+   "bytes": 261012
+  },
+  "Shelf_01": {
+   "file": "Shelf_01.gltf",
+   "source": "https://polyhaven.com/a/Shelf_01",
+   "bytes": 90203
+  },
+  "Television_01": {
+   "file": "Television_01.gltf",
+   "source": "https://polyhaven.com/a/Television_01",
+   "bytes": 157537
+  },
+  "hanging_industrial_lamp": {
+   "file": "hanging_industrial_lamp.gltf",
+   "source": "https://polyhaven.com/a/hanging_industrial_lamp",
+   "bytes": 276561
+  },
+  "industrial_wall_lamp": {
+   "file": "industrial_wall_lamp.gltf",
+   "source": "https://polyhaven.com/a/industrial_wall_lamp",
+   "bytes": 274221
+  },
+  "concrete_road_barrier": {
+   "file": "concrete_road_barrier.gltf",
+   "source": "https://polyhaven.com/a/concrete_road_barrier",
+   "bytes": 270949
+  },
+  "portable_generator": {
+   "file": "portable_generator.gltf",
+   "source": "https://polyhaven.com/a/portable_generator",
+   "bytes": 418292
+  },
+  "wooden_ladder": {
+   "file": "wooden_ladder.gltf",
+   "source": "https://polyhaven.com/a/wooden_ladder",
+   "bytes": 242534
+  },
+  "Lantern_01": {
+   "file": "Lantern_01.gltf",
+   "source": "https://polyhaven.com/a/Lantern_01",
+   "bytes": 259150
+  },
+  "brass_diya_lantern": {
+   "file": "brass_diya_lantern.gltf",
+   "source": "https://polyhaven.com/a/brass_diya_lantern",
+   "bytes": 199687
+  },
+  "chinese_tea_table": {
+   "file": "chinese_tea_table.gltf",
+   "source": "https://polyhaven.com/a/chinese_tea_table",
+   "bytes": 125214
+  },
+  "brass_pot_01": {
+   "file": "brass_pot_01.gltf",
+   "source": "https://polyhaven.com/a/brass_pot_01",
+   "bytes": 142010
+  },
+  "wicker_basket_01": {
+   "file": "wicker_basket_01.gltf",
+   "source": "https://polyhaven.com/a/wicker_basket_01",
+   "bytes": 308011
+  },
+  "chinese_stool": {
+   "file": "chinese_stool.gltf",
+   "source": "https://polyhaven.com/a/chinese_stool",
+   "bytes": 94028
+  },
+  "vintage_cabinet_01": {
+   "file": "vintage_cabinet_01.gltf",
+   "source": "https://polyhaven.com/a/vintage_cabinet_01",
+   "bytes": 468356
+  },
+  "metal_tool_chest": {
+   "file": "metal_tool_chest.gltf",
+   "source": "https://polyhaven.com/a/metal_tool_chest",
+   "bytes": 203699
+  },
+  "old_military_crate": {
+   "file": "old_military_crate.gltf",
+   "source": "https://polyhaven.com/a/old_military_crate",
+   "bytes": 220649
+  },
+  "bench_vice_01": {
+   "file": "bench_vice_01.gltf",
+   "source": "https://polyhaven.com/a/bench_vice_01",
+   "bytes": 172129
+  },
+  "mid_century_lounge_chair": {
+   "file": "mid_century_lounge_chair.gltf",
+   "source": "https://polyhaven.com/a/mid_century_lounge_chair",
+   "bytes": 148552
+  },
+  "ceiling_fan": {
+   "file": "ceiling_fan.gltf",
+   "source": "https://polyhaven.com/a/ceiling_fan",
+   "bytes": 180299
+  },
+  "korean_fire_extinguisher_01": {
+   "file": "korean_fire_extinguisher_01.gltf",
+   "source": "https://polyhaven.com/a/korean_fire_extinguisher_01",
+   "bytes": 288558
+  },
+  "covered_car": {
+   "file": "covered_car.gltf",
+   "source": "https://polyhaven.com/a/covered_car",
+   "bytes": 228761
+  },
+  "modular_chainlink_fence": {
+   "file": "modular_chainlink_fence.gltf",
+   "source": "https://polyhaven.com/a/modular_chainlink_fence",
+   "bytes": 932518
+  },
+  "dining_table": {
+   "file": "dining_table.gltf",
+   "source": "https://polyhaven.com/a/dining_table",
+   "bytes": 130079
+  },
+  "painted_wooden_bench": {
+   "file": "painted_wooden_bench.gltf",
+   "source": "https://polyhaven.com/a/painted_wooden_bench",
+   "bytes": 83960
+  },
+  "food_apple_01": {
+   "file": "food_apple_01.gltf",
+   "source": "https://polyhaven.com/a/food_apple_01",
+   "bytes": 91049
+  },
+  "food_pears_asian_01": {
+   "file": "food_pears_asian_01.gltf",
+   "source": "https://polyhaven.com/a/food_pears_asian_01",
+   "bytes": 105354
+  },
+  "food_pomegranate_01": {
+   "file": "food_pomegranate_01.gltf",
+   "source": "https://polyhaven.com/a/food_pomegranate_01",
+   "bytes": 103155
+  },
+  "food_avocado_01": {
+   "file": "food_avocado_01.gltf",
+   "source": "https://polyhaven.com/a/food_avocado_01",
+   "bytes": 94855
+  },
+  "carrot_cake": {
+   "file": "carrot_cake.gltf",
+   "source": "https://polyhaven.com/a/carrot_cake",
+   "bytes": 186997
+  },
+  "strawberry_chocolate_cake": {
+   "file": "strawberry_chocolate_cake.gltf",
+   "source": "https://polyhaven.com/a/strawberry_chocolate_cake",
+   "bytes": 198938
+  },
+  "hamburger_buns": {
+   "file": "hamburger_buns.gltf",
+   "source": "https://polyhaven.com/a/hamburger_buns",
+   "bytes": 132709
+  },
+  "wine_bottles_01": {
+   "file": "wine_bottles_01.gltf",
+   "source": "https://polyhaven.com/a/wine_bottles_01",
+   "bytes": 198370
+  },
+  "wooden_bowl_01": {
+   "file": "wooden_bowl_01.gltf",
+   "source": "https://polyhaven.com/a/wooden_bowl_01",
+   "bytes": 114657
+  },
+  "wooden_bowl_02": {
+   "file": "wooden_bowl_02.gltf",
+   "source": "https://polyhaven.com/a/wooden_bowl_02",
+   "bytes": 162412
+  },
+  "carved_wooden_plate": {
+   "file": "carved_wooden_plate.gltf",
+   "source": "https://polyhaven.com/a/carved_wooden_plate",
+   "bytes": 70673
+  },
+  "ceramic_vase_01": {
+   "file": "ceramic_vase_01.gltf",
+   "source": "https://polyhaven.com/a/ceramic_vase_01",
+   "bytes": 122213
+  },
+  "brass_vase_01": {
+   "file": "brass_vase_01.gltf",
+   "source": "https://polyhaven.com/a/brass_vase_01",
+   "bytes": 159629
+  },
+  "hanging_picture_frame_01": {
+   "file": "hanging_picture_frame_01.gltf",
+   "source": "https://polyhaven.com/a/hanging_picture_frame_01",
+   "bytes": 100671
+  },
+  "hanging_picture_frame_02": {
+   "file": "hanging_picture_frame_02.gltf",
+   "source": "https://polyhaven.com/a/hanging_picture_frame_02",
+   "bytes": 140995
+  },
+  "wall_clock": {
+   "file": "wall_clock.gltf",
+   "source": "https://polyhaven.com/a/wall_clock",
+   "bytes": 157520
+  },
+  "alarm_clock_01": {
+   "file": "alarm_clock_01.gltf",
+   "source": "https://polyhaven.com/a/alarm_clock_01",
+   "bytes": 154203
+  },
+  "book_encyclopedia_set_01": {
+   "file": "book_encyclopedia_set_01.gltf",
+   "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+   "bytes": 1550733
+  },
+  "metal_office_desk": {
+   "file": "metal_office_desk.gltf",
+   "source": "https://polyhaven.com/a/metal_office_desk",
+   "bytes": 165759
+  },
+  "drawer_cabinet": {
+   "file": "drawer_cabinet.gltf",
+   "source": "https://polyhaven.com/a/drawer_cabinet",
+   "bytes": 305929
+  },
+  "steel_frame_shelves_01": {
+   "file": "steel_frame_shelves_01.gltf",
+   "source": "https://polyhaven.com/a/steel_frame_shelves_01",
+   "bytes": 189681
+  },
+  "wooden_bookshelf_worn": {
+   "file": "wooden_bookshelf_worn.gltf",
+   "source": "https://polyhaven.com/a/wooden_bookshelf_worn",
+   "bytes": 237647
+  },
+  "dining_chair_02": {
+   "file": "dining_chair_02.gltf",
+   "source": "https://polyhaven.com/a/dining_chair_02",
+   "bytes": 216804
+  },
+  "modern_arm_chair_01": {
+   "file": "modern_arm_chair_01.gltf",
+   "source": "https://polyhaven.com/a/modern_arm_chair_01",
+   "bytes": 188090
+  },
+  "sofa_02": {
+   "file": "sofa_02.gltf",
+   "source": "https://polyhaven.com/a/sofa_02",
+   "bytes": 98950
+  },
+  "painted_wooden_table": {
+   "file": "painted_wooden_table.gltf",
+   "source": "https://polyhaven.com/a/painted_wooden_table",
+   "bytes": 70391
+  },
+  "metal_jerrycan": {
+   "file": "metal_jerrycan.gltf",
+   "source": "https://polyhaven.com/a/metal_jerrycan",
+   "bytes": 183681
+  },
+  "can_rusted": {
+   "file": "can_rusted.gltf",
+   "source": "https://polyhaven.com/a/can_rusted",
+   "bytes": 128389
+  },
+  "metal_toolbox": {
+   "file": "metal_toolbox.gltf",
+   "source": "https://polyhaven.com/a/metal_toolbox",
+   "bytes": 204602
+  },
+  "tool_cart": {
+   "file": "tool_cart.gltf",
+   "source": "https://polyhaven.com/a/tool_cart",
+   "bytes": 319810
+  },
+  "ladder_sectioned_01": {
+   "file": "ladder_sectioned_01.gltf",
+   "source": "https://polyhaven.com/a/ladder_sectioned_01",
+   "bytes": 289365
+  },
+  "mounted_fluorescent_lights": {
+   "file": "mounted_fluorescent_lights.gltf",
+   "source": "https://polyhaven.com/a/mounted_fluorescent_lights",
+   "bytes": 248684
+  },
+  "caged_hanging_light": {
+   "file": "caged_hanging_light.gltf",
+   "source": "https://polyhaven.com/a/caged_hanging_light",
+   "bytes": 280563
+  },
+  "modular_pipes": {
+   "file": "modular_pipes.gltf",
+   "source": "https://polyhaven.com/a/modular_pipes",
+   "bytes": 896177
+  },
+  "chinese_console_table": {
+   "file": "chinese_console_table.gltf",
+   "source": "https://polyhaven.com/a/chinese_console_table",
+   "bytes": 296731
+  },
+  "chinese_cabinet": {
+   "file": "chinese_cabinet.gltf",
+   "source": "https://polyhaven.com/a/chinese_cabinet",
+   "bytes": 259496
+  },
+  "chinese_sofa": {
+   "file": "chinese_sofa.gltf",
+   "source": "https://polyhaven.com/a/chinese_sofa",
+   "bytes": 82671
+  },
+  "vintage_day_bed": {
+   "file": "vintage_day_bed.gltf",
+   "source": "https://polyhaven.com/a/vintage_day_bed",
+   "bytes": 204524
+  },
+  "trashbag": {
+   "file": "trashbag.gltf",
+   "source": "https://polyhaven.com/a/trashbag",
+   "bytes": 142043
+  },
+  "cement_bag": {
+   "file": "cement_bag.gltf",
+   "source": "https://polyhaven.com/a/cement_bag",
+   "bytes": 38482
+  },
+  "power_box_01": {
+   "file": "power_box_01.gltf",
+   "source": "https://polyhaven.com/a/power_box_01",
+   "bytes": 324749
+  },
+  "rollershutter_door": {
+   "file": "rollershutter_door.gltf",
+   "source": "https://polyhaven.com/a/rollershutter_door",
+   "bytes": 128926
+  },
+  "crowbar_01": {
+   "file": "crowbar_01.gltf",
+   "source": "https://polyhaven.com/a/crowbar_01",
+   "bytes": 147708
+  },
+  "garden_gloves_01": {
+   "file": "garden_gloves_01.gltf",
+   "source": "https://polyhaven.com/a/garden_gloves_01",
+   "bytes": 382701
+  },
+  "spray_paint_bottles": {
+   "file": "spray_paint_bottles.gltf",
+   "source": "https://polyhaven.com/a/spray_paint_bottles",
+   "bytes": 162332
+  },
+  "spray_paint_bottles_02": {
+   "file": "spray_paint_bottles_02.gltf",
+   "source": "https://polyhaven.com/a/spray_paint_bottles_02",
+   "bytes": 196069
+  },
+  "small_oil_can_01": {
+   "file": "small_oil_can_01.gltf",
+   "source": "https://polyhaven.com/a/small_oil_can_01",
+   "bytes": 503005
+  },
+  "russian_food_cans_01": {
+   "file": "russian_food_cans_01.gltf",
+   "source": "https://polyhaven.com/a/russian_food_cans_01",
+   "bytes": 66328
+  },
+  "lubricant_spray": {
+   "file": "lubricant_spray.gltf",
+   "source": "https://polyhaven.com/a/lubricant_spray",
+   "bytes": 187203
+  },
+  "leather_cleaner_can": {
+   "file": "leather_cleaner_can.gltf",
+   "source": "https://polyhaven.com/a/leather_cleaner_can",
+   "bytes": 77563
+  },
+  "modular_industrial_pipes_01": {
+   "file": "modular_industrial_pipes_01.gltf",
+   "source": "https://polyhaven.com/a/modular_industrial_pipes_01",
+   "bytes": 789849
+  },
+  "modular_pipes_plastic_01": {
+   "file": "modular_pipes_plastic_01.gltf",
+   "source": "https://polyhaven.com/a/modular_pipes_plastic_01",
+   "bytes": 1629983
+  },
+  "concrete_road_barrier_02": {
+   "file": "concrete_road_barrier_02.gltf",
+   "source": "https://polyhaven.com/a/concrete_road_barrier_02",
+   "bytes": 717453
+  },
+  "bark_debris_01": {
+   "file": "bark_debris_01.gltf",
+   "source": "https://polyhaven.com/a/bark_debris_01",
+   "bytes": 4952550
+  },
+  "hand_truck": {
+   "file": "hand_truck.gltf",
+   "source": "https://polyhaven.com/a/hand_truck",
+   "bytes": 717898
+  },
+  "sledgehammer_01": {
+   "file": "sledgehammer_01.gltf",
+   "source": "https://polyhaven.com/a/sledgehammer_01",
+   "bytes": 167361
+  },
+  "pipe_wrench": {
+   "file": "pipe_wrench.gltf",
+   "source": "https://polyhaven.com/a/pipe_wrench",
+   "bytes": 347665
+  },
+  "adjustable_wrench": {
+   "file": "adjustable_wrench.gltf",
+   "source": "https://polyhaven.com/a/adjustable_wrench",
+   "bytes": 243868
+  },
+  "handsaw_wood": {
+   "file": "handsaw_wood.gltf",
+   "source": "https://polyhaven.com/a/handsaw_wood",
+   "bytes": 146141
+  },
+  "hand_plane_no4": {
+   "file": "hand_plane_no4.gltf",
+   "source": "https://polyhaven.com/a/hand_plane_no4",
+   "bytes": 272234
+  },
+  "clipboard": {
+   "file": "clipboard.gltf",
+   "source": "https://polyhaven.com/a/clipboard",
+   "bytes": 209417
+  },
+  "standing_chalkboard_01": {
+   "file": "standing_chalkboard_01.gltf",
+   "source": "https://polyhaven.com/a/standing_chalkboard_01",
+   "bytes": 208555
+  },
+  "wooden_cutting_board": {
+   "file": "wooden_cutting_board.gltf",
+   "source": "https://polyhaven.com/a/wooden_cutting_board",
+   "bytes": 120130
+  },
+  "water_manhole_cover": {
+   "file": "water_manhole_cover.gltf",
+   "source": "https://polyhaven.com/a/water_manhole_cover",
+   "bytes": 345411
+  }
+ }
+}

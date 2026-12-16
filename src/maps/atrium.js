@@ -1,0 +1,180 @@
+// LUMEN ATRIUM — bioluminescent glass conservatory. Central promenade with six side galleries.
+// The side galleries form two three-room loops connected to the promenade. Pure layout data.
+const WALL_H = 4.7;
+const T = 0.5;
+
+export default {
+  id: 'atrium',
+  name: 'LUMEN ATRIUM',
+  shortName: 'ATRIUM',
+  tagline: 'BIOLUME CONSERVATORY',
+  subtitle: 'GLASSHOUSE // AFTER DARK',
+  blurb: 'A glowing central promenade wraps a fountain, flanked by six glass galleries, labs and a night cafe.',
+  theme: 'atrium',
+  accent: '#ff5de1',
+  corridorFloor: 'terrazzo',
+  palette: {
+    bgTop: '#141b3a', bgBottom: '#070912',
+    corridor: '#16243a', hatchLine: '#9fe8ff',
+    wall: '#d7e2ea', wallOuter: '#f2f7ff', wallHighlight: '#ffffff',
+    label: '#e8f0ff', locker: '#9fd8c8',
+  },
+  rooms: [
+    { id: 'promenade', name: 'PROMENADE', x1: -9.5, x2: 9.5, z1: -27.25, z2: 27.25, floor: 'gloss', tag: 'HUB', accent: '#7ce9ff', fill: '#142133' },
+    { id: 'terrarium', name: 'TERRARIUM', x1: -27.25, x2: -10.0, z1: -27.25, z2: -9.5, floor: 'moss', tag: 'W1', accent: '#7dffb2', fill: '#10241d' },
+    { id: 'gallery', name: 'GALLERY', x1: -27.25, x2: -10.0, z1: -9.0, z2: 9.0, floor: 'terrazzo', tag: 'W2', accent: '#ff8ae6', fill: '#1c1830' },
+    { id: 'orchid', name: 'ORCHID LAB', x1: -27.25, x2: -10.0, z1: 9.5, z2: 27.25, floor: 'tile', tag: 'W3', accent: '#ffd77a', fill: '#141f2c' },
+    { id: 'aquarium', name: 'AQUARIUM', x1: 10.0, x2: 27.25, z1: -27.25, z2: -9.5, floor: 'gloss', tag: 'E1', accent: '#56d8ff', fill: '#0f2130' },
+    { id: 'observatory', name: 'OBSERVATORY', x1: 10.0, x2: 27.25, z1: -9.0, z2: 9.0, floor: 'gloss', tag: 'E2', accent: '#b49bff', fill: '#17162f' },
+    { id: 'cafe', name: 'CAFE', x1: 10.0, x2: 27.25, z1: 9.5, z2: 27.25, floor: 'terrazzo', tag: 'E3', accent: '#ffb37a', fill: '#221b1e' },
+  ],
+  corridor: [],
+  wallDefs: [
+    // Outer shell.
+    { axis: 'x', at: -27.75, from: -28.25, to: 28.25, t: 1.0, h: WALL_H, outer: true },
+    { axis: 'x', at: 27.75, from: -28.25, to: 28.25, t: 1.0, h: WALL_H, outer: true },
+    { axis: 'z', at: -27.75, from: -27.25, to: 27.25, t: 1.0, h: WALL_H, outer: true },
+    { axis: 'z', at: 27.75, from: -27.25, to: 27.25, t: 1.0, h: WALL_H, outer: true },
+    // Promenade walls: three staggered doorways per side.
+    { axis: 'z', at: -9.75, from: -27.25, to: 27.25, t: T, h: WALL_H, openings: [[-22, -18], [-4, 0], [18, 22]] },
+    { axis: 'z', at: 9.75, from: -27.25, to: 27.25, t: T, h: WALL_H, openings: [[-22, -18], [-1, 3], [17, 21]] },
+    // Side gallery dividers with loop doorways between corner and middle rooms.
+    { axis: 'x', at: -9.25, from: -27.25, to: -10.0, t: T, h: WALL_H, openings: [[-24, -21]] },
+    { axis: 'x', at: 9.25, from: -27.25, to: -10.0, t: T, h: WALL_H, openings: [[-24, -21]] },
+    { axis: 'x', at: -9.25, from: 10.0, to: 27.25, t: T, h: WALL_H, openings: [[21, 24]] },
+    { axis: 'x', at: 9.25, from: 10.0, to: 27.25, t: T, h: WALL_H, openings: [[21, 24]] },
+  ],
+  furniture: [
+    // PROMENADE — fountain, wall-side planters, benches and display cases; central lane stays open.
+    { t: 'fountain', room: 'promenade', x: 0, z: 0, w: 3.6, d: 3.6 },
+    { t: 'planter', room: 'promenade', x: -8.6, z: -24.8, w: 1.4, d: 1.4 },
+    { t: 'planter', room: 'promenade', x: -8.6, z: -7.2, w: 1.4, d: 1.4 },
+    { t: 'planter', room: 'promenade', x: -8.6, z: 7.4, w: 1.4, d: 1.4 },
+    { t: 'planter', room: 'promenade', x: -8.6, z: 25.0, w: 1.4, d: 1.4 },
+    { t: 'planter', room: 'promenade', x: 8.6, z: -24.8, w: 1.4, d: 1.4 },
+    { t: 'planter', room: 'promenade', x: 8.6, z: -7.0, w: 1.4, d: 1.4 },
+    { t: 'planter', room: 'promenade', x: 8.6, z: 7.0, w: 1.4, d: 1.4 },
+    { t: 'planter', room: 'promenade', x: 8.6, z: 24.8, w: 1.4, d: 1.4 },
+    { t: 'bench', room: 'promenade', x: -5.0, z: -4.2, w: 2.4, d: 0.82 },
+    { t: 'bench', room: 'promenade', x: 5.0, z: 4.2, w: 2.4, d: 0.82 },
+    { t: 'bench', room: 'promenade', x: -5.3, z: 10.8, w: 0.82, d: 2.4 },
+    { t: 'bench', room: 'promenade', x: 5.3, z: -10.8, w: 0.82, d: 2.4 },
+    { t: 'displayCase', room: 'promenade', x: -4.6, z: -16.8, w: 1.5, d: 0.9 },
+    { t: 'displayCase', room: 'promenade', x: 4.6, z: 16.8, w: 1.5, d: 0.9 },
+
+    // TERRARIUM (NW)
+    { t: 'planter', room: 'terrarium', x: -24.8, z: -24.4, w: 1.8, d: 1.8 },
+    { t: 'planter', room: 'terrarium', x: -17.6, z: -24.6, w: 2.0, d: 2.0 },
+    { t: 'planter', room: 'terrarium', x: -19.8, z: -16.4, w: 1.8, d: 1.8 },
+    { t: 'planter', room: 'terrarium', x: -25.6, z: -12.4, w: 1.2, d: 1.2 },
+    { t: 'planter', room: 'terrarium', x: -11.8, z: -12.6, w: 1.4, d: 1.4 },
+    { t: 'planter', room: 'terrarium', x: -14.6, z: -16.2, w: 1.3, d: 1.3 },
+    { t: 'planter', room: 'terrarium', x: -16.2, z: -20.0, w: 1.2, d: 1.2 },
+    { t: 'bench', room: 'terrarium', x: -16.0, z: -12.4, w: 2.6, d: 0.82 },
+    { t: 'displayCase', room: 'terrarium', x: -22.6, z: -26.3, w: 1.6, d: 0.85 },
+    { t: 'specimenTank', room: 'terrarium', x: -25.6, z: -20.8, w: 2.0, d: 2.6, h: 3.0 },
+
+    // GALLERY (W)
+    { t: 'displayCase', room: 'gallery', x: -18.0, z: -5.2, w: 1.6, d: 0.95 },
+    { t: 'displayCase', room: 'gallery', x: -18.0, z: 5.2, w: 1.6, d: 0.95 },
+    { t: 'displayCase', room: 'gallery', x: -22.4, z: -0.2, w: 1.0, d: 1.6 },
+    { t: 'sofa', room: 'gallery', x: -26.5, z: 4.8, w: 1.15, d: 4.6 },
+    { t: 'coffeeTable', room: 'gallery', x: -23.4, z: 4.8, w: 2.6, d: 1.4, h: 0.55 },
+    { t: 'bench', room: 'gallery', x: -15.6, z: 0.0, w: 2.8, d: 0.82 },
+    { t: 'planter', room: 'gallery', x: -12.2, z: -6.6, w: 1.3, d: 1.3 },
+    { t: 'planter', room: 'gallery', x: -12.2, z: 6.6, w: 1.3, d: 1.3 },
+    { t: 'cabinet', room: 'gallery', x: -26.3, z: -8.45, w: 1.8, d: 0.9 },
+
+    // ORCHID LAB (SW)
+    { t: 'labBench', room: 'orchid', x: -26.55, z: 15.0, w: 1.3, d: 4.2 },
+    { t: 'labBench', room: 'orchid', x: -22.8, z: 24.2, w: 3.6, d: 1.3 },
+    { t: 'specimenTank', room: 'orchid', x: -15.8, z: 14.0, w: 2.4, d: 2.4, h: 3.4 },
+    { t: 'planter', room: 'orchid', x: -25.9, z: 22.6, w: 1.6, d: 1.6 },
+    { t: 'planter', room: 'orchid', x: -19.2, z: 16.2, w: 1.4, d: 1.4 },
+    { t: 'planter', room: 'orchid', x: -13.6, z: 12.4, w: 1.3, d: 1.3 },
+    { t: 'serverRack', room: 'orchid', x: -26.5, z: 19.8, w: 1.15, d: 2.6 },
+    { t: 'cabinet', room: 'orchid', x: -17.4, z: 26.6, w: 2.0, d: 0.9 },
+
+    // AQUARIUM (NE)
+    { t: 'specimenTank', room: 'aquarium', x: 13.4, z: -25.6, w: 3.2, d: 2.2, h: 3.4 },
+    { t: 'specimenTank', room: 'aquarium', x: 21.6, z: -25.4, w: 3.6, d: 2.4, h: 3.4 },
+    { t: 'specimenTank', room: 'aquarium', x: 25.6, z: -20.0, w: 2.2, d: 3.2, h: 3.4 },
+    { t: 'specimenTank', room: 'aquarium', x: 19.6, z: -17.6, w: 3.0, d: 2.0, h: 3.0 },
+    { t: 'bench', room: 'aquarium', x: 12.4, z: -13.0, w: 0.82, d: 2.6 },
+    { t: 'displayCase', room: 'aquarium', x: 23.8, z: -14.6, w: 1.6, d: 0.95 },
+    { t: 'planter', room: 'aquarium', x: 13.4, z: -15.2, w: 1.4, d: 1.4 },
+
+    // OBSERVATORY (E)
+    { t: 'telescope', room: 'observatory', x: 18.4, z: 0.0, w: 1.6, d: 1.6 },
+    { t: 'deskPod', room: 'observatory', x: 13.2, z: -5.4, w: 3.0, d: 1.4 },
+    { t: 'deskPod', room: 'observatory', x: 13.2, z: 5.4, w: 3.0, d: 1.4 },
+    { t: 'serverRack', room: 'observatory', x: 26.5, z: -4.6, w: 1.15, d: 2.6 },
+    { t: 'serverRack', room: 'observatory', x: 26.5, z: -1.0, w: 1.15, d: 2.2 },
+    { t: 'labBench', room: 'observatory', x: 16.2, z: 7.8, w: 3.2, d: 1.1 },
+    { t: 'displayCase', room: 'observatory', x: 15.0, z: -2.8, w: 1.4, d: 0.9 },
+    { t: 'planter', room: 'observatory', x: 11.4, z: -7.8, w: 1.3, d: 1.3 },
+    { t: 'planter', room: 'observatory', x: 11.4, z: 7.8, w: 1.3, d: 1.3 },
+
+    // CAFE (SE)
+    { t: 'counter', room: 'cafe', x: 22.4, z: 22.4, w: 5.2, d: 1.1 },
+    { t: 'coffeeTable', room: 'cafe', x: 13.4, z: 13.2, w: 2.4, d: 1.4, h: 0.55 },
+    { t: 'sofa', room: 'cafe', x: 13.4, z: 10.4, w: 2.6, d: 1.0 },
+    { t: 'sofa', room: 'cafe', x: 16.4, z: 15.2, w: 1.0, d: 3.0 },
+    { t: 'fridge', room: 'cafe', x: 26.45, z: 17.4, w: 1.15, d: 1.8 },
+    { t: 'vending', room: 'cafe', x: 26.6, z: 25.8, w: 1.15, d: 0.85 },
+    { t: 'arcade', room: 'cafe', x: 26.5, z: 14.0, w: 1.2, d: 1.8 },
+    { t: 'table', room: 'cafe', x: 19.4, z: 15.8, w: 2.0, d: 2.0, h: 0.9 },
+    { t: 'bench', room: 'cafe', x: 14.8, z: 21.6, w: 2.4, d: 0.82 },
+    { t: 'displayCase', room: 'cafe', x: 22.4, z: 17.8, w: 1.6, d: 0.9 },
+    { t: 'planter', room: 'cafe', x: 11.4, z: 26.2, w: 1.4, d: 1.4 },
+  ],
+  lockers: [
+    { room: 'terrarium', x: -13.4, z: -26.92, f: [0, 1] },
+    { room: 'gallery', x: -26.92, z: -4.8, f: [1, 0] },
+    { room: 'orchid', x: -12.2, z: 26.92, f: [0, -1] },
+    { room: 'aquarium', x: 26.92, z: -13.6, f: [-1, 0] },
+    { room: 'observatory', x: 26.92, z: 4.6, f: [-1, 0] },
+    { room: 'cafe', x: 15.4, z: 26.92, f: [0, -1] },
+    { room: 'promenade', x: -9.17, z: -13.5, f: [1, 0] },
+    { room: 'promenade', x: 9.17, z: 13.5, f: [-1, 0] },
+  ],
+  spawnPoints: [
+    // Promenade
+    { x: -3.6, z: -22.6 }, { x: 3.6, z: -22.6 }, { x: -3.6, z: 22.6 }, { x: 3.6, z: 22.6 },
+    { x: -6.2, z: 6.6 }, { x: 6.2, z: -6.6 }, { x: 0, z: -7.5 }, { x: 0, z: 7.5 },
+    // Side galleries
+    { x: -13.6, z: -20.6 }, { x: -23.0, z: -18.8 },
+    { x: -13.2, z: -2.4 }, { x: -20.2, z: 3.6 },
+    { x: -13.0, z: 20.2 }, { x: -20.4, z: 17.8 },
+    { x: 15.2, z: -20.4 }, { x: 22.8, z: -21.4 },
+    { x: 13.0, z: 1.0 }, { x: 24.2, z: -2.8 },
+    { x: 13.2, z: 18.8 }, { x: 23.4, z: 19.8 },
+  ],
+  nextbotSpawns: [
+    { x: 4.9, z: 0 }, { x: -4.9, z: 0 }, { x: 0, z: 4.9 }, { x: 0, z: -4.9 },
+  ],
+  powerupSpots: [
+    { x: 0, z: 11.8 }, { x: 0, z: -14.8 }, { x: -7.2, z: 3.5 }, { x: 7.2, z: -3.5 },
+    { x: 7.0, z: -16.8 }, { x: -7.0, z: 16.8 }, { x: 3.4, z: -11.2 }, { x: -3.4, z: 11.2 },
+    { x: -19.0, z: -22.0 }, { x: -20.6, z: -5.4 }, { x: -12.8, z: 16.0 }, { x: 18.4, z: -22.4 },
+    { x: 21.6, z: -4.8 }, { x: 18.2, z: 19.8 },
+  ],
+  signs: [
+    { title: 'TERRARIUM', sub: 'GALLERY W1 // BIOLUME WING', accent: '#7dffb2', x: -20.0, y: 3.72, z: -27.18, ry: 0, w: 2.75 },
+    { title: 'GALLERY', sub: 'WING W2 // NIGHT EXHIBIT', accent: '#ff8ae6', x: -27.18, y: 3.72, z: 0.6, ry: Math.PI / 2, w: 2.75 },
+    { title: 'ORCHID LAB', sub: 'WING W3 // CULTIVATION', accent: '#ffd77a', x: -22.0, y: 3.72, z: 27.18, ry: Math.PI, w: 2.75 },
+    { title: 'AQUARIUM', sub: 'GALLERY E1 // DEEP WATER', accent: '#56d8ff', x: 17.2, y: 3.72, z: -27.18, ry: 0, w: 2.75 },
+    { title: 'OBSERVATORY', sub: 'WING E2 // NIGHT SKY', accent: '#b49bff', x: 27.18, y: 3.72, z: 2.0, ry: -Math.PI / 2, w: 2.75 },
+    { title: 'CAFE', sub: 'WING E3 // OPEN LATE', accent: '#ffb37a', x: 22.6, y: 3.72, z: 27.18, ry: Math.PI, w: 2.75 },
+    { title: 'PROMENADE', sub: 'ALL GALLERIES // SOUTH', accent: '#7ce9ff', x: 0, y: 3.72, z: 27.18, ry: Math.PI, w: 3.1 },
+    { title: 'PROMENADE', sub: 'ALL GALLERIES // NORTH', accent: '#7ce9ff', x: 0, y: 3.72, z: -27.18, ry: 0, w: 3.1 },
+    { title: 'GALLERY', sub: 'WEST WING', accent: '#ff8ae6', x: -9.44, y: 3.72, z: -15.6, ry: Math.PI / 2, w: 2.4 },
+    { title: 'OBSERVATORY', sub: 'EAST WING', accent: '#b49bff', x: 9.44, y: 3.72, z: 10.0, ry: -Math.PI / 2, w: 2.4 },
+  ],
+  hangingSigns: [
+    { title: 'PROMENADE', sub: 'BIOLUME AFTER DARK', accent: '#7ce9ff', x: 0, z: -6.2, ry: 0, w: 3.8, h: 0.82 },
+    { title: 'PROMENADE', sub: 'FOUNTAIN COURT', accent: '#7ce9ff', x: 0, z: 6.4, ry: Math.PI, w: 3.8, h: 0.82 },
+    { title: 'TERRARIUM · GALLERY', sub: 'WEST WING', accent: '#7dffb2', x: -4.8, z: 0, ry: Math.PI / 2, w: 3.6, h: 0.82 },
+    { title: 'AQUARIUM · OBSERVATORY', sub: 'EAST WING', accent: '#56d8ff', x: 4.8, z: 0, ry: -Math.PI / 2, w: 3.6, h: 0.82 },
+  ],
+};
