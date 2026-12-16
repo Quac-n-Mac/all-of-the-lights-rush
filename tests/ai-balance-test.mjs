@@ -20,49 +20,50 @@ function mulberry32(a) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-Math.random = mulberry32(1);
-
 // ---------------------------------------------------------------------------
 // 1) Balance: humans and Nextbots should split rounds about evenly. The simulated player is
 //    driven by the same human-bot AI that runs the NPC humans (sim.updateHumanBot).
 // ---------------------------------------------------------------------------
 const MAPS = ['annex', 'atrium', 'foundry', 'bigcity', 'gmconstruct', 'gmmallparking', 'gmflatgrass'];
-const ROUNDS_PER_MAP = 8;
+const SEEDS = [1, 2];
+const ROUNDS_PER_MAP = 6;
 const DT = 1 / 30;
 const MAX_SIM_SECONDS = 300;
 
 const stats = { humans: 0, nextbots: 0, rounds: 0, byMap: {} };
 let allEnded = true;
 let longest = 0;
-for (const mapId of MAPS) {
-  setActiveMap(mapId);
-  const sim = new HostSim(mapId);
-  setActiveMap(mapId);
-  const human = sim.ensurePlayer('sim-player', 'SIM');
-  check(`${mapId}: boot joiner is human`, human && human.kind === 0);
-  let winsH = 0, winsN = 0;
-  for (let r = 0; r < ROUNDS_PER_MAP; r++) {
-    if (sim.phase !== 'playing') { sim.time = sim.endedUntil + 0.05; sim.update(DT); }
+for (const seed of SEEDS) {
+  Math.random = mulberry32(seed);
+  for (const mapId of MAPS) {
     setActiveMap(mapId);
-    const startRound = sim.round;
-    let t = 0;
-    while (sim.phase === 'playing' && t < MAX_SIM_SECONDS) {
-      const p = sim.players.get('sim-player');
-      if (p && p.kind === 0 && !p.dead) sim.updateHumanBot(p, DT);
+    const sim = new HostSim(mapId);
+    setActiveMap(mapId);
+    const human = sim.ensurePlayer('sim-player', 'SIM');
+    check(`${mapId}: boot joiner is human`, human && human.kind === 0);
+    const bm = stats.byMap[mapId] || (stats.byMap[mapId] = { humans: 0, nextbots: 0 });
+    for (let r = 0; r < ROUNDS_PER_MAP; r++) {
+      if (sim.phase !== 'playing') { sim.time = sim.endedUntil + 0.05; sim.update(DT); }
+      setActiveMap(mapId);
+      const startRound = sim.round;
+      let t = 0;
+      while (sim.phase === 'playing' && t < MAX_SIM_SECONDS) {
+        const p = sim.players.get('sim-player');
+        if (p && p.kind === 0 && !p.dead) sim.updateHumanBot(p, DT);
+        sim.update(DT);
+        t += DT;
+      }
+      if (sim.phase !== 'ended') { allEnded = false; break; }
+      longest = Math.max(longest, t);
+      if (sim.winner === 'humans') { bm.humans++; stats.humans++; } else { bm.nextbots++; stats.nextbots++; }
+      stats.rounds++;
+      check(`${mapId}: round ${startRound} ended with a winner`, sim.winner === 'humans' || sim.winner === 'nextbots');
+      // Advance to the next round inside the loop.
+      sim.time = sim.endedUntil + 0.05;
       sim.update(DT);
-      t += DT;
+      check(`${mapId}: next round started`, sim.phase === 'playing' && sim.round === startRound + 1);
     }
-    if (sim.phase !== 'ended') { allEnded = false; break; }
-    longest = Math.max(longest, t);
-    if (sim.winner === 'humans') { winsH++; stats.humans++; } else { winsN++; stats.nextbots++; }
-    stats.rounds++;
-    check(`${mapId}: round ${startRound} ended with a winner`, sim.winner === 'humans' || sim.winner === 'nextbots');
-    // Advance to the next round inside the loop.
-    sim.time = sim.endedUntil + 0.05;
-    sim.update(DT);
-    check(`${mapId}: next round started`, sim.phase === 'playing' && sim.round === startRound + 1);
   }
-  stats.byMap[mapId] = { humans: winsH, nextbots: winsN };
 }
 
 const humanPct = stats.rounds ? (stats.humans / stats.rounds) * 100 : 0;

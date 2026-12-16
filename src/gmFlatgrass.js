@@ -3,7 +3,8 @@
 // ring inside the arena bound; the water plane is lifted to map.flatgrass.waterSurface, the same
 // height that map.waterAt(x, z) reports to the swim/wade physics in src/sim.js.
 // Draws the imported gm_flatgrass model (public/models/gm_flatgrass.glb: grass island, sand shore,
-// water ring, concrete apron and the two curved brick spawn halls), a daylight gradient sky dome,
+// water ring, concrete apron and the two curved brick spawn halls), a baked cloud sky dome
+// (public/models/gm_flatgrass_sky.jpg),
 // a shadowed Garry's Mod sun + hemisphere rig, and thin concrete backing walls for the field lockers.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -17,33 +18,36 @@ export function buildGmFlatgrass(root, anim, scene, map, lights) {
   const H = size / 2;
   const addLight = (l) => { scene.add(l); lights.push(l); return l; };
 
-  // ---- Sky dome: daylight blue gradient (top #3a78ce -> horizon #cfe3f5) ----
+  // ---- Sky dome: Source-style day sky (blue gradient + cumulus clouds) ----
   const sky = data.sky || { top: '#3a78ce', mid: '#84b2e8', horizon: '#cfe3f5', bottom: '#e2ecf4' };
   {
     const R = H * 2 + 12; // 396 m for the 384 m arena; stays inside the camera far plane (718 m)
-    const geo = new THREE.SphereGeometry(R, 32, 18);
-    const pos = geo.attributes.position;
-    const cols = new Float32Array(pos.count * 3);
-    const cTop = new THREE.Color(sky.top), cMid = new THREE.Color(sky.mid);
-    const cHor = new THREE.Color(sky.horizon), cBot = new THREE.Color(sky.bottom);
-    const tmp = new THREE.Color();
-    for (let i = 0; i < pos.count; i++) {
-      const ny = pos.getY(i) / R; // -1 (nadir) .. 1 (zenith)
-      if (ny <= 0) tmp.copy(cHor).lerp(cBot, Math.min(1, -ny / 0.35));
-      else if (ny < 0.32) tmp.copy(cHor).lerp(cMid, ny / 0.32);
-      else tmp.copy(cMid).lerp(cTop, (ny - 0.32) / 0.68);
-      cols[i * 3] = tmp.r; cols[i * 3 + 1] = tmp.g; cols[i * 3 + 2] = tmp.b;
-    }
-    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    const dome = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
-      vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false,
-    }));
+    const geo = new THREE.SphereGeometry(R, 48, 24);
+    // Sky texture: baked equirect day sky (blue gradient + cumulus clouds), tools/gm_construct/add_clouds.py.
+    const skyUrl = new URL('./' + (data.skyTexture || 'models/gm_flatgrass_sky.jpg'), document.baseURI).href;
+    const skyMat = new THREE.MeshBasicMaterial({ color: sky.mid, side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false });
+    const skyTex = new THREE.TextureLoader().load(skyUrl, (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      skyMat.map = t; skyMat.color.set(0xffffff); skyMat.needsUpdate = true;
+    }, undefined, () => { /* asset missing: keep the flat sky.mid dome colour */ });
+    skyTex.colorSpace = THREE.SRGBColorSpace;
+    const dome = new THREE.Mesh(geo, skyMat);
     dome.frustumCulled = false; dome.renderOrder = -10;
     root.add(dome);
 
-    // Bright sun disc high in the sky.
-    const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(15, 32), new THREE.MeshBasicMaterial({
-      color: 0xfff6dc, fog: false, transparent: true, opacity: 0.92, depthWrite: false, toneMapped: false,
+    // Bright sun: soft radial glow disc high in the sky.
+    const scv = document.createElement('canvas'); scv.width = scv.height = 128;
+    const sg = scv.getContext('2d');
+    const sgr = sg.createRadialGradient(64, 64, 0, 64, 64, 64);
+    sgr.addColorStop(0, 'rgba(255,250,236,1)');
+    sgr.addColorStop(0.2, 'rgba(255,247,224,0.95)');
+    sgr.addColorStop(0.42, 'rgba(255,243,212,0.32)');
+    sgr.addColorStop(1, 'rgba(255,243,212,0)');
+    sg.fillStyle = sgr; sg.fillRect(0, 0, 128, 128);
+    const sunTex = new THREE.CanvasTexture(scv);
+    sunTex.colorSpace = THREE.SRGBColorSpace;
+    const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(34, 32), new THREE.MeshBasicMaterial({
+      map: sunTex, fog: false, transparent: true, depthWrite: false, toneMapped: false,
     }));
     sunDisc.position.set(-H * 0.45, H * 0.9, H * 0.3);
     sunDisc.lookAt(0, 4, 0);

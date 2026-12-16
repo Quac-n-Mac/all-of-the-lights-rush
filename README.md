@@ -13,9 +13,9 @@ A Garry's Mod-style Nextbot chase in the browser. Collect 30 light cores before 
 
 - **62 arenas:** 9 featured and 53 mini arenas.
 - **Imported Garry's Mod maps:**
-  - `gm_construct` (daylight yard, lake, tower, sky cubemap)
-  - `gm_mallparking` (dark Source parking garage, 225 original Source textures, 2.54x scale)
-  - `gm_flatgrass` (bonus map: field, sand shore, building with curved halls)
+  - `gm_construct` (daylight yard, lake, tower, cloud sky cubemap from the map's 3D skybox)
+  - `gm_mallparking` (lit Source mall + parking decks at night, 225 original Source textures, 1.75x scale)
+  - `gm_flatgrass` (bonus map: field, sand shore, building with curved halls, baked cloud sky dome)
 - **Source movement:** run 8.13 m/s, SHIFT walk 3.81 m/s, jump 4.06 m/s, gravity 15.24 m/s^2, bunny hop, step height 0.55 m.
 - **GMod look pipeline:** linear tone mapping, sRGB output, PCF shadows, custom Source-style surface shading and material response (`src/gmodLook.js`), bloom and film grain.
 - **Roster:** Half-Life / GMod playable characters and 21 Nextbots with synthesized proximity voices.

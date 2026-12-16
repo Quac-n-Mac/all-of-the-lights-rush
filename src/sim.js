@@ -449,7 +449,7 @@ export class HostSim {
       img: '', custom: false, lastSeen: Date.now(), path: [], pathT: 0, flee: false, goal: null, goalT: 0, dodgeT: 0, dodgeX: 0, dodgeZ: 0, stun: 0, lungeFlag: false,
       recoverT: 0, flankSide: 0, stuckT: 0, stuckX: 0, stuckZ: 0, pathGoalX: 0, pathGoalZ: 0, dodgeCD: 0,
       stall: 0, dead: 0, deadUntil: 0, killerId: null, killerName: '',
-      hop: false, goalKind: '', aimOrbId: 0, rescueT: 0, hideT: 0, lockerCD: 0,
+      hop: false, goalKind: '', aimOrbId: 0, rescueT: 0, hideT: 0, lockerCD: 0, soloIdleT: 0, colSnap: 0,
       char: DEFAULT_CHARACTER_ID, nb: DEFAULT_NEXTBOT_ID,
     };
   }
@@ -471,7 +471,7 @@ export class HostSim {
     p.surge = 0; p.shield = 0; p.slow = 0; p.invuln = 1.8; p.lungeT = 0; p.sp = 0; p.onGround = true;
     p.path = []; p.pathT = 0; p.flee = false; p.goal = null; p.goalT = 0; p.dodgeT = 0; p.stun = 0; p.stall = 0;
     p.recoverT = 0; p.stuckT = 0; p.dodgeCD = 0; p.flankSide = Math.random() < 0.5 ? 1 : -1;
-    p.hop = false; p.goalKind = ''; p.aimOrbId = 0; p.rescueT = 0; p.hideT = 0; p.lockerCD = 0;
+    p.hop = false; p.goalKind = ''; p.aimOrbId = 0; p.rescueT = 0; p.hideT = 0; p.lockerCD = 0; p.soloIdleT = 0; p.colSnap = 0;
     p.targetId = ''; p.pathGoalX = 0; p.pathGoalZ = 0; p.stuckX = 0; p.stuckZ = 0;
     p.custom = !!p.img;
     p.dead = 0; p.deadUntil = 0; p.killerId = null; p.killerName = '';
@@ -879,7 +879,7 @@ export class HostSim {
     p.surge = 0; p.shield = 0; p.slow = 0; p.invuln = 0; p.lungeT = 0; p.y = this.groundY(p.x, p.z, p.y || 0); p.vy = 0;
     p.dead = 0; p.deadUntil = 0; p.killerId = null; p.killerName = '';
     p.vx *= 0.3; p.vz *= 0.3; p.path = []; p.pathT = 0; p.flee = false; p.stall = 0; p.recoverT = 0; p.dodgeCD = 0;
-    p.hop = false; p.goal = null; p.goalKind = ''; p.aimOrbId = 0; p.dodgeT = 0; p.rescueT = 0; p.hideT = 0; p.lockerCD = 0;
+    p.hop = false; p.goal = null; p.goalKind = ''; p.aimOrbId = 0; p.dodgeT = 0; p.rescueT = 0; p.hideT = 0; p.lockerCD = 0; p.soloIdleT = 0; p.colSnap = 0;
     p.onGround = true;
     // Never come back as a Nextbot inside a wall or a sealed pocket: use a free Nextbot spawn instead.
     if (!isFree(p.x, p.z, NEXTBOT_R - 0.02, p.y || 0)) {
@@ -1217,7 +1217,6 @@ export class HostSim {
       }
       if (open < 3) continue; // dead-end pocket or tight corner
       // Walls between the spot and the nearest Nextbot buy routing time (and stop its lunge).
-      // A slam-ready chaser makes cover urgent: its dash into 4.3 m sits the human down for a slow.
       let hidden = 0;
       for (const t of threats) {
         if (t.d < 26 && !lineClear(t.q.x, t.q.z, c.x, c.z, 0.5, t.q.y || 0)) hidden = 1;
@@ -1235,6 +1234,8 @@ export class HostSim {
     let teamAlive = 0;
     for (const h of this.players.values()) if (h.kind === 0 && !h.dead) teamAlive++;
     const solo = teamAlive <= 1, thin = teamAlive === 2;
+    // Last human standing with no core banked for a while: the pack is just circling. Take any core.
+    const allIn = solo && (p.soloIdleT || 0) > 12;
     // Am I the Nextbot's target? It chases the closest visible human. React early when hunted,
     // later when it is busy with a team-mate (it can switch if I get closer).
     let hunted = false;
@@ -1254,6 +1255,21 @@ export class HostSim {
       if (t.d < ring || t.lunging) { danger = true; break; }
     }
     const fleeing = hunted || danger || !!(p.flee && near && near.d < 15);
+
+    if (allIn) {
+      // All-in: run straight at the closest core and let the pack do its worst.
+      let bo = null, bd = Infinity;
+      for (const o of this.orbs) {
+        if (this.humanDeepWater(o.x, o.z, o.y || 0)) continue;
+        const d = dist2(p.x, p.z, o.x, o.z);
+        if (d < bd) { bd = d; bo = o; }
+      }
+      if (bo) {
+        p.flee = true; p.goal = bo; p.goalKind = 'orb'; p.aimOrbId = bo.id;
+        p.goalT = rnd(0.8, 1.2); p.path = [{ x: bo.x, z: bo.z }]; p.pathT = rnd(0.28, 0.42);
+        return;
+      }
+    }
 
     if (fleeing) {
       // Keep the current escape route while it is still safe; otherwise pick a new open spot
@@ -1277,7 +1293,7 @@ export class HostSim {
           if (dMe > (solo ? 400 : thin ? 60 : 30)) continue;
           let minD = 80;
           for (const t of threats) minD = Math.min(minD, Math.hypot(dist2(o.x, o.z, t.q.x, t.q.z), (o.y || 0) - (t.q.y || 0)));
-          if (minD < (solo ? 4.0 : thin ? 8.5 : 10.5)) continue;
+          if (minD < (solo ? (allIn ? 0 : 4.0) : thin ? 8.5 : 10.5)) continue;
           let claimed = false;
           for (const h of this.players.values()) {
             if (h === p || h.kind !== 0 || h.dead || h.hidden >= 0) continue;
@@ -1336,7 +1352,7 @@ export class HostSim {
       const dMe = dist2(p.x, p.z, o.x, o.z);
       let minD = 80;
       for (const t of threats) minD = Math.min(minD, Math.hypot(dist2(o.x, o.z, t.q.x, t.q.z), (o.y || 0) - (t.q.y || 0)));
-      if (minD < (solo ? 4.0 : thin ? 8.5 : 11.5)) continue; // contested core: leave it
+      if (minD < (solo ? (allIn ? 0 : 4.0) : thin ? 8.5 : 11.5)) continue; // contested core: leave it
       let claimed = false;
       for (const h of this.players.values()) {
         if (h === p || h.kind !== 0 || h.dead || h.hidden >= 0) continue;
@@ -1383,10 +1399,11 @@ export class HostSim {
 
   // Local steering near Nextbots: try 16 directions, keep the one that is open, keeps a predicted
   // gap to the Nextbot (or its lunge lane), and still heads toward the route.
-  steerHuman(p, threats, bx, bz, hasBase, baseW = 1.7, reckless = false) {
+  steerHuman(p, threats, bx, bz, hasBase, baseW = 1.7, reckless = false, allIn = false) {
     const spd = Math.max(HUMAN_RUN * (p.surge > 0 ? 1.42 : 1), Math.hypot(p.vx || 0, p.vz || 0));
     const rel = [];
     for (const t of threats) {
+      if (allIn) break; // all-in run: ignore the pack and go straight for the core
       if (!t.sameDeck || t.d2 > 15) continue;
       const prox = 1 - Math.min(1, t.d2 / 15);
       let w = 1.1 + prox * 2.4;
@@ -1557,6 +1574,18 @@ export class HostSim {
     if (p.lockerCD > 0) p.lockerCD = Math.max(0, p.lockerCD - dt);
     const threats = this.humanThreats(p);
     const near = threats[0] || null;
+    // Last human standing: count the time since it last banked a core. A long stretch without one
+    // means the pack is only being circled, so the bot stops dancing and runs at a core.
+    let soloNow = false;
+    {
+      let alive = 0;
+      for (const h of this.players.values()) if (h.kind === 0 && !h.dead) alive++;
+      soloNow = alive <= 1;
+    }
+    if (soloNow) {
+      if (p.colSnap !== this.collected) { p.colSnap = this.collected; p.soloIdleT = 0; } else p.soloIdleT = (p.soloIdleT || 0) + dt;
+    } else { p.soloIdleT = 0; p.colSnap = this.collected; }
+    const allIn = soloNow && p.soloIdleT > 12;
     // Re-plan on the timer, or at once when a Nextbot comes close or our core disappears.
     let replan = p.pathT <= 0 || !p.goal || p.goalT <= 0 || !p.path || p.path.length === 0;
     if (!replan && p.goalKind === 'orb') {
@@ -1621,14 +1650,8 @@ export class HostSim {
     } else if (nearThreatD < 11.5) {
       // Chasing a core while hunted: commit to the route more, or a trailing pack turns every run
       // into an endless circling stand-off. The last human alive has to be bolder still.
-      let solo = false;
-      if (p.flee && p.goalKind === 'orb') {
-        let alive = 0;
-        for (const h of this.players.values()) if (h.kind === 0 && !h.dead) alive++;
-        solo = alive <= 1;
-      }
-      const bw = (p.flee && p.goalKind === 'orb') ? (solo ? 6.0 : 2.9) : 1.7;
-      const st = this.steerHuman(p, threats, dx, dz, dx !== 0 || dz !== 0, bw, solo);
+      const bw = (p.flee && p.goalKind === 'orb') ? (soloNow ? 6.0 : 2.9) : 1.7;
+      const st = this.steerHuman(p, threats, dx, dz, dx !== 0 || dz !== 0, bw, soloNow && p.goalKind === 'orb', allIn);
       dx = st.x; dz = st.z;
     }
     let noHop = p.dodgeT > 0 || nearThreatD < 3.6;

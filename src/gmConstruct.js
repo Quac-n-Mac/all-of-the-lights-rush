@@ -142,6 +142,27 @@ export function buildGmConstruct(root, anim, scene, map, lights) {
           m.metalness = 0; m.roughness = 0.94; m.envMapIntensity = 0.03;
           if (m.color) m.color.setHex(0xf2f2f2);
           m.userData.gmodDone = true;
+        } else if (/^(decals?\/|gm_construct\/overlay_)/i.test(name)) {
+          // Source overlays / decals (posters, lambda spray, wall overlays) are alpha-tested paint cards
+          // lying exactly on the wall plane in the rip -> they z-fight the wall. Push them slightly
+          // forward with polygon offset and keep them matte like the surface paint they copy.
+          m.transparent = false;
+          m.alphaTest = Math.max(m.alphaTest || 0, 0.5);
+          m.depthWrite = true;
+          m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4;
+          m.metalness = 0; m.roughness = 0.9; m.envMapIntensity = 0.04;
+          m.side = THREE.FrontSide;
+          m.userData.gmodClass = 'decal';
+          m.needsUpdate = true;
+        } else if (/florescentlight01a/i.test(name)) {
+          // Ceiling fluorescent fixtures ship without a texture in the rip (flat dark grey boxes).
+          // Make them read as lit tubes, like the light fixtures in GMod.
+          if (m.color) m.color.setHex(0xf2f6ff);
+          if (m.emissive) { m.emissive.setHex(0xdbe8ff); m.emissiveIntensity = 1.5; }
+          m.metalness = 0; m.roughness = 0.55; m.envMapIntensity = 0.05;
+          m.userData.gmodClass = 'emissive';
+          m.userData.gmodDone = true;
+          m.needsUpdate = true;
         } else if (m.transparent) {
           cast = false;
         }

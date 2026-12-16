@@ -6,7 +6,10 @@
 import * as THREE from 'three';
 
 const img = () => ({ addEventListener() {}, removeEventListener() {}, width: 1, height: 1, src: '' });
-const ctx2d = () => ({ createRadialGradient: () => ({ addColorStop() {} }), fillRect() {}, clearRect() {} });
+const ctx2d = () => ({
+  createRadialGradient: () => ({ addColorStop() {} }), fillRect() {}, clearRect() {},
+  createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }), putImageData() {},
+});
 const canvas = () => ({ width: 0, height: 0, getContext: () => ctx2d(), toDataURL: () => '' });
 globalThis.document = {
   baseURI: 'http://localhost/',

@@ -1,9 +1,9 @@
 // Bespoke scene builder for GM MALLPARKING (src/maps/gmmallparking.js).
 // Draws the imported gm_mallparking model (public/models/mallparking.glb, recentred so the main
-// mall floor sits at y = 0) inside a dark, moody Source-engine parking-garage night:
-// near-black sky and fog, a faint ambient/moon fill, and warm/cool fluorescent fixture pools
-// taken from the real lamp meshes in the GLB (emissive boosted + downward SpotLight pool + soft
-// glow sprite, a few of them flickering). The studio IBL probe is turned nearly off for this
+// mall floor sits at y = 0) as a lit Source-engine mall at night: deep-blue night sky and fog,
+// a flat cool ambient/hemisphere fill so corridors stay readable, and warm/cool fluorescent
+// fixture pools taken from the real lamp meshes in the GLB (emissive boosted + downward SpotLight
+// pool + soft glow sprite, a few of them flickering). The studio IBL probe is muted for this
 // interior (root.userData.envIntensity -> env.js) so the fixture pools shape the scene.
 // Collision, lockers, signs and POIs come from the map def and the shared env builders.
 import * as THREE from 'three';
@@ -47,8 +47,8 @@ function fixtureKind(name) {
 
 export function buildMallParking(root, anim, scene, map, lights) {
   // Interior garage: the studio IBL probe must barely tint the concrete (env.js applies this
-  // after gmodScene), so the fluorescent pools and dark ambient shape the scene.
-  root.userData.envIntensity = 0.11;
+  // after gmodScene), so the fluorescent pools and the flat ambient fill shape the scene.
+  root.userData.envIntensity = 0.2;
   const mall = map.mall || {};
   const scale = Number.isFinite(mall.scale) && mall.scale > 0 ? mall.scale : 1;
   const S = map.size || 384;
@@ -62,7 +62,7 @@ export function buildMallParking(root, anim, scene, map, lights) {
     const geo = new THREE.SphereGeometry(R, 24, 14);
     const pos = geo.attributes.position;
     const cols = new Float32Array(pos.count * 3);
-    const cHorizon = new THREE.Color(0x121821), cMid = new THREE.Color(0x080c13), cTop = new THREE.Color(0x030509);
+    const cHorizon = new THREE.Color(0x1b2534), cMid = new THREE.Color(0x0d141f), cTop = new THREE.Color(0x05080e);
     const cGlow = new THREE.Color(0x2b2116); // faint sodium light pollution low on the horizon
     const tmp = new THREE.Color();
     for (let i = 0; i < pos.count; i++) {
@@ -87,13 +87,15 @@ export function buildMallParking(root, anim, scene, map, lights) {
   // ---- Fog + background: dark interior haze ----
   // Fog scales with the arena: the 384 m mall needs a longer range than the old 144 m one.
   const fogFar = Math.max(140, S * 0.8);
-  scene.background = new THREE.Color(0x05070a);
-  scene.fog = new THREE.Fog(0x070a0e, fogFar * 0.16, fogFar);
+  scene.background = new THREE.Color(0x0a0d12);
+  scene.fog = new THREE.Fog(0x0d121a, fogFar * 0.16, fogFar);
 
-  // ---- Low ambient fill: cool dim sky + almost-black ground, weak moon ----
-  addLight(new THREE.HemisphereLight(0x5d6f88, 0x08090b, 0.36));
-  addLight(new THREE.AmbientLight(0x303b4e, 0.19));
-  const moonLight = addLight(new THREE.DirectionalLight(0x9fb6d4, 0.11));
+  // ---- Ambient fill: Source-style flat interior light (cool ceiling bounce, dark floor bounce) + moon ----
+  // The original gm_mallparking is a lit mall (white plaster, fluorescent ceiling bays), not a black void:
+  // keep a readable base level so corridors between the fixture pools never go pitch black.
+  addLight(new THREE.HemisphereLight(0x7b90ad, 0x14171d, 0.62));
+  addLight(new THREE.AmbientLight(0x44546d, 0.36));
+  const moonLight = addLight(new THREE.DirectionalLight(0x9fb6d4, 0.2));
   moonLight.position.set(-H * 0.6, Math.max(70, H * 0.36), -H * 0.45);
   // GMOD LOOK: real moon shadows so the garage roof blocks the sky light; the interior is
   // then shaped only by ambient fill + the fluorescent fixture pools (baked once per map).
@@ -221,7 +223,9 @@ export function buildMallParking(root, anim, scene, map, lights) {
     for (const c of centers) byLevel[levelOf(c.y)].push(c);
 
     const q = new URLSearchParams(location.search);
-    const lmax = Math.max(1, Math.min(32, Number(q.get('lights')) || 16));
+    // 24 fixture pools by default; lite-level browsers (autoLite) keep the cheaper 16-pool set.
+    const lite = typeof window !== 'undefined' && window.__AOTL && window.__AOTL.autoLite;
+    const lmax = Math.max(1, Math.min(32, Number(q.get('lights')) || (lite ? 16 : 24)));
     const spread = (cands, count) => {
       const local = cands.slice().sort((a, b) => (FIXTURE_WEIGHT[b.kind] || 1) - (FIXTURE_WEIGHT[a.kind] || 1) || b.n - a.n);
       const picked = [];
