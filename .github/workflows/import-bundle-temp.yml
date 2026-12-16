@@ -1,0 +1,25 @@
+name: import-bundle-temp
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        required: true
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch bundle
+        run: |
+          curl -fsSL "${{ inputs.url }}" -o /tmp/bundle.zip
+          unzip -o -q /tmp/bundle.zip -d .
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A src tools tests index.html README.md
+          if git diff --cached --quiet; then echo "no changes"; else git commit -m "Gameplay and map overhaul: smart nextbots, crouch, water, map scale and materials, fast loading" && git push origin HEAD:main; fi
