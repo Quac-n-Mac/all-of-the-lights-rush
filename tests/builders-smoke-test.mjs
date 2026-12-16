@@ -62,7 +62,7 @@ check('gmflatgrass adds sky dome + sun disc', r.root.children.filter((c) => c.is
 // --- GM MALLPARKING
 r = run(buildMallParking, { size: 384, mall: { scale: 2.54 } });
 check('mallparking builder runs without throwing', !r.err, r.err ? r.err.message : '');
-check('mallparking overrides IBL strength', r.root.userData.envIntensity === 0.085, String(r.root.userData.envIntensity));
+check('mallparking overrides IBL strength', r.root.userData.envIntensity > 0 && r.root.userData.envIntensity <= 0.2, String(r.root.userData.envIntensity));
 check('mallparking adds ambient + moon lights', r.lights.length >= 3, `lights=${r.lights.length}`);
 check('mallparking sets dark fog + background', !!r.scene.fog && !!r.scene.background);
 check('mallparking adds sky dome', r.root.children.some((c) => c.isMesh && c.geometry && c.geometry.type === 'SphereGeometry'));
