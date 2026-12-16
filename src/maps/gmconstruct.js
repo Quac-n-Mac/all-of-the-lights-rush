@@ -6,8 +6,25 @@
 // Playable: grass yard + hills, the swimmable lake (waterAt), the spawn garage, hangar, White Room,
 // Mirror Room, Dark Room and the tower ground floors / upper decks via their stairs.
 import {
-  SCALE, SIZE, gmConstructBoxes, floorAt, floorLevelsAt, waterAt, WATER_Y, WATER_RECT,
+  SCALE, SIZE, gmConstructBoxes, floorAt as rawFloorAt, floorLevelsAt as rawFloorLevelsAt,
+  waterAt, WATER_Y, WATER_RECT, VOID_Y,
 } from './gmconstructCollision.js';
+
+// The raw lake bed drops to -18.6 m. Cap it at 3 m below the surface so a swimmer who dives or
+// falls in floats back up in about a second instead of sinking for five.
+const LAKE_MAX_DEPTH = 3.0;
+const inLake = (f, w) => w != null && f < w - 0.05 && f < VOID_Y - 1;
+function floorAt(x, z, yRef = 0) {
+  const f = rawFloorAt(x, z, yRef);
+  const w = waterAt(x, z);
+  return inLake(f, w) ? Math.max(f, w - LAKE_MAX_DEPTH) : f;
+}
+function floorLevelsAt(x, z) {
+  const lv = rawFloorLevelsAt(x, z);
+  const w = waterAt(x, z);
+  if (w == null || !lv.length) return lv;
+  return lv.map((v) => (inLake(v, w) ? Math.max(v, w - LAKE_MAX_DEPTH) : v));
+}
 
 const rooms = [
   { id: 'lake', name: 'LAKE', x1: -32, x2: 86, z1: -132, z2: -25, floor: 'grass', tag: 'C1', accent: '#7fc4ff', fill: '#12324a' },

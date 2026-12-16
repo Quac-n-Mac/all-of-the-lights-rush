@@ -102,7 +102,8 @@ try { savedCustom = sessionStorage.getItem('aotl_custom_img') || ''; } catch { /
 const initialCustom = sanitizeImageUrl(savedCustom) || '';
 let savedMap = '';
 try { savedMap = sessionStorage.getItem('aotl_map') || ''; } catch { /* ignore */ }
-const initialMapChoice = MAP_IDS.includes(savedMap) ? savedMap : (MAP_IDS.includes('mallparking') ? 'mallparking' : DEFAULT_MAP_ID);
+// Default to the imported GM MALLPARKING arena: it needs no Poly Haven preload, so the first START is instant.
+const initialMapChoice = MAP_IDS.includes(savedMap) ? savedMap : (MAP_IDS.includes('gmmallparking') ? 'gmmallparking' : DEFAULT_MAP_ID);
 let savedChar = '';
 try { savedChar = sessionStorage.getItem('aotl_char') || ''; } catch { /* ignore */ }
 const initialChar = sanitizeCharacterId(savedChar) || DEFAULT_CHARACTER_ID;
