@@ -1,4 +1,7 @@
 // Bespoke scene builder for GM_FLATGRASS (src/maps/gmflatgrass.js).
+// The GLB is drawn at map.flatgrass.scale (0.8) so the 288 m field leaves room for a real water
+// ring inside the arena bound; the water plane is lifted to map.flatgrass.waterSurface, the same
+// height that map.waterAt(x, z) reports to the swim/wade physics in src/sim.js.
 // Draws the imported gm_flatgrass model (public/models/gm_flatgrass.glb: grass island, sand shore,
 // water ring, concrete apron and the two curved brick spawn halls), a daylight gradient sky dome,
 // a shadowed Garry's Mod sun + hemisphere rig, and thin concrete backing walls for the field lockers.
@@ -8,6 +11,8 @@ import { configureSunShadow, gmodMaterial, requestShadowBake } from './gmodLook.
 
 export function buildGmFlatgrass(root, anim, scene, map, lights) {
   const data = (map && map.flatgrass) || {};
+  const modelScale = Number.isFinite(+data.scale) ? +data.scale : 0.8;
+  const waterSurface = Number.isFinite(+data.waterSurface) ? +data.waterSurface : -0.07;
   const size = (map && map.size) || 384;
   const H = size / 2;
   const addLight = (l) => { scene.add(l); lights.push(l); return l; };
@@ -90,6 +95,7 @@ export function buildGmFlatgrass(root, anim, scene, map, lights) {
   loader.load(modelUrl, (gltf) => {
     if (!root.parent) return; // map switched before the GLB finished loading
     const model = gltf.scene;
+    model.scale.setScalar(modelScale);
     model.name = 'gmflatgrass-model';
     model.traverse((o) => {
       if (!o.isMesh) return;
@@ -103,6 +109,13 @@ export function buildGmFlatgrass(root, anim, scene, map, lights) {
         gmodMaterial(m);
         if (m.map) m.map.anisotropy = 4;
         if (name.includes('water')) {
+          // Lift the GLB's water plane (authored at y = -0.55 in the 1:1 model) to the game's water
+          // surface so the visible water matches map.waterAt(x, z) and the lake bed below it.
+          if (o.geometry && !o.geometry.boundingBox) o.geometry.computeBoundingBox();
+          if (o.geometry && o.geometry.boundingBox) {
+            const bb = o.geometry.boundingBox;
+            o.position.y = waterSurface / modelScale - (bb.min.y + bb.max.y) / 2;
+          }
           // Water ring: translucent blue with a soft sky reflection, animated opacity.
           m.transparent = true; m.opacity = 0.72; m.depthWrite = false;
           m.metalness = 0; m.roughness = 0.07; m.envMapIntensity = 1.6;

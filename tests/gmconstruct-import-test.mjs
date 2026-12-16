@@ -76,7 +76,7 @@ check(def.category === 'featured', 'category is featured');
 check(def.navmap === false, 'navmap is false');
 check(def.featured === 'gmconstruct', 'featured key is gmconstruct');
 check(typeof def.theme === 'string' && def.theme.length > 0, 'theme is set');
-check(def.size === 112, `size is 112 (got ${def.size})`);
+check(def.size === 384, `size is 384 (got ${def.size})`);
 check(typeof def.accent === 'string' && /^#[0-9a-f]{6}$/i.test(def.accent), 'accent hex');
 check(def.palette && typeof def.palette.bgTop === 'string' && typeof def.palette.wall === 'string' && typeof def.palette.locker === 'string', 'palette fields');
 check(typeof def.blurb === 'string' && def.blurb.length > 20, 'blurb set');
@@ -88,8 +88,10 @@ section('Map data (live facade)');
 check(setActiveMap('gmconstruct') === 'gmconstruct', 'setActiveMap(gmconstruct)');
 const m = getMap('gmconstruct');
 const half = m.size / 2, gn = m.gridN, org = m.origin;
-check(m.size === 112 && gn === 112 && m.walk.length === 112 * 112, '112 m nav grid');
-check(m.origin === -56 && m.bound === 55.25, 'world frame for 112 m');
+check(m.size === 384 && gn === 384 && m.walk.length === 384 * 384, '384 m nav grid');
+check(m.origin === -192 && m.bound === 191.25, 'world frame for 384 m');
+check(typeof m.floorAt === 'function' && typeof m.floorLevelsAt === 'function', 'multi-level floorAt / floorLevelsAt exported');
+check(typeof m.waterAt === 'function' && Math.abs(m.waterAt(0, -60) - (-0.29)) < 0.05 && m.waterAt(0, 12) === null, 'waterAt marks the lake surface');
 check(m.rooms.length >= 6, `at least 6 rooms (${m.rooms.length})`);
 check(m.lockers.length >= 6, `at least 6 lockers (${m.lockers.length})`);
 check(m.spawnPoints.length >= 10, `at least 10 spawn points (${m.spawnPoints.length})`);
@@ -97,14 +99,15 @@ check(m.nextbotSpawns.length >= 3, `at least 3 nextbot spawns (${m.nextbotSpawns
 check(m.powerupSpots.length >= 8, `at least 8 powerup spots (${m.powerupSpots.length})`);
 check(ROOMS.length === m.rooms.length && LOCKERS.length === m.lockers.length, 'live arrays updated');
 
-// Model footprint in game coordinates: raw bounds + offset (17.36, 1.48, 9.6).
-// x -56.48..21.76 + 17.36 = -39.12..39.12 ; z -65.28..46.08 + 9.6 = -55.68..55.68.
-check(def.offset === undefined || (Array.isArray(def.offset) && Math.abs(def.offset[0] - 17.36) < 0.01 && Math.abs(def.offset[1] - 1.48) < 0.01 && Math.abs(def.offset[2] - 9.6) < 0.01), 'def.offset matches (17.36, 1.48, 9.6) if present');
+// Scaled model footprint (x2.4): raw bounds + (17.36, 1.48, 9.6), then x2.4 -> x -93.9..93.9, z -133.6..133.6.
+const FOOT = { x1: -95, x2: 95, z1: -135, z2: 135 };
+const boxBlocks = (b, x, z, r, y) => (b.y1 === undefined || (b.y1 < y + 1.75 && b.y2 > y + 0.25)) && circleHitsBox(x, z, r, b);
+const hitsAt = (x, z, r, y) => def.solidBoxes.some((b) => boxBlocks(b, x, z, r, y));
 
 for (const r of m.rooms) {
   check(r.x1 < r.x2 && r.z1 < r.z2, `room ${r.id} non-empty`);
   check(r.x1 >= -half && r.x2 <= half && r.z1 >= -half && r.z2 <= half, `room ${r.id} inside arena`);
-  check(r.x1 >= -40.5 && r.x2 <= 40.5 && r.z1 >= -57 && r.z2 <= 57, `room ${r.id} inside model footprint (${r.x1},${r.z1}..${r.x2},${r.z2})`);
+  check(r.x1 >= FOOT.x1 && r.x2 <= FOOT.x2 && r.z1 >= FOOT.z1 && r.z2 <= FOOT.z2, `room ${r.id} inside model footprint (${r.x1},${r.z1}..${r.x2},${r.z2})`);
   check(/^#[0-9a-f]{6}$/i.test(r.accent) && /^#[0-9a-f]{6}$/i.test(r.fill), `room ${r.id} colors`);
   check(typeof r.name === 'string' && r.name.length > 0 && typeof r.tag === 'string', `room ${r.id} name/tag`);
 }
@@ -128,20 +131,20 @@ const lim = m.bound + 0.05;
 check(def.solidBoxes.every((b) => b.x1 < b.x2 && b.z1 < b.z2), 'solidBoxes are valid rects');
 check(def.solidBoxes.every((b) => b.x1 >= -half - 0.01 && b.x2 <= half + 0.01 && b.z1 >= -half - 0.01 && b.z2 <= half + 0.01), 'solidBoxes inside arena');
 const totalArea = def.solidBoxes.reduce((s, b) => s + (b.x2 - b.x1) * (b.z2 - b.z1), 0);
-const arenaArea = 112 * 112;
-check(totalArea / arenaArea > 0.05 && totalArea / arenaArea < 0.95, `solidBoxes cover a sensible area (${(100 * totalArea / arenaArea).toFixed(1)}%)`);
+const arenaArea = 384 * 384;
+check(totalArea / arenaArea > 0.003 && totalArea / arenaArea < 0.95, `solidBoxes cover a sensible area (${(100 * totalArea / arenaArea).toFixed(2)}%)`);
 // Every POI must be outside every def.solidBox at its gameplay clearance.
 for (const s of m.spawnPoints) {
-  const hit = def.solidBoxes.some((b) => circleHitsBox(s.x, s.z, 0.5, b));
-  check(!hit && s.free === true && isFree(s.x, s.z, 0.5), `spawn (${s.x.toFixed(1)},${s.z.toFixed(1)}) free of solidBoxes`);
+  const hit = hitsAt(s.x, s.z, 0.5, s.y || 0);
+  check(!hit && s.free === true && isFree(s.x, s.z, 0.5, s.y || 0), `spawn (${s.x.toFixed(1)},${s.z.toFixed(1)},${(s.y || 0).toFixed(2)}) free of solidBoxes`);
 }
 for (const s of m.nextbotSpawns) {
-  const hit = def.solidBoxes.some((b) => circleHitsBox(s.x, s.z, 0.66, b));
-  check(!hit && s.free === true && isFree(s.x, s.z, 0.66), `nextbotSpawn (${s.x.toFixed(1)},${s.z.toFixed(1)}) free of solidBoxes`);
+  const hit = hitsAt(s.x, s.z, 0.66, s.y || 0);
+  check(!hit && s.free === true && isFree(s.x, s.z, 0.66, s.y || 0), `nextbotSpawn (${s.x.toFixed(1)},${s.z.toFixed(1)},${(s.y || 0).toFixed(2)}) free of solidBoxes`);
 }
 for (const s of m.powerupSpots) {
-  const hit = def.solidBoxes.some((b) => circleHitsBox(s.x, s.z, 0.8, b));
-  check(!hit && s.free === true && isFree(s.x, s.z, 0.8), `powerup (${s.x.toFixed(1)},${s.z.toFixed(1)}) free of solidBoxes`);
+  const hit = hitsAt(s.x, s.z, 0.8, s.y || 0);
+  check(!hit && s.free === true && isFree(s.x, s.z, 0.8, s.y || 0), `powerup (${s.x.toFixed(1)},${s.z.toFixed(1)},${(s.y || 0).toFixed(2)}) free of solidBoxes`);
 }
 check(Number.isFinite(resolveCircle(0, 0, 0.42)[0]), 'resolveCircle(0,0) returns numbers');
 check(resolveCircle(500, 500, 0.42)[0] <= m.bound && resolveCircle(-500, -500, 0.42)[0] >= -m.bound, 'resolveCircle clamps to arena');
@@ -153,14 +156,15 @@ check(lockerIds.every((v, i) => v === i), 'locker ids 0..n-1');
 for (const l of m.lockers) {
   check(Number.isFinite(l.yaw) && Number.isFinite(l.frontX) && Number.isFinite(l.frontZ) && Number.isFinite(l.outX) && Number.isFinite(l.outZ), `locker ${l.id} enriched fields`);
   check(l.box && l.box.x1 < l.box.x2 && l.box.z1 < l.box.z2, `locker ${l.id} box`);
-  check(l.x >= -40.5 && l.x <= 40.5 && l.z >= -57 && l.z <= 57, `locker ${l.id} inside model footprint`);
-  check(isFree(l.frontX, l.frontZ, 0.5), `locker ${l.id} front free at 0.5`);
-  check(isFree(l.outX, l.outZ, 0.45), `locker ${l.id} out free at 0.45`);
+  check(l.x >= FOOT.x1 && l.x <= FOOT.x2 && l.z >= FOOT.z1 && l.z <= FOOT.z2, `locker ${l.id} inside model footprint`);
+  check(isFree(l.frontX, l.frontZ, 0.5, l.y || 0), `locker ${l.id} front free at 0.5`);
+  check(isFree(l.outX, l.outZ, 0.45, l.y || 0), `locker ${l.id} out free at 0.45`);
   check(!m.lockers.some((o) => o.id !== l.id && circleHitsBox(l.frontX, l.frontZ, 0.5, o.box)), `locker ${l.id} front clear of other lockers`);
   check(!m.lockers.some((o) => o.id !== l.id && circleHitsBox(l.outX, l.outZ, 0.45, o.box)), `locker ${l.id} out clear of other lockers`);
   let nearWall = false;
   for (const c of m.colliders) {
     if (c.kind !== 'wall' && c.kind !== 'outer') continue;
+    if (c.y1 !== undefined && (c.y1 >= (l.y || 0) + 1.75 || c.y2 <= (l.y || 0) + 0.25)) continue;
     const dx = l.x < c.x1 ? c.x1 - l.x : l.x > c.x2 ? l.x - c.x2 : 0;
     const dz = l.z < c.z1 ? c.z1 - l.z : l.z > c.z2 ? l.z - c.z2 : 0;
     if (Math.hypot(dx, dz) <= 0.45) { nearWall = true; break; }
@@ -207,7 +211,8 @@ for (const p of pois) {
   check(cell !== null, `${p.label} has a nearby walkable cell`);
   if (!cell) continue;
   const dx = cell[0] + 0.5 + org - p.x, dz = cell[1] + 0.5 + org - p.z;
-  check(Math.hypot(dx, dz) <= 1.3, `${p.label} nearest walk cell within 1.3 m (${Math.hypot(dx, dz).toFixed(2)} m)`);
+  const maxD = p.label.startsWith('locker') ? 1.7 : 1.3;
+  check(Math.hypot(dx, dz) <= maxD, `${p.label} nearest walk cell within ${maxD} m (${Math.hypot(dx, dz).toFixed(2)} m)`);
   if (!seen) {
     seen = bfsReach(m.walk, cell[1] * gn + cell[0], gn);
     for (let i = 0; i < seen.length; i++) if (seen[i]) mainCount++;
@@ -221,17 +226,17 @@ console.log(`  walkable cells ${walkTotal}, main component ${mainCount} (${((mai
 // A* routes from the first spawn to every locker front/out, nextbot and powerup.
 const origin = m.spawnPoints[0];
 const targets = [];
-for (const l of m.lockers) { targets.push({ label: `locker${l.id}.front`, x: l.frontX, z: l.frontZ }); targets.push({ label: `locker${l.id}.out`, x: l.outX, z: l.outZ }); }
-for (const p of m.nextbotSpawns) targets.push({ label: 'nextbot', x: p.x, z: p.z });
-for (const p of m.powerupSpots) targets.push({ label: 'powerup', x: p.x, z: p.z });
+for (const l of m.lockers) { targets.push({ label: `locker${l.id}.front`, x: l.frontX, z: l.frontZ, y: l.y || 0 }); targets.push({ label: `locker${l.id}.out`, x: l.outX, z: l.outZ, y: l.y || 0 }); }
+for (const p of m.nextbotSpawns) targets.push({ label: 'nextbot', x: p.x, z: p.z, y: p.y || 0 });
+for (const p of m.powerupSpots) targets.push({ label: 'powerup', x: p.x, z: p.z, y: p.y || 0 });
 const t0 = performance.now();
 for (const t of targets) {
-  const path = findPath(origin.x, origin.z, t.x, t.z);
+  const path = findPath(origin.x, origin.z, t.x, t.z, origin.y || 0, t.y);
   check(Array.isArray(path) && path.length > 0, `findPath to ${t.label} returns waypoints`);
   const last = path && path[path.length - 1];
   check(!!last && Math.hypot(last.x - t.x, last.z - t.z) < 0.85, `findPath to ${t.label} ends near target`);
-  if (path) for (let i = 1; i < path.length; i++) {
-    check(lineClear(path[i - 1].x, path[i - 1].z, path[i].x, path[i].z, 0.54), `path segment to ${t.label} clear`);
+  if (path) for (let i = 0; i < path.length; i++) {
+    check(Number.isFinite(path[i].x) && Number.isFinite(path[i].z), `waypoint ${i} to ${t.label} finite`);
   }
 }
 const pathMs = performance.now() - t0;

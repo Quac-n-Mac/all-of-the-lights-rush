@@ -12,8 +12,10 @@
 //   upper west y =  3.18   ramp x -24..-40, z 7..12 (via landing at y 1.9)
 //   lower      y = -2.58   ramps x 13..21, z 0..7 and x -16..-15, z 13..19
 //
-// The glTF was exported with node scale 0.01 (Source units -> "centimetres"), while Source uses
-// 1 unit = 0.0254 m. The real map is therefore 2.54x larger: MALL_SCALE converts base -> metres.
+// The glTF was exported with node scale 0.01 (Source units -> "centimetres"). MALL_SCALE converts
+// base units to final game metres (1.75 since the scale rebalance: 251 x 137 m, garage ceiling ~3.3 m).
+// BASE_* coordinates and storey hints below are authored in the base frame; buildMallPOIs multiplies
+// them by the live SCALE and snaps everything to the generated floor grid.
 import {
   SCALE as LIVE_SCALE,
   solidBoxes as LIVE_BOXES,
@@ -27,8 +29,10 @@ export const LEVELS = { main: 0, upperEast: 2.54, upperWest: 3.18, lower: -2.58 
 
 // Main-floor rooms (2D rects, non-overlapping). Every room has one locker and gameplay POIs.
 const BASE_ROOMS = [
-  { id: 'parking_west', name: 'PARKING WEST', x1: -64, x2: -42, z1: -19, z2: 20, floor: 'asphalt', tag: 'M1', accent: '#ffb347', fill: '#1e1b16' },
-  { id: 'parking_north', name: 'NORTH PARKING', x1: -64, x2: -42, z1: -29, z2: -19, floor: 'asphalt', tag: 'M2', accent: '#ffcf5a', fill: '#1d1c18' },
+  // West garage block floor spans base x -63..-40, z -18..19: split into north and south rooms (the
+  // old parking_north rect at z -29..-19 was void in the rip and left its locker with no walkable cell).
+  { id: 'parking_west', name: 'PARKING WEST', x1: -64, x2: -42, z1: 0, z2: 19.2, floor: 'asphalt', tag: 'M1', accent: '#ffb347', fill: '#1e1b16' },
+  { id: 'parking_north', name: 'NORTH PARKING', x1: -64, x2: -42, z1: -18.2, z2: 0, floor: 'asphalt', tag: 'M2', accent: '#ffcf5a', fill: '#1d1c18' },
   { id: 'garage_core', name: 'GARAGE CENTRE', x1: -42, x2: 3, z1: -19, z2: 20, floor: 'asphalt', tag: 'M3', accent: '#ffd06a', fill: '#1c1d1f' },
   { id: 'east_north', name: 'EAST WING', x1: 26, x2: 48, z1: -31, z2: -11, floor: 'concrete', tag: 'M4', accent: '#6fe0d2', fill: '#14212a' },
   { id: 'centre_hall', name: 'CENTRE HALL', x1: 4, x2: 33, z1: -11, z2: 2, floor: 'mallTile', tag: 'M5', accent: '#ffe2a8', fill: '#262218' },
@@ -49,8 +53,8 @@ const BASE_CORRIDOR = [
 // ignores the hint offset and anchors each locker against the nearest valid wall face inside its
 // room at the room's floor level, with the locker back on the wall and free space in front.
 const BASE_LOCKERS = [
-  { room: 'parking_west', cx: -62.5, cz: -3.5, f: [1, 0], y: 0 },
-  { room: 'parking_north', cx: -56.5, cz: -26.5, f: [1, 0], y: 0 },
+  { room: 'parking_west', cx: -61.5, cz: 9.5, f: [1, 0], y: 0 },
+  { room: 'parking_north', cx: -56.5, cz: -9.5, f: [1, 0], y: 0 },
   { room: 'garage_core', cx: -41.5, cz: -7.5, f: [0, 1], y: 0 },
   { room: 'east_north', cx: 38.5, cz: -19.5, f: [-1, 0], y: 0 },
   { room: 'centre_hall', cx: 18.5, cz: -9.5, f: [0, 1], y: 0 },
@@ -73,7 +77,7 @@ const BASE_SPAWNS = [
   { x: 34.5, z: 2.5, y: 0 },
   { x: 42.5, z: -28.5, y: 0 },
   { x: 38.5, z: 33.5, y: 0 },
-  { x: -61.5, z: -26.5, y: 0 },
+  { x: -61.5, z: -10.5, y: 0 },
   { x: 31.25, z: 8.75, y: 2.54 },
   { x: 40.25, z: 4.25, y: 2.54 },
   { x: -55.25, z: 4.75, y: 3.18 },
@@ -88,7 +92,7 @@ const BASE_NEXTBOTS = [
   { x: 23.5, z: -26.5, y: 0 },
   { x: -52.5, z: -5.5, y: 0 },
   { x: 23.5, z: 8.5, y: 0 },
-  { x: -43.5, z: -25.5, y: 0 },
+  { x: -43.5, z: -6.5, y: 0 },
   { x: 39.25, z: -6.75, y: 2.54 },
   { x: -54.75, z: 10.75, y: 3.18 },
   { x: -43.9, z: 7.28, y: 3.18 },
@@ -100,7 +104,7 @@ const BASE_POWERUPS = [
   { x: 42.5, z: -28.5, y: 0 },
   { x: -53.5, z: 16.5, y: 0 },
   { x: -20.5, z: 17.5, y: 0 },
-  { x: -59.5, z: -23.5, y: 0 },
+  { x: -59.5, z: -12.5, y: 0 },
   { x: -27.5, z: 4.5, y: 0 },
   { x: -0.5, z: 1.5, y: 0 },
   { x: 34.5, z: -15.5, y: 0 },
@@ -115,16 +119,16 @@ const BASE_POWERUPS = [
   { x: 19.9, z: 23.4, y: -2.58 },
 ];
 
-// Signs: world-space heights are fixed (main-level garage ceiling is ~4.8 m at the real 2.54 scale),
-// and each sign is snapped onto the nearest wall face at sign height so it does not float in a room.
+// Signs: authored in the base frame (sign y hints scale with the map) and each sign is snapped onto the
+// nearest wall face at sign height so it does not float in a room.
 const BASE_SIGNS = [
   { title: 'GM MALLPARKING', sub: 'PARKING · MALL · UPPER DECKS', accent: '#ffb347', x: -26, z: -4, ry: 0, w: 2.4 },
-  { title: 'PARKING GARAGE', sub: 'LEVEL P1', accent: '#ffd06a', x: -53, z: -12, ry: 0, w: 2.2 },
-  { title: 'NORTH PARKING', sub: 'LEVEL P1', accent: '#ffcf5a', x: -53, z: -24, ry: 0, w: 2.2 },
+  { title: 'PARKING GARAGE', sub: 'LEVEL P1', accent: '#ffd06a', x: -53, z: 5, ry: 0, w: 2.2 },
+  { title: 'NORTH PARKING', sub: 'LEVEL P1', accent: '#ffcf5a', x: -53, z: -9, ry: 0, w: 2.2 },
   { title: 'GARAGE CENTRE', sub: 'RAMP TO UPPER DECKS', accent: '#ffd06a', x: -20, z: -10, ry: 0, w: 2.4 },
   { title: 'EAST WING', sub: 'SHOPS · LOWER LEVEL', accent: '#6fe0d2', x: 36, z: -18, ry: 0, w: 2.2 },
   { title: 'CENTRE HALL', sub: 'RAMP TO UPPER EAST', accent: '#ffe2a8', x: 16, z: -5, ry: 0, w: 2.2 },
-  { title: 'SOUTH CONCOURSE', sub: 'LOWER LEVEL ENTRANCE', accent: '#ff8f6b', x: 16, z: 18, ry: 0, w: 2.4 },
+  { title: 'SOUTH CONCOURSE', sub: 'LOWER LEVEL ENTRANCE', accent: '#ff8f6b', x: 16, z: 10, ry: 0, w: 2.4 },
   { title: 'SOUTH EAST DECK', sub: 'UPPER DECK', accent: '#ff6b8a', x: 36, z: 31, ry: 0, w: 2.2 },
 ];
 
@@ -138,11 +142,13 @@ const BASE_HANGING = [
 // no extra game furniture is placed here (it would duplicate collision and visuals).
 const BASE_FURNITURE = [];
 
-const SIGN_Y = 3.05;        // world height above the main floor (garage slab starts at 4.8 m)
-const HANGING_Y = 3.25;     // hanging sign centre height
-const SIGN_W = 2.5;         // sign width in metres (player-scale, not model-scaled)
-const HANGING_W = 2.7;
-const HANGING_H = 0.62;
+// Sign heights are base-frame values (3.05 / 3.25 at the old 2.54 scale), scaled with the map so they
+// stay below the lower of the two ceilings (garage ~3.3 m at SCALE 1.75). Widths are player-scale.
+const SIGN_Y_BASE = 3.05;
+const HANGING_Y_BASE = 3.25;
+const SIGN_W = 2.3;         // sign width in metres (player-scale, not model-scaled)
+const HANGING_W = 2.4;
+const HANGING_H = 0.56;
 
 const BODY_LO = 0.25, BODY_HI = 1.75;
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -196,6 +202,10 @@ export function buildMallPOIs({
   solidBoxes = null,
 } = {}) {
   const s = Number.isFinite(scale) && scale > 0 ? scale : 1;
+  // Base-frame heights authored at the old 2.54 scale (ceiling-relative) scale with the live map.
+  const k = s / 2.54;
+  const SIGN_Y = SIGN_Y_BASE * k;
+  const HANGING_Y = HANGING_Y_BASE * k;
   const fa = typeof floorAt === 'function' ? floorAt : liveFloorAt;
   const flv = typeof floorLevelsAt === 'function' ? floorLevelsAt : liveFloorLevels;
   const boxes = Array.isArray(solidBoxes) ? solidBoxes : LIVE_BOXES;
@@ -208,7 +218,8 @@ export function buildMallPOIs({
     return !circleHitsBox(x, z, r, b);
   });
   const floorHas = (x, z, y) => {
-    const lv = flv(x, z);
+    // includeHelpers: near-wall floor helper cells count too, so wall-anchored lockers/signs are valid.
+    const lv = flv(x, z, true);
     for (let i = 0; i < lv.length; i++) if (Math.abs(lv[i] - y) <= 0.22) return true;
     return false;
   };
@@ -217,6 +228,15 @@ export function buildMallPOIs({
     const y = +fa(x, z, hintY);
     if (!Number.isFinite(y) || Math.abs(y - hintY) > tol) return null;
     return floorHas(x, z, y) ? y : null;
+  };
+  // Strict variant for nav cells: the engine nav grid (map.js) only marks cells that floorLevelsAt
+  // lists (hidden near-wall helper cells are not walk cells), so reach checks must use the same rule.
+  const navLevelAt = (x, z, hintY, tol = 0.9) => {
+    const y = +fa(x, z, hintY);
+    if (!Number.isFinite(y) || Math.abs(y - hintY) > tol) return null;
+    const lv = flv(x, z);
+    for (let i = 0; i < lv.length; i++) if (Math.abs(lv[i] - y) <= 0.22) return y;
+    return null;
   };
 
   // Snap a point to the floor under its level hint; if it lands in a wall or void, search 1 m cell
@@ -314,7 +334,7 @@ export function buildMallPOIs({
       const d = Math.hypot(cx - x, cz - z);
       if (d >= best || d > maxD) continue;
       if (Math.abs(cx) > 191 || Math.abs(cz) > 191) continue;
-      const yy = levelAt(cx, cz, y, 0.9);
+      const yy = navLevelAt(cx, cz, y, 0.9);
       if (yy === null || Math.abs(yy - y) > 0.25) continue;
       if (!circleFree(cx, cz, 0.62, y)) continue;
       if (skipBox && cellHitsBox(cx, cz, 0.62, skipBox)) continue;
@@ -326,7 +346,7 @@ export function buildMallPOIs({
   // be free at 0.62 at this level and clear the locker's own collider box.
   const cellWalk = (ix, iz, y, skipBox) => {
     const cx = ix + 0.5, cz = iz + 0.5;
-    const yy = levelAt(cx, cz, y, 0.9);
+    const yy = navLevelAt(cx, cz, y, 0.9);
     if (yy === null || Math.abs(yy - y) > 0.25) return false;
     if (!circleFree(cx, cz, 0.62, y)) return false;
     if (skipBox && cellHitsBox(cx, cz, 0.62, skipBox)) return false;
@@ -370,7 +390,9 @@ export function buildMallPOIs({
     if (boxHitsSolids(lb, y + 0.05, y + 2.2)) return false;
     if (!circleFree(fx, fz, 0.5, y)) return false;
     if (!circleFree(ox, oz, 0.45, y)) return false;
-    if (wallBacking(x, z, f, y) < 3) return false;
+    // Wall segments are rasterised in 0.25 m pieces, so at the tighter 1.75 scale a wall behind a
+    // 1.16 m locker may only back part of its width: 2 of 5 samples + the centre check below is enough.
+    if (wallBacking(x, z, f, y) < 2) return false;
     // A wall must sit directly behind the locker centre (within 0.75 m), not just its corners.
     const rx = r2(x), rz = r2(z);
     let wallHit = false;
@@ -551,10 +573,10 @@ export function buildMallPOIs({
       // The locker must have a free floor node nearby (<= 1.0 m for the node graph) and a nav
       // cell that clears the locker's own collider (<= 1.3 m for the engine nav grid).
       const rx = r2(x), rz = r2(z);
-      if (nearestFreeCell(rx, rz, y, null, 0.99) > 0.99) continue;
-      // 1 m nav grid + 0.62 m clearance: a wall-anchored locker's nearest free cell is ~1.26-1.30 m away.
+      if (nearestFreeCell(rx, rz, y, null, 1.35) > 1.35) continue;
+      // 1 m nav grid + 0.62 m clearance: a wall-anchored locker's nearest free cell can be up to ~1.5 m away.
       const navCellD = nearestNavCell(rx, rz, y, lockerBox(rx, rz, f));
-      if (navCellD > 1.32) continue;
+      if (navCellD > 1.55) continue;
       if (placedLockers.some((l) => Math.hypot(l.x - x, l.z - z) < 2.6)) continue;
       if (placedLockers.some((l) => Math.hypot(l.frontX - (x + f[0] * 0.95), l.frontZ - (z + f[1] * 0.95)) < 1.9)) continue;
       const out = { room: spec.room, x: rx, z: rz, y: r2(y), f: [f[0], f[1]], frontX: x + f[0] * 0.95, frontZ: z + f[1] * 0.95 };

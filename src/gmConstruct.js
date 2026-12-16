@@ -6,7 +6,10 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { configureSunShadow, gmodMaterial, requestShadowBake } from './gmodLook.js';
 
-const OFFSET = [17.36, 1.48, 9.6];
+// Raw model frame -> old 112 m game frame was raw + (17.36, 1.48, 9.6); real GMod scale is x2.4.
+const RAW_OFFSET = [17.36, 1.48, 9.6];
+const DEFAULT_SCALE = 2.4;
+const OFFSET = RAW_OFFSET.map((v) => v * DEFAULT_SCALE);
 
 function cubeUrl(dir, faces, base) {
   const root = new URL('./' + dir, base).href;
@@ -15,8 +18,9 @@ function cubeUrl(dir, faces, base) {
 
 export function buildGmConstruct(root, anim, scene, map, lights) {
   const data = (map && map.construct) || {};
+  const scale = Number.isFinite(+data.scale) ? +data.scale : DEFAULT_SCALE;
   const offset = Array.isArray(data.offset) ? data.offset : OFFSET;
-  const size = (map && map.size) || 112;
+  const size = (map && map.size) || 384;
   const addLight = (l) => { scene.add(l); lights.push(l); return l; };
 
   // ---- Sky: pre-rendered cubemap of the map's real 3D skybox diorama (blue sky, hills, city) ----
@@ -51,13 +55,13 @@ export function buildGmConstruct(root, anim, scene, map, lights) {
   addLight(new THREE.HemisphereLight(0xbfd8ff, 0x50603e, 0.95));
   addLight(new THREE.AmbientLight(0x93a9c4, 0.28));
   const sun = addLight(new THREE.DirectionalLight(0xfff1d6, 2.35));
-  sun.position.set(-38, 78, 26);
+  sun.position.set(-38 * scale, 78 * scale, 26 * scale);
   sun.target.position.set(0, 0, 0);
   addLight(sun.target);
-  configureSunShadow(sun, Math.max(64, size * 0.66), { mapSize: 2048, far: 300, normalBias: 0.06 });
+  configureSunShadow(sun, Math.max(64, size * 0.62), { mapSize: 2048, far: 420, normalBias: 0.09 });
   // Weak sky fill from the opposite side so shaded walls keep their texture (Source lightmap feel).
   const fill = addLight(new THREE.DirectionalLight(0xa8c4e8, 0.35));
-  fill.position.set(40, 30, -30);
+  fill.position.set(40 * scale, 30 * scale, -30 * scale);
   fill.target.position.set(0, 0, 0);
   addLight(fill.target);
 
@@ -102,6 +106,7 @@ export function buildGmConstruct(root, anim, scene, map, lights) {
     const mapNode = gltf.scene.getObjectByName('map') || gltf.scene;
     const skyNode = gltf.scene.getObjectByName('skybox');
     if (skyNode) skyNode.visible = false; // replaced by the pre-rendered cubemap
+    mapNode.scale.setScalar(scale);
     mapNode.position.set(offset[0] || 0, offset[1] || 0, offset[2] || 0);
     mapNode.updateMatrixWorld(true);
 

@@ -34,12 +34,12 @@ function glowTexture() {
 }
 
 // Lamp / light-panel materials present in the merged gm_mallparking GLB.
-const FIXTURE_RE = /ceilingtilea_light|prison_lamp001a|cagebulb01|storefrontlight1/i;
+const FIXTURE_RE = /ceilingtilea_light|ceiling_fluorescent|prison_lamp001a|cagebulb01|storefrontlight1/i;
 const GLASS_RE = /glass|storefront|window/i;
 const METAL_RE = /metal|plate|escalator|chiller|warehouse.?door/i;
 
 function fixtureKind(name) {
-  if (/ceilingtilea_light/i.test(name)) return { kind: 'panel', color: 0xd6e4ff, glow: 0xbcd2ff, intensity: 54, emissive: 2.6 };
+  if (/ceilingtilea_light|ceiling_fluorescent/i.test(name)) return { kind: 'panel', color: 0xd6e4ff, glow: 0xbcd2ff, intensity: 54, emissive: 2.6 };
   if (/storefrontlight1/i.test(name)) return { kind: 'store', color: 0xfff0cf, glow: 0xffe6b8, intensity: 44, emissive: 2.3 };
   if (/cagebulb01/i.test(name)) return { kind: 'cage', color: 0xffd9a0, glow: 0xffcf8a, intensity: 46, emissive: 2.8 };
   return { kind: 'lamp', color: 0xffe4b8, glow: 0xffd8a0, intensity: 62, emissive: 2.7 };
@@ -118,13 +118,36 @@ export function buildMallParking(root, anim, scene, map, lights) {
     else model.position.set(0, 0, 0);
     model.updateMatrixWorld(true);
 
+    // ---- Material audit fixes (placeholder / dev materials in the rip) ----
+    // props/generic ships as default_gray.jpg and dev/dev_measurecolorscale01 is a Hammer dev grid.
+    // Swap both onto real Source materials that are already in this GLB so no surface renders gray/dev.
+    const matByName = new Map();
+    model.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      for (const m of (Array.isArray(o.material) ? o.material : [o.material])) if (m && m.name && !matByName.has(m.name)) matByName.set(m.name, m);
+    });
+    const MATERIAL_REMAP = {
+      'props/generic': 'props/metalpanel013b',
+      'dev/dev_measurecolorscale01': 'concrete/concretewall008a',
+    };
+    let remapped = 0;
+    model.traverse((o) => {
+      if (!o.isMesh || !o.material || Array.isArray(o.material)) return;
+      const swap = MATERIAL_REMAP[o.material.name] && matByName.get(MATERIAL_REMAP[o.material.name]);
+      if (swap) { o.material = swap; remapped++; }
+    });
+    root.userData.mallRemappedMaterials = remapped;
+
     const fixtureClusters = [];
     const v = new THREE.Vector3();
     const clusterRad = 1.6 * scale;
-    // World-space fixture bounds at the final scale: lower floor ~-6.55 m, upper deck ~8.05 m,
-    // roof lamps up to ~15 m. Stray geometry outside the arena is ignored BEFORE clustering.
-    const limX = H + 2, limZ = H + 2;
-    const FIX_LO = -9, FIX_HI = 15.5;
+    // World-space fixture bounds at the final scale (from the collision bounds: y -9.0..12.3 m at 1.75x).
+    // Stray geometry outside the model footprint is ignored BEFORE clustering.
+    const bnd = mall.bounds || {};
+    const limX = (Number.isFinite(bnd.maxX) ? bnd.maxX : H) + 2;
+    const limZ = (Number.isFinite(bnd.maxZ) ? bnd.maxZ : H) + 2;
+    const FIX_LO = (Number.isFinite(bnd.minY) ? bnd.minY : -9) - 1;
+    const FIX_HI = (Number.isFinite(bnd.maxY) ? bnd.maxY : 15.5) + 1;
     model.traverse((o) => {
       if (!o.isMesh) return;
       // GMOD LOOK: the model casts/receives the moon shadow (baked once) and receives the
@@ -210,7 +233,7 @@ export function buildMallParking(root, anim, scene, map, lights) {
           const score = md * (FIXTURE_WEIGHT[local[i].kind] || 1);
           if (score > bestD) { bestD = score; bi = i; }
         }
-        if (bi < 0 || (picked.length && bestD < 5 * scale)) break; // 12.7 m min spacing at 2.54x
+        if (bi < 0 || (picked.length && bestD < 5 * scale)) break; // 8.75 m min spacing at 1.75x
         picked.push(local.splice(bi, 1)[0]);
       }
       return picked;
@@ -230,14 +253,17 @@ export function buildMallParking(root, anim, scene, map, lights) {
       // Fallback if the GLB structure changes: one lamp per room centre.
       const rooms = (map.rooms || []).slice(0, lmax);
       for (const r of rooms) {
-        chosen.push({ x: (r.x1 + r.x2) / 2, y: 3.1, z: (r.z1 + r.z2) / 2, kind: fixtureKind('prison_lamp001a') });
+        chosen.push({ x: (r.x1 + r.x2) / 2, y: 1.9, z: (r.z1 + r.z2) / 2, kind: fixtureKind('prison_lamp001a') });
       }
     }
 
     // GMOD LOOK: fluorescent fixtures are downward spot pools, not omnidirectional bulbs.
-    // distance 10.5 m stops main-garage lamps from reaching the lower floor 9-10 m below and
-    // the cone never lights the deck above; intensity ~ candela for a 2.5-3 m ceiling height.
-    const SPOT_DIST = 10.5, SPOT_ANGLE = 1.15, SPOT_PENUMBRA = 0.6;
+    // At the 1.75 scale the decks are ~4.5 m apart (garage ceiling ~3.3 m), so a 4.6 m pool reaches
+    // the floor under a lamp but never bleeds onto the storey below; intensity ~ candela.
+    const SPOT_DIST = 4.6, SPOT_ANGLE = 1.15, SPOT_PENUMBRA = 0.6;
+    // Lamps now hang closer to the floor (garage ceiling 3.3 m instead of 4.8 m): scale candela by the
+    // squared height ratio so the floor keeps the same pool brightness as the tuned 2.54-scale look.
+    const SPOT_INTENSITY_SCALE = Math.pow(scale / 2.54, 2);
     const lightsOut = [];
     const FIXTURE_BY_KIND = {
       panel: fixtureKind('ceilingtilea_light'), store: fixtureKind('storefrontlight1'),
@@ -246,10 +272,10 @@ export function buildMallParking(root, anim, scene, map, lights) {
     chosen.forEach((c, i) => {
       const k = (c.kind && typeof c.kind === 'object') ? c.kind : (FIXTURE_BY_KIND[c.kind] || fixtureKind('prison_lamp001a'));
       const ly = c.y - 0.15 * scale;
-      const inten = k.intensity * 1.26;
+      const inten = k.intensity * 1.26 * SPOT_INTENSITY_SCALE;
       const pl = addLight(new THREE.SpotLight(k.color, inten, SPOT_DIST, SPOT_ANGLE, SPOT_PENUMBRA, 2));
       pl.position.set(c.x, ly, c.z);
-      pl.target.position.set(c.x, ly - 4, c.z);
+      pl.target.position.set(c.x, ly - 3.0, c.z);
       root.add(pl.target);
       // Soft additive glow around the fixture (cheap bloom-like halo, depth-tested).
       const sm = new THREE.SpriteMaterial({ map: glowTex, color: k.glow, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false });

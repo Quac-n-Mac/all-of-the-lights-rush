@@ -7,7 +7,7 @@ import {
   MAP_IDS, MAP_INFO, FEATURED_MAP_IDS, getMap, setActiveMap, isFree, findPath, validLockerFor,
   circleHitsBox, roomAt, SPAWN_POINTS, NEXTBOT_SPAWNS, POWERUP_SPOTS, LOCKERS,
 } from '../src/map.js';
-import def from '../src/maps/gmflatgrass.js';
+import def, { FLATGRASS_SCALE, FLATGRASS_WATER_Y, FLATGRASS_SHORE } from '../src/maps/gmflatgrass.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let passed = 0, failed = 0;
@@ -21,6 +21,8 @@ check(FEATURED_MAP_IDS.includes('gmflatgrass'), 'gmflatgrass is a featured map')
 check(MAP_INFO.some((m) => m.id === 'gmflatgrass' && m.category === 'featured'), 'MAP_INFO entry is featured');
 check(def.id === 'gmflatgrass' && def.featured === 'gmflatgrass' && def.navmap === false, 'def id/featured/navmap');
 check(def.theme === 'gmflatgrass' && def.size === 384 && def.category === 'featured', 'def theme/size/category');
+check(FLATGRASS_SCALE === 0.8 && def.flatgrass.scale === FLATGRASS_SCALE, 'GLB drawn at 0.8 scale');
+check(def.flatgrass.waterSurface === FLATGRASS_WATER_Y && FLATGRASS_SHORE === 155.2, 'water surface/shore constants');
 
 section('Map data');
 const m = getMap('gmflatgrass');
@@ -53,12 +55,37 @@ check(def.solidBoxes.every((b) => b.x1 >= -half && b.x2 <= half && b.z1 >= -half
 const area = def.solidBoxes.reduce((s, b) => s + (b.x2 - b.x1) * (b.z2 - b.z1), 0);
 const arenaArea = m.size * m.size;
 check(area / arenaArea > 0.001 && area / arenaArea < 0.5, `solidBoxes cover a sensible area (${(100 * area / arenaArea).toFixed(2)}%)`);
-check(isFree(-24, 0, 0.8) === true || !circleHitsBox(-24, 0, 0.8, def.solidBoxes[0]), 'open field probe');
+const K = def.flatgrass.scale;
+check(isFree(K * -24, 0, 0.8) === true || !circleHitsBox(K * -24, 0, 0.8, def.solidBoxes[0]), 'open field probe');
 // The building walls block: probes inside the wall ring must not be free at 0.5 m.
-check(!isFree(-20.62, 0, 0.5), 'west hall outer wall blocks at (-20.62, 0)');
-check(!isFree(7.88, 0, 0.5), 'east hall inner wall blocks at (7.88, 0)');
-check(!isFree(14, 0, 0.5), 'raised annex block blocks at (14, 0)');
+check(!isFree(K * -20.62, 0, 0.5), 'west hall outer wall blocks (scaled)');
+check(!isFree(K * 7.88, 0, 0.5), 'east hall inner wall blocks (scaled)');
+check(!isFree(K * 14, 0, 0.5), 'raised annex block blocks (scaled)');
 check(isFree(0, 0, 0.62), 'centre passage (0, 0) is free');
+
+section('Water ring & lake bed');
+const halfBound = m.bound;
+check(typeof def.waterAt === 'function' && typeof def.floorAt === 'function', 'def exports waterAt and floorAt');
+check(typeof m.floorAt === 'function', 'map facade exposes floorAt');
+check(def.waterAt(0, 0) === null && def.waterAt(120, 0) === null && def.waterAt(0, -150) === null, 'waterAt is null on the grass island');
+check(def.waterAt(FLATGRASS_SHORE + 2, 0) === FLATGRASS_WATER_Y, 'waterAt reports the surface just off the shore');
+check(def.waterAt(0, 170) === FLATGRASS_WATER_Y && def.waterAt(-180, 180) === FLATGRASS_WATER_Y, 'water ring exists on every side and in the corners');
+check(def.waterAt(halfBound - 1, 0) === FLATGRASS_WATER_Y, 'water reaches the arena bound (swimmable, not cut off by an invisible wall on the beach)');
+check(def.floorAt(0, 0) === 0 && def.floorAt(150, 150) === 0, 'island floor is y = 0');
+const wadeY = def.floorAt(FLATGRASS_SHORE + 1, 0);
+check(wadeY < FLATGRASS_WATER_Y && FLATGRASS_WATER_Y - wadeY < 1.0, `shore slope gives a wading zone (depth ${(FLATGRASS_WATER_Y - wadeY).toFixed(2)} m)`);
+const swimFloor = def.floorAt(170, 0);
+check(FLATGRASS_WATER_Y - swimFloor >= 1.0, `water is swimmable beyond the wade zone (depth ${(FLATGRASS_WATER_Y - swimFloor).toFixed(2)} m)`);
+check(Math.abs(def.floorAt(191, 0) - (FLATGRASS_WATER_Y - def.flatgrass.waterMaxDepth)) < 1e-6, 'lake bed caps at max depth');
+check(def.flatgrass.shore === FLATGRASS_SHORE && def.floorAt(FLATGRASS_SHORE - 0.5, 0) === 0, 'shore edge matches the floor function');
+for (const [x, z] of [[170, 0], [0, -170], [-175, 175], [160, -160]]) {
+  const fy = def.floorAt(x, z);
+  check(Number.isFinite(fy) && fy < FLATGRASS_WATER_Y && isFree(x, z, 0.5), `water cell (${x},${z}) is walkable lake bed at y=${fy.toFixed(2)}`);
+}
+// POIs stay on dry land: no orb/spawn point may sit in the lake.
+for (const p of [...m.spawnPoints, ...m.nextbotSpawns, ...m.powerupSpots]) {
+  check(def.waterAt(p.x, p.z) === null, `POI (${p.x},${p.z}) on dry land`);
+}
 
 section('Lockers');
 for (const [i, l] of m.lockers.entries()) {
@@ -174,6 +201,8 @@ check(/requestShadowBake/.test(builder), 'builder re-bakes shadows after load');
 check(/root\.parent/.test(builder), 'builder guards late GLB load after map switch');
 check(/HemisphereLight/.test(builder) && /DirectionalLight/.test(builder), 'builder adds daylight lights');
 check(/fog/i.test(builder), 'builder sets fog');
+check(/model\.scale\.setScalar\(modelScale\)/.test(builder), 'builder scales the GLB to the 0.8 game scale');
+check(/waterSurface \/ modelScale/.test(builder), 'builder lifts the water plane to the water surface height');
 
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) { console.error('\nFailures:'); for (const f of failures) console.error(' - ' + f); process.exit(1); }

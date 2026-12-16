@@ -1,5 +1,6 @@
-// GM MALLPARKING — imported gm_mallparking map (Sketchfab / Source rip) at real Garry's Mod scale.
-// Coordinates: x = east, z = south, y = up. Arena size 384 m; the 365 x 198 m model sits centred inside.
+// GM MALLPARKING — imported gm_mallparking map (Sketchfab / Source rip) at real-world proportions.
+// Coordinates: x = east, z = south, y = up. Arena size 256 m; the 251 x 137 m model sits centred inside
+// (garage ceiling ~3.3 m, upper mall floor ~4.44 m, upper deck ~5.6 m, lower floor ~-4.5 m).
 // Collision (y-banded solidBoxes), ramps and floor heights come from the generated
 // src/maps/gmmallparkingCollision.js (tools/mallparking/layout.mjs reads public/models/mallparking.glb).
 // Gameplay placement (rooms, lockers, spawns, Nextbot spawns, powerups) comes from
@@ -19,7 +20,7 @@ const gmmallparking = {
   shortName: 'MALL PARKING',
   tagline: 'DEAD MALL · PARKING DECK',
   subtitle: 'IMPORTED GM_MALLPARKING',
-  blurb: 'The real gm_mallparking map at Garry\'s Mod scale: a dead shopping mall concourse, food court, cinema row, service corridors, parking decks and a lower level, all built from the imported 3D map with restored Source textures, ramps between floors and dark garage lighting.',
+  blurb: 'The real gm_mallparking map at true-to-life scale: a dead shopping mall concourse, food court, cinema row, service corridors, parking decks and a lower level, all built from the imported 3D map with restored Source textures, ramps between floors and dark garage lighting.',
   theme: 'gmmallparking',
   accent: '#ffb347',
   category: 'featured',

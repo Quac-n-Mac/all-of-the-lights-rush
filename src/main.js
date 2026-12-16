@@ -82,6 +82,12 @@ const ui = {
 
 // Expose a tiny, read-only debug surface for automated tests (no secrets).
 window.__AOTL = { ready: false, state: null, local: null, get snapshot() { return state.snap; } };
+// Boot/load timings in milliseconds (boot = renderer setup, start = click to in-game, ph = Poly Haven warm-up).
+const aotlTimings = {
+  bootStart: nowMs(), bootMs: 0, readyMs: 0, startWaitMs: 0, startMapMs: 0, startMs: 0,
+  phMs: 0, humanMs: 0, previewBuilds: 0, lastPreviewMs: 0,
+};
+window.__AOTL.timings = aotlTimings;
 
 // ---------------------------------------------------------------------------
 // Identity & state
@@ -105,7 +111,7 @@ try { savedNb = sessionStorage.getItem('aotl_nextbot') || ''; } catch { /* ignor
 const initialNb = sanitizeNextbotId(savedNb) || DEFAULT_NEXTBOT_ID;
 
 const state = {
-  started: false, starting: false, engineReady: false, engineError: '',
+  started: false, starting: false, engineReady: false, engineError: '', phReady: false,
   mapChoice: initialMapChoice, mapId: DEFAULT_MAP_ID, envMapId: null, modalType: null, bigArena: false,
   lastHostMapAt: -9999, lastMapReqAt: -9999, pendingMapReq: null,
   connected: false, netStatus: 'idle', isHost: false, epoch: 0, peerCount: 1,
@@ -124,7 +130,7 @@ const state = {
 window.__AOTL.state = state;
 window.__AOTL.map = () => getActiveMap();
 
-const local = { x: 0, z: 10.5, y: 0, vx: 0, vy: 0, vz: 0, yaw: 0, onGround: true, lungeT: 0, sp: 0 };
+const local = { x: 0, z: 10.5, y: 0, vx: 0, vy: 0, vz: 0, yaw: 0, onGround: true, lungeT: 0, sp: 0, crouch: 0 };
 window.__AOTL.local = local;
 // First-person only: yaw + pitch drive the single gameplay camera.
 const cam = {
@@ -209,6 +215,88 @@ function resize() {
   if (filmPass) filmPass.uniforms.resolution.value = [w, h];
 }
 
+// ---------------------------------------------------------------------------
+// Background loading: the engine is ready before heavy assets arrive.
+// ---------------------------------------------------------------------------
+const ARENA_PREFETCH = ['models/gm_construct.glb', 'models/mallparking.glb', 'models/gm_flatgrass.glb'];
+let arenaPrefetchStarted = false;
+let menuPreviewTimer = 0;
+let phWarmDone = false;
+
+// Placeholder environment used until a real arena is built; keeps the frame loop safe.
+function createPendingEnv() {
+  return { ready: false, mapId: '', theme: '', lightPool: null, update() {}, setLockerOccupied() {}, dispose() {} };
+}
+
+// Featured procedural arenas read Poly Haven PBR sets at build time; the three imported GMod maps do not.
+function mapNeedsPH(id) {
+  const m = getMap(id);
+  const feat = m && m.featured;
+  return !!feat && feat !== 'gmconstruct' && feat !== 'gmflatgrass' && feat !== 'gmmallparking';
+}
+
+// Warm the three imported GMod model files in the background so choosing one later builds from memory.
+function prefetchArenaModels() {
+  if (arenaPrefetchStarted) return;
+  arenaPrefetchStarted = true;
+  try { THREE.Cache.enabled = true; } catch { /* ignore */ }
+  for (const rel of ARENA_PREFETCH) {
+    try {
+      new THREE.FileLoader().load(new URL('./' + rel, document.baseURI).href, () => {}, undefined, () => {});
+    } catch { /* ignore */ }
+  }
+}
+
+// Build the menu backdrop for the chosen arena. Called off the click (debounced) and after warm-up.
+function buildMenuPreview() {
+  if (state.started || !scene || !state.engineReady) return;
+  const id = state.mapChoice;
+  if (state.envMapId === id) return;
+  if (mapNeedsPH(id) && !state.phReady) return; // warmAssets() calls back once Poly Haven is in
+  const t0 = nowMs();
+  try { ensureMap(id); } catch (err) { console.warn('[map] preview swap failed', err); }
+  aotlTimings.previewBuilds++;
+  aotlTimings.lastPreviewMs = +(nowMs() - t0).toFixed(1);
+}
+
+function scheduleMenuPreview() {
+  if (menuPreviewTimer) clearTimeout(menuPreviewTimer);
+  menuPreviewTimer = setTimeout(() => { menuPreviewTimer = 0; buildMenuPreview(); }, 90);
+}
+
+// Runs once Poly Haven assets are in: the viewmodel materials and physics props read them at build time.
+function finishPHWarm() {
+  if (phWarmDone) return;
+  phWarmDone = true;
+  state.phReady = true;
+  if (!scene) return;
+  if (!fpRig) { try { buildFpViewmodel(); } catch (err) { console.warn('[fp] viewmodel failed', err); } }
+  if (physProps) { try { physProps.rebuild(getActiveMap()); } catch { /* ignore */ } }
+}
+
+// Loads everything that is not needed to show the menu: fonts, Poly Haven assets, character
+// models, the first-person viewmodel and the menu arena preview. START never waits for the menu
+// arena unless the player picked a Poly Haven featured arena before this finished.
+async function warmAssets() {
+  try {
+    await Promise.race([
+      document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(),
+      new Promise((r) => setTimeout(r, 900)),
+    ]);
+  } catch { /* ignore */ }
+  prefetchArenaModels();
+  buildMenuPreview();
+  const t0 = nowMs();
+  try { await preloadPH(); } catch { /* ignore */ }
+  aotlTimings.phMs = +(nowMs() - t0).toFixed(1);
+  finishPHWarm();
+  const t1 = nowMs();
+  try { await preloadHumanModels(); } catch { /* ignore */ }
+  aotlTimings.humanMs = +(nowMs() - t1).toFixed(1);
+  window.__AOTL.humanModels = humanModelCount();
+  if (!state.started) buildMenuPreview();
+}
+
 async function initEngine() {
   try {
     renderer = new THREE.WebGLRenderer({ canvas: ui.canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -254,20 +342,10 @@ async function initEngine() {
     camera = new THREE.PerspectiveCamera(62, window.innerWidth / Math.max(1, window.innerHeight), 0.08, 260);
     camera.position.set(6, 2.8, 8);
 
-    // Wait briefly for local fonts so canvas-drawn signs/labels render with the right typeface.
-    try {
-      await Promise.race([
-        document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(),
-        new Promise((r) => setTimeout(r, 1100)),
-      ]);
-    } catch { /* ignore */ }
-
-    // Real CC0 Poly Haven textures/models are preloaded before the first arena is built.
-    await preloadPH();
-    await preloadHumanModels();
-    window.__AOTL.humanModels = humanModelCount();
-    ensureMap(state.mapChoice);
-    if (!env) { env = buildEnvironment(scene, getMap(state.mapChoice)); state.envMapId = getActiveMap().id; }
+    // The engine is ready before any heavy asset arrives: fonts, Poly Haven sets, character
+    // models and the menu arena all load in the background (warmAssets) or on START.
+    env = createPendingEnv();
+    state.envMapId = null;
     actors = createActors(scene);
     window.__AOTL.actors = actors;
     physProps = createPhysProps(scene);
@@ -280,10 +358,9 @@ async function initEngine() {
       const pan = d > 0.01 ? clamp(((dx * rightX + dz * rightZ) / d) * 0.88, -1, 1) : 0;
       audio.sfx('prop-hit', pan);
     });
-    physProps.rebuild(getActiveMap());
     initDecalPool();
     scene.add(camera);
-    buildFpViewmodel();
+    // buildFpViewmodel() reads Poly Haven fabric/crowbar assets, so it runs once they arrive.
 
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
@@ -298,8 +375,12 @@ async function initEngine() {
     resize();
     window.addEventListener('resize', resize);
 
+    aotlTimings.bootMs = +(nowMs() - aotlTimings.bootStart).toFixed(1);
     state.engineReady = true;
     enginePromiseResolve(true);
+    aotlTimings.readyMs = +(nowMs() - aotlTimings.bootStart).toFixed(1);
+    // Everything heavy (fonts, Poly Haven, character models, menu arena) loads after this point.
+    warmAssets();
   } catch (err) {
     console.error('Engine init failed', err);
     state.engineError = String(err?.message || err || 'WebGL unavailable');
@@ -721,8 +802,9 @@ function pickStartArena(id) {
   state.mapChoice = id;
   try { sessionStorage.setItem('aotl_map', id); } catch { /* ignore */ }
   audio.sfx('click');
-  try { ensureMap(id); } catch (err) { console.warn('[map] preview swap failed', err); }
   updateMapUi();
+  // Swap the menu backdrop off the click so the pill reacts at once; the arena builds a beat later.
+  scheduleMenuPreview();
 }
 
 function buildStartRail() {
@@ -1493,7 +1575,7 @@ function updateCamera(dt, now) {
   const shX = (Math.random() - 0.5) * sh;
   const shY = (Math.random() - 0.5) * sh;
 
-  const eye = local.y + (state.role === 1 ? 1.68 : 1.58) - cam.deathDrop * 0.94 - cam.landKick;
+  const eye = local.y + (state.role === 1 ? 1.68 : 1.58) - cam.deathDrop * 0.94 - cam.landKick - (local.crouch || 0) * 0.62;
   const spd = clamp((local.sp || 0) / 6, 0, 1.4);
   const moving = spd > 0.04 && local.onGround && state.hidden < 0;
   cam.fpBob += dt * (moving ? 6.4 + spd * 4.4 : 0.7);
@@ -1657,12 +1739,15 @@ function updateLocal(dt, now) {
   if (state.role === 0) {
     // Garry's Mod movement: running at 320 u/s is the default; SHIFT (+speed) walks at 150 u/s.
     const walk = inputOn && (keys.has('ShiftLeft') || keys.has('ShiftRight'));
+    // C (crouch) lowers the camera and keeps every bit of momentum: you keep your speed while crouched.
+    const crouch = inputOn && keys.has('KeyC');
+    local.crouch = (local.crouch || 0) + (((crouch ? 1 : 0) - (local.crouch || 0)) * (1 - Math.exp(-dt * 14)));
     // Source / HL2 / GMod movement: hold SPACE to bunny hop the moment you land; a tap is buffered 160 ms.
     const jump = inputOn && local.onGround && (keys.has('Space') || now - jumpQueuedAt < 160);
     jumpQueued = false;
     const wasGround = local.onGround, fallVy = local.vy;
     stepHuman(local, dt, dx, dz, {
-      walk, jump,
+      walk, crouch, jump,
       surge: state.buffs.surge > 0, slow: state.buffs.slow > 0,
       faceYaw: cam.yaw,
     });
@@ -1671,6 +1756,7 @@ function updateLocal(dt, now) {
     local.lungeT = 0;
   } else {
     jumpQueued = false;
+    local.crouch = (local.crouch || 0) * Math.exp(-dt * 16);
     const frenzy = now < abilities.frenzyUntil;
     stepNextbot(local, dt, dx, dz, { frenzy });
     local.yaw = cam.yaw;
@@ -2312,13 +2398,26 @@ async function startGame() {
   audio.sfx('click');
   audio.unlock().then(() => { updateMuteUi(); }).catch(() => {});
   setText(ui.startPlayers, 'startPlayers', `LOADING ${getMap(state.mapChoice).name}…`);
+  const tStart0 = nowMs();
   try { await enginePromise; } catch { /* handled in init */ }
+  aotlTimings.startWaitMs = +(nowMs() - tStart0).toFixed(1);
   if (!state.engineReady) {
     state.starting = false;
     ui.startBtn.disabled = false;
     setText(ui.startPlayers, 'startPlayers', 'WEBGL IS REQUIRED TO ENTER THE ARENA');
     return;
   }
+  // A featured arena needs Poly Haven PBR sets at build time: wait for the background preload now.
+  if (mapNeedsPH(state.mapChoice) && !state.phReady) {
+    try { await preloadPH(); } catch { /* ignore */ }
+    finishPHWarm();
+  }
+  const tMap0 = nowMs();
+  if (state.envMapId !== state.mapChoice) {
+    try { ensureMap(state.mapChoice); } catch (err) { console.warn('[map] start build failed', err); }
+  }
+  aotlTimings.startMapMs = +(nowMs() - tMap0).toFixed(1);
+  if (menuPreviewTimer) { clearTimeout(menuPreviewTimer); menuPreviewTimer = 0; }
   state.started = true;
   state.roundStartAt = nowMs();
   ui.start.classList.add('hidden');
@@ -2335,6 +2434,7 @@ async function startGame() {
     state.customLastSent = nowMs();
   }
   addToast('ENTERING THE ARENA', 'gold');
+  aotlTimings.startMs = +(nowMs() - tStart0).toFixed(1);
   // Give the browser a beat, then move focus away from the button.
   try { ui.startBtn.blur(); } catch { /* ignore */ }
 }
@@ -2388,6 +2488,7 @@ window.addEventListener('keydown', (e) => {
   if (code === 'KeyE') { if (!e.repeat) interact(); return; }
   if (code === 'KeyF') { if (!e.repeat) { if (state.role === 1) doSlam(); else doCrowbar(); } return; }
   if (code === 'KeyQ') { if (!e.repeat) doFrenzy(); return; }
+  if (code === 'KeyC') { keys.add(code); return; }
   if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(code)) {
     keys.add(code);
   }

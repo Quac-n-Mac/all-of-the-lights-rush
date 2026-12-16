@@ -39,7 +39,7 @@ for (const mapId of MAP_IDS) {
   // Pathing: every locker front reachable from first free spawn on this map.
   const start = SPAWN_POINTS.find((s) => s.free);
   for (const l of map.lockers) {
-    const path = findPath(start.x, start.z, l.frontX, l.frontZ);
+    const path = findPath(start.x, start.z, l.frontX, l.frontZ, start.y, l.y);
     const end = path[path.length - 1];
     check(`${mapId}: path to locker ${l.id}`, path.length > 0 && Math.hypot(end.x - l.frontX, end.z - l.frontZ) < 0.8,
       `${path.length} steps, end (${end.x.toFixed(1)},${end.z.toFixed(1)})`);
@@ -104,7 +104,7 @@ for (const mapId of MAP_IDS) {
     if (!orb) break;
     // Keep active nextbot AI away from the test human so no accidental tag during orb sweeps.
     for (const q of sim.players.values()) if (q.kind === 1) { q.x = NEXTBOT_SPAWNS[0].x; q.z = NEXTBOT_SPAWNS[0].z; q.vx = 0; q.vz = 0; q.stun = 999; }
-    human.x = orb.x; human.z = orb.z; human.hidden = -1; human.invuln = 0;
+    human.x = orb.x; human.z = orb.z; human.y = orb.y || 0; human.hidden = -1; human.invuln = 0;
     sim.update(1 / 30);
   }
   check(`${mapId}: round completed by humans`, sim.phase === 'ended' && sim.winner === 'humans' && sim.collected >= ORBS_TO_WIN,

@@ -483,6 +483,7 @@ function buildMapFromDef(def) {
     mall: def.mall || null,
     floorAt: typeof def.floorAt === 'function' ? def.floorAt : null,
     floorLevelsAt: typeof def.floorLevelsAt === 'function' ? def.floorLevelsAt : null,
+    waterAt: typeof def.waterAt === 'function' ? def.waterAt : null,
     category: def.category === 'featured' ? 'featured' : 'mini',
     navmap: def.navmap !== false,
     decor: def.decor || null,

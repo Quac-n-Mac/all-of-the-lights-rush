@@ -1,7 +1,12 @@
-// Independent collision + level verification for GM MALLPARKING (imported gm_mallparking, 384 m, 2.54x).
+// Independent collision + level verification for GM MALLPARKING (imported gm_mallparking, 256 m arena, 1.75x).
 // Checks the generated collision module (src/maps/gmmallparkingCollision.js), the gameplay placement
 // (src/maps/gmmallparkingPOI.js) and the live map through map.js / sim.js.
 // Run: node tests/gmmallparking-import-test.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as THREE from 'three';
+import { gmodMaterial } from '../src/gmodLook.js';
 import * as C from '../src/maps/gmmallparkingCollision.js';
 import { buildMallPOIs, MALL_SCALE } from '../src/maps/gmmallparkingPOI.js';
 import gmmallparkingDef from '../src/maps/gmmallparking.js';
@@ -10,6 +15,8 @@ import { stepHuman, SV_STEP_HEIGHT } from '../src/sim.js';
 
 const { solidBoxes: BOX, RAMPS, SCALE, SIZE, BOUNDS, LEVELS, STEP_UP, GX0, GZ0, GNX, GNZ, floorAt, floorLevelsAt } = C;
 const BOUND = SIZE / 2 - 0.75;
+// Reference points below were authored at the old 2.54 scale; K maps them to the live 1.75 scale.
+const K = SCALE / 2.54;
 
 let passed = 0, failed = 0;
 const failures = [];
@@ -82,22 +89,22 @@ const poi = buildMallPOIs({ scale: SCALE, floorAt });
 
 // ===========================================================================
 section('1. Scale, bounds and collision box integrity');
-check(SCALE === 2.54 && MALL_SCALE === 2.54, `scale is 2.54 (collision ${SCALE}, POI ${MALL_SCALE})`);
-check(SIZE === 384, `collision grid is 384 m (got ${SIZE})`);
+check(SCALE === 1.75 && MALL_SCALE === 1.75, `scale is 1.75 (collision ${SCALE}, POI ${MALL_SCALE})`);
+check(SIZE === 256, `collision grid is 256 m (got ${SIZE})`);
 const map = getMap('gmmallparking');
-check(map.size === 384, `map def size is 384 m (got ${map.size})`);
+check(map.size === 256, `map def size is 256 m (got ${map.size})`);
 check(map.floorAt === floorAt && map.floorLevelsAt === floorLevelsAt, 'map def exports floorAt / floorLevelsAt');
 check(gmmallparkingDef.solidBoxes === BOX, `map def carries all solidBoxes (${BOX.length})`);
 const boundsW = BOUNDS.maxX - BOUNDS.minX, boundsD = BOUNDS.maxZ - BOUNDS.minZ;
-check(boundsW > 350 && boundsW < 384 && boundsD > 190 && boundsD < 384, `model footprint is ~365 x 198 m (got ${boundsW.toFixed(1)} x ${boundsD.toFixed(1)})`);
-check(BOUNDS.minX >= -SIZE / 2 && BOUNDS.maxX <= SIZE / 2 && BOUNDS.minZ >= -SIZE / 2 && BOUNDS.maxZ <= SIZE / 2, 'model bounds fit inside the 384 m arena');
+check(boundsW > 235 && boundsW < 265 && boundsD > 125 && boundsD < 150, `model footprint is ~251 x 137 m (got ${boundsW.toFixed(1)} x ${boundsD.toFixed(1)})`);
+check(BOUNDS.minX >= -SIZE / 2 && BOUNDS.maxX <= SIZE / 2 && BOUNDS.minZ >= -SIZE / 2 && BOUNDS.maxZ <= SIZE / 2, 'model bounds fit inside the 256 m arena');
 let badBox = 0, outBox = 0;
 for (const b of BOX) {
   if (!(b.x1 < b.x2 && b.z1 < b.z2 && b.y1 < b.y2)) badBox++;
   if (b.x1 < -SIZE / 2 - 0.01 || b.x2 > SIZE / 2 + 0.01 || b.z1 < -SIZE / 2 - 0.01 || b.z2 > SIZE / 2 + 0.01) outBox++;
 }
 check(badBox === 0, `all ${BOX.length} solidBoxes are valid volumes (bad ${badBox})`);
-check(outBox === 0, `all solidBoxes stay inside the 384 m arena (outside ${outBox})`);
+check(outBox === 0, `all solidBoxes stay inside the 256 m arena (outside ${outBox})`);
 const outer = BOX.filter((b) => b.kind === 'outer');
 check(outer.length === 4, `4 outer boundary walls (got ${outer.length})`);
 const outerCover = outer.some((b) => b.x1 <= -SIZE / 2 && b.x2 >= SIZE / 2 && b.z1 <= -SIZE / 2 && b.z2 >= BOUNDS.minZ - 0.5) &&
@@ -112,23 +119,23 @@ check((kinds.wall || 0) > 1000 && (kinds.prop || 0) > 100, `wall (${kinds.wall})
 
 // ===========================================================================
 section('2. Floor grid and floorAt');
-check(Math.abs(floorAt(-140.5, -60.5, 0) - -0.1) <= 0.02, `main floor height (got ${floorAt(-140.5, -60.5, 0)})`);
-check(Math.abs(floorAt(-78.5, 22.5, 0) - -0.1) <= 0.05, `main floor under the garage ramp (got ${floorAt(-78.5, 22.5, 0)})`);
-check(Math.abs(floorAt(-78.5, 22.5, 3.6) - 3.8) <= 0.15, `garage ramp mid height (got ${floorAt(-78.5, 22.5, 3.6)})`);
-check(Math.abs(floorAt(0.5, 46.5, 0) - 6.5) <= 0.15, `upper mall floor height (got ${floorAt(0.5, 46.5, 0)})`);
-check(Math.abs(floorAt(-140.5, 12.5, 8.1) - 8.1) <= 0.15, `upper deck height (got ${floorAt(-140.5, 12.5, 8.1)})`);
-check(Math.abs(floorAt(34.5, 42.5, -6.55) - -6.6) <= 0.15, `lower level height (got ${floorAt(34.5, 42.5, -6.55)})`);
-const stacked = floorLevelsAt(34.5, 42.5);
-check(stacked.length === 3, `stacked cell (34.5, 42.5) has 3 floor levels (got ${stacked.join(', ')})`);
-check(Math.abs(floorAt(-140.5, 12.5, 0) - -0.1) <= 0.05, 'floorAt resolves the main floor under the upper deck');
-check(Math.abs(floorAt(-140.5, 12.5, 8.1) - 8.1) <= 0.05, 'floorAt resolves the upper deck above the main floor');
+check(LEVELS.main === 0 && Math.abs(LEVELS.lower - -4.51) <= 0.02 && Math.abs(LEVELS.upperMall - 4.44) <= 0.02 && Math.abs(LEVELS.upperDeck - 5.55) <= 0.02, `storey heights match the 1.75 scale (${JSON.stringify(LEVELS)})`);
+check(Math.abs(floorAt(-140.5 * K, 12.5 * K, 0) - 0) <= 0.02, `main floor height (got ${floorAt(-140.5 * K, 12.5 * K, 0)})`);
+check(Math.abs(floorAt(-54.5, 14.5, 0) - 2.7) <= 0.15, `garage ramp mid height (got ${floorAt(-54.5, 14.5, 0)})`);
+check(Math.abs(floorAt(0.5 * K, 46.5 * K, 0) - 4.4) <= 0.15, `upper mall floor height (got ${floorAt(0.5 * K, 46.5 * K, 0)})`);
+check(Math.abs(floorAt(-140.5 * K, 12.5 * K, 8.1 * K) - 5.6) <= 0.15, `upper deck height (got ${floorAt(-140.5 * K, 12.5 * K, 8.1 * K)})`);
+check(Math.abs(floorAt(24.5, 12.5, -6.55 * K) - -4.3) <= 0.15, `lower level height (got ${floorAt(24.5, 12.5, -6.55 * K)})`);
+const stacked = floorLevelsAt(-14.5, 3.5);
+check(stacked.length === 3, `stacked cell (-14.5, 3.5) has 3 floor levels (got ${stacked.join(', ')})`);
+check(Math.abs(floorAt(-140.5 * K, 12.5 * K, 0) - 0) <= 0.05, 'floorAt resolves the main floor under the upper deck');
+check(Math.abs(floorAt(-140.5 * K, 12.5 * K, 8.1 * K) - 5.6) <= 0.05, 'floorAt resolves the upper deck above the main floor');
 // floor grid totals
 let floorCells = 0, multi = 0;
 for (let iz = 0; iz < GNZ; iz++) for (let ix = 0; ix < GNX; ix++) {
   const ls = floorLevelsAt(GX0 + ix + 0.5, GZ0 + iz + 0.5);
   if (ls.length) { floorCells++; if (ls.length > 1) multi++; }
 }
-check(floorCells > 25000, `floor grid has > 25k walkable cells (got ${floorCells}, ${multi} stacked)`);
+check(floorCells > 8000, `floor grid has > 8k walkable cells (got ${floorCells}, ${multi} stacked)`);
 console.log(`  floor cells ${floorCells} (stacked ${multi}), levels ${JSON.stringify(LEVELS)}`);
 
 // ===========================================================================
@@ -139,7 +146,7 @@ for (const r of RAMPS) {
   let cells = 0, free = 0;
   for (let z = Math.ceil(r.z1); z < r.z2; z++) for (let x = Math.ceil(r.x1); x < r.x2; x++) {
     for (const y of floorLevelsAt(x + 0.5, z + 0.5)) {
-      if (y < -0.4 || y > 8.4) continue;
+      if (y < -4.8 || y > 5.9) continue;
       cells++;
       if (freeAt(x + 0.5, z + 0.5, 0.62, y)) free++;
     }
@@ -239,9 +246,9 @@ console.log('  largest components:', topComps.map(([r, s]) => `${s}[${Object.ent
 check(mainSize >= nodes.length * 0.92, `main walk component covers >= 92% of free floor nodes (${mainSize}/${nodes.length} = ${(100 * mainSize / nodes.length).toFixed(1)}%)`);
 const mainLv = mainRoot >= 0 ? compLevels.get(mainRoot) : {};
 const anyMainAt = (lo, hi) => Object.entries(mainLv).some(([k, v]) => +k >= lo && +k <= hi && v > 0);
-check(anyMainAt(6.2, 6.8), 'upper mall floor (y ~6.5) is reachable from the main floor');
-check(anyMainAt(7.8, 8.3), 'upper parking deck (y ~8.1) is reachable from the main floor');
-check(anyMainAt(-6.8, -6.3), 'lower level (y ~-6.6) is reachable from the main floor');
+check(anyMainAt(6.2 * K, 6.8 * K), 'upper mall floor (y ~4.4) is reachable from the main floor');
+check(anyMainAt(7.8 * K, 8.3 * K), 'upper parking deck (y ~5.6) is reachable from the main floor');
+check(anyMainAt(-4.7, -4.1), 'lower level (y ~-4.3) is reachable from the main floor');
 
 const poiReach = [];
 for (const [key, label] of [['spawnPoints', 'spawn'], ['nextbotSpawns', 'nextbot'], ['powerupSpots', 'powerup'], ['lockers', 'locker']]) {
@@ -341,12 +348,12 @@ function walkSim(x0, z0, y0, dx, dz, secs, jump = false) {
   for (let i = 0; i < secs * 60; i++) stepHuman(body, dt, dx, dz, { jump, walk: false });
   return body;
 }
-const rampUp = walkSim(-70.5, 22.5, floorAt(-70.5, 22.5, 0), -1, 0, 7, false);
-check(rampUp.y >= 7.9 && rampUp.x < -90, `garage ramp is walkable from main to the upper deck (ended ${rampUp.x.toFixed(1)},${rampUp.z.toFixed(1)} y${rampUp.y.toFixed(2)})`);
-const esc = walkSim(0.5, 32.5, floorAt(0.5, 32.5, 0), 0, 1, 6, false);
-check(esc.y >= 2.5, `escalator x0.5 z32..46 is walkable without jumping (ended z${esc.z.toFixed(1)} y${esc.y.toFixed(2)})`);
-const esc2 = walkSim(59.5, 47.5, floorAt(59.5, 47.5, 6), 0, 1, 6, false);
-check(esc2.y >= 6.45 && esc2.z >= 49.5, `upper escalator x59.5 z47..50 reaches the upper mall floor (ended z${esc2.z.toFixed(1)} y${esc2.y.toFixed(2)})`);
+const rampUp = walkSim(-40, 15, floorAt(-40, 15, 0), -1, 0, 6, false);
+check(rampUp.y >= 5.5 && rampUp.x < -60, `garage ramp is walkable from main to the upper deck (ended ${rampUp.x.toFixed(1)},${rampUp.z.toFixed(1)} y${rampUp.y.toFixed(2)})`);
+const esc = walkSim(-2, 22, floorAt(-2, 22, 0), 0, 1, 6, false);
+check(esc.y >= 4.3, `central escalator x-2..1 z21..32 is walkable without jumping (ended z${esc.z.toFixed(1)} y${esc.y.toFixed(2)})`);
+const lowRamp = walkSim(26, 2, floorAt(26, 2, 0), 1, 0, 5, false);
+check(lowRamp.y >= -0.1 && lowRamp.x > 40, `lower-level ramp x23..39 z-2..14 climbs to the main floor (ended x${lowRamp.x.toFixed(1)},${lowRamp.z.toFixed(1)} y${lowRamp.y.toFixed(2)})`);
 
 // ===========================================================================
 section('7. Open edges into void');
@@ -414,16 +421,68 @@ while (qh < qt) {
     seenW[ni] = 1; qW[qt++] = ni;
   }
 }
-check(walkN > 15000, `nav grid has > 15k walkable cells (${walkN})`);
+check(walkN > 6000, `nav grid has > 6k walkable cells (${walkN})`);
 check(qt >= walkN * 0.92, `nav main component covers >= 92% of walk cells (${qt}/${walkN} = ${(100 * qt / Math.max(1, walkN)).toFixed(1)}%)`);
 let poFar = 0;
 for (const p of [...allPoi, ...poi.lockers]) {
+  // Wall-anchored lockers sit against geometry, so their nearest 1 m nav cell can be up to 1.6 m away.
+  const maxD = p.room ? 1.6 : 1.3;
   const c = walkNearest(p.x, p.z, 12);
   const d = c ? Math.hypot(origin + c[0] + 0.5 - p.x, origin + c[1] + 0.5 - p.z) : 99;
-  if (!c || d > 1.3) { poFar++; check(false, `nav: POI (${p.x},${p.z},${p.y}) has no nav cell within 1.3 m (nearest ${d.toFixed(2)} m)`); }
+  if (!c || d > maxD) { poFar++; check(false, `nav: POI (${p.x},${p.z},${p.y}) has no nav cell within ${maxD} m (nearest ${d.toFixed(2)} m)`); }
 }
-check(poFar === 0, `every POI has a nav walk cell within 1.3 m (${poFar} too far)`);
+check(poFar === 0, `every POI has a nav walk cell within reach (${poFar} too far)`);
 console.log(`  nav walkable ${walkN}, main component ${qt} (${(100 * qt / Math.max(1, walkN)).toFixed(1)}%), openCells ${map.openCells.length}`);
+
+// ===========================================================================
+section('9. Material audit (GLB textures, placeholder remaps, shared gmodLook pass)');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const glb = fs.readFileSync(path.join(ROOT, 'public/models/mallparking.glb'));
+const gjson = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8'));
+const gmats = gjson.materials || [];
+const usedIdx = new Set();
+for (const mesh of gjson.meshes || []) for (const prim of mesh.primitives || []) if (prim.material != null) usedIdx.add(prim.material);
+check(usedIdx.size === gmats.length && gmats.length > 200, `all ${gmats.length} GLB materials are used (${usedIdx.size})`);
+let matNoTex = 0, matMissingFile = 0, matBadEmissive = 0;
+const matNames = [];
+for (const m of gmats) {
+  matNames.push(m.name);
+  const p = m.pbrMetallicRoughness || {};
+  const bt = p.baseColorTexture;
+  if (!bt || bt.index == null) { matNoTex++; continue; }
+  const tex = gjson.textures[bt.index];
+  const img = tex && gjson.images[tex.source];
+  const uri = img && img.uri;
+  if (!uri || !fs.existsSync(path.join(ROOT, 'public/models', uri))) matMissingFile++;
+  if (m.emissiveTexture && !(m.emissiveFactor && m.emissiveFactor.some((v) => v > 0.01))) matBadEmissive++;
+}
+check(matNoTex === 0, `every GLB material has a base-color texture (${matNoTex} without)`);
+check(matMissingFile === 0, `every GLB texture file exists on disk (${matMissingFile} missing)`);
+check(matBadEmissive === 0, `every emissive-texture material carries an emissiveFactor (${matBadEmissive} without)`);
+// Placeholder / dev materials in the rip must be remapped at runtime by src/mallParking.js onto real GLB materials.
+const PLACEHOLDERS = { 'props/generic': 'props/metalpanel013b', 'dev/dev_measurecolorscale01': 'concrete/concretewall008a' };
+const mallSrc = fs.readFileSync(path.join(ROOT, 'src/mallParking.js'), 'utf8');
+for (const [bad, good] of Object.entries(PLACEHOLDERS)) {
+  check(matNames.includes(bad), `placeholder material ${bad} is present in the GLB`);
+  check(matNames.includes(good), `remap target ${good} exists in the GLB`);
+  check(mallSrc.includes(`'${bad}': '${good}'`), `mallParking.js remaps ${bad} -> ${good}`);
+}
+check(/ceiling_fluorescent/.test(mallSrc) && /ceilingtilea_light\|ceiling_fluorescent/.test(mallSrc), 'mallParking.js treats lights/ceiling_fluorescent as a glowing fixture');
+// Shared Source-style material pass (src/gmodLook.js) checks on synthetic materials.
+const mkMat = (name, o = {}) => new THREE.MeshStandardMaterial({ name, ...o });
+const matte = mkMat('concrete/concretewall008a');
+check(gmodMaterial(matte) && matte.metalness === 0 && matte.roughness === 0.9 && matte.envMapIntensity === 0.04, 'gmodLook: matte concrete loses chrome');
+const metal = mkMat('parking_lot/escallatorstep');
+check(gmodMaterial(metal) && metal.userData.gmodClass === 'metal' && metal.roughness === 0.6, 'gmodLook: escalator (double-l spelling) is classed as metal');
+const cutout = mkMat('props/metalpanel010a', { transparent: true, opacity: 0.99 });
+check(gmodMaterial(cutout) && cutout.transparent === false && cutout.alphaTest >= 0.5 && cutout.depthWrite === true, 'gmodLook: nearly opaque BLEND cut-out becomes alpha-tested opaque');
+const glass = mkMat('glass/glasswindow031b', { transparent: true, opacity: 0.42 });
+check(gmodMaterial(glass) && glass.userData.gmodClass === 'glass' && glass.transparent === true, 'gmodLook: real glass keeps alpha blending');
+const shield = mkMat('custommat/powershields', { transparent: true, opacity: 1, emissive: new THREE.Color(0x3aa8ff), emissiveMap: new THREE.Texture() });
+check(gmodMaterial(shield) && shield.userData.gmodClass === 'emissive' && shield.transparent === true, 'gmodLook: emissive energy shield stays blended');
+const lamp = mkMat('lights/ceiling_fluorescent', { emissive: new THREE.Color(0xffffff), emissiveMap: new THREE.Texture(), transparent: true, opacity: 1 });
+check(gmodMaterial(lamp) && lamp.userData.gmodClass === 'emissive' && lamp.envMapIntensity === 0.06, 'gmodLook: fluorescent fixture is emissive and matte');
+console.log(`  materials ${gmats.length}, placeholder remaps ${Object.keys(PLACEHOLDERS).length}, textures checked ${gmats.length}`);
 
 // ===========================================================================
 section('Result');

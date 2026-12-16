@@ -24,11 +24,18 @@ export const SV_FRICTION = 4;          // sv_friction
 export const SV_STOPSPEED = 2.54;      // 100 u/s
 export const HUMAN_MAX_BHOP = 24;      // sv_maxvelocity-style ceiling for stacked bhops
 export const SV_STEP_HEIGHT = 0.55;    // max step-up while grounded (matches collision STEP_UP; ramp/escalator steps are 0.5 m)
-export const NEXTBOT_SPEED = 8.6;      // keeps pace with a running survivor (AI speed x0.95)
-export const AI_SPEED_MUL = 0.95;
-export const NEXTBOT_ACCEL = 18.5;
+export const NEXTBOT_SPEED = 12.9;     // user-tuned: Nextbot chase speed is 1.5x the old 8.6 (GMod bots out-run the 320 u/s survivor)
+export const AI_SPEED_MUL = 0.95;      // AI Nextbots run at 0.95x base; a bhop chain can still out-run them in bursts
+export const NEXTBOT_ACCEL = 27.75;    // 1.5x of 18.5: keeps the 0.46 s velocity response, so top chase speed scales with NEXTBOT_SPEED
 export const NEXTBOT_DRAG = 2.35;
 export const NEXTBOT_STOP_DRAG = 4.0;
+export const NEXTBOT_RECOVER = 0.46;   // seconds of weak steering after a dash: the window to 'break its ankles'
+export const NEXTBOT_LUNGE_COOLDOWN_MIN = 3.2;
+export const NEXTBOT_LUNGE_COOLDOWN_MAX = 4.8;
+export const SWIM_DEPTH = 1.35;        // feet depth while floating (eyes just above the surface)
+export const SWIM_SPEED_MUL = 0.6;     // swim wish speed vs run speed
+export const WADE_DEPTH = 1.0;         // water depth (m) where wading becomes swimming
+export const MID_ROUND_JOIN_GRACE = 1.25; // seconds into a round before late joiners spawn as Nextbots
 export const CUSTOM_MAX_URL = 200;
 export const ROUND_END_SECONDS = 8.2;
 export const LUNGE_COOLDOWN = 3.2;
@@ -39,6 +46,8 @@ export const MAX_PLAYERS = 32;
 export const DEATH_RESPAWN_SECONDS = 3.0;
 
 const BOT_NAMES = ['MAYA', 'JUNO', 'ROOK'];
+export const HUMAN_BOT_FLEE = 6.7;     // AI human bot sprint when hunted (still slower than a running player)
+export const HUMAN_BOT_RUN = 5.5;      // AI human bot cruise speed
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const r2 = (v) => Math.round(v * 100) / 100;
 const r1 = (v) => Math.round(v * 10) / 10;
@@ -80,6 +89,14 @@ export function activeFloorAt(x, z, yRef = 0) {
   return 0;
 }
 
+// Water surface height (metres) at (x, z), or null when the map has no water there. Maps opt in by
+// exporting waterAt(x, z) -> number (surface y) | null (gm_construct lake, gm_flatgrass ring).
+export function waterSurfaceAt(map, x, z) {
+  if (!map || typeof map.waterAt !== 'function') return null;
+  const w = +map.waterAt(x, z);
+  return Number.isFinite(w) ? w : null;
+}
+
 export function stepHuman(body, dt, dx, dz, opts = {}) {
   if (!(dt > 0)) return;
   let len = Math.hypot(dx, dz);
@@ -87,7 +104,7 @@ export function stepHuman(body, dt, dx, dz, opts = {}) {
   // Garry's Mod default movement is the full 320 u/s run speed; +speed (Shift) walks at 150 u/s.
   const base = opts.base ?? (opts.walk ? HUMAN_WALK : HUMAN_RUN);
   const mult = (opts.surge ? 1.42 : 1) * (opts.slow ? 0.62 : 1);
-  const maxGround = base * mult;
+  const crouch = !!opts.crouch;
   const map = opts.map || getActiveMap();
   const floorFn = typeof opts.floorAt === 'function' ? opts.floorAt
     : (map && typeof map.floorAt === 'function' ? map.floorAt : null);
@@ -95,21 +112,44 @@ export function stepHuman(body, dt, dx, dz, opts = {}) {
     ? (x, z, yRef) => { const f = +floorFn(x, z, yRef); return Number.isFinite(f) ? f : 0; }
     : null;
   const onGround = body.onGround !== false;
+  body.swimJumpCD = Math.max(0, (body.swimJumpCD || 0) - dt);
+  const feet0 = +body.y || 0;
+  // Source-style water: maps expose waterAt(x, z) -> surface height or null. Wading slows you down;
+  // waist-deep water switches to floating/swimming (slow paddle, dive momentum carries, walk out on shore).
+  const waterY = waterSurfaceAt(map, body.x, body.z);
+  const depth0 = waterY == null ? 0 : waterY - feet0;
+  const swimming = depth0 >= WADE_DEPTH;
+  const wadeMul = swimming ? 1 : (depth0 > 0 ? 1 - 0.45 * Math.min(1, depth0) : 1);
+  const maxGround = base * mult * (swimming ? SWIM_SPEED_MUL : wadeMul);
   let vx = body.vx || 0, vz = body.vz || 0;
 
   // Jump BEFORE ground friction: holding jump on the landing tick keeps every bit of momentum (auto-bhop).
   let jumped = false;
-  if (opts.jump && onGround) {
-    body.vy = HUMAN_JUMP;
+  if (opts.jump && onGround && !swimming) {
+    body.vy = HUMAN_JUMP * (depth0 > 0 ? 1 - 0.55 * Math.min(1, depth0) : 1);
     body.onGround = false;
     jumped = true;
   }
-  const ground = onGround && !jumped;
+  const ground = onGround && !jumped && !swimming;
 
-  if (ground) {
+  if (swimming) {
+    // Water drag + slow paddle: a dive keeps its momentum for a moment, then you settle at swim speed.
+    const wd = Math.exp(-1.0 * dt);
+    vx *= wd; vz *= wd;
+    if (len > 0.01) {
+      const current = vx * dx + vz * dz;
+      const add = maxGround - current;
+      if (add > 0) {
+        const acc = Math.min(4.5 * maxGround * dt, add);
+        vx += dx * acc; vz += dz * acc;
+      }
+    }
+  } else if (ground) {
     // Source PM_Friction: drop = max(speed, stopspeed) * friction * dt.
+    // Crouching never bleeds momentum, and walking (SHIFT) only sheds speed above the walk cap.
     const sp = Math.hypot(vx, vz);
-    if (sp > 0.0001) {
+    const keepMomentum = (crouch && sp > SV_STOPSPEED) || (opts.walk && sp > maxGround);
+    if (sp > 0.0001 && !keepMomentum) {
       const control = Math.max(sp, SV_STOPSPEED);
       const drop = control * SV_FRICTION * dt;
       const scale = Math.max(0, sp - drop) / sp;
@@ -151,10 +191,14 @@ export function stepHuman(body, dt, dx, dz, opts = {}) {
   const wantZ = pz + vz * dt;
   let [nx, nz] = resolveCircle(wantX, wantZ, HUMAN_R, feet);
   if (floorAt) {
-    // Grounded: can step up at most SV_STEP_HEIGHT (ramps / small stairs). Airborne: a floor above
-    // the feet is the side of a deck, so it blocks. Slide along the free axis if one is blocked.
-    const maxFloor = ground ? refFloor + SV_STEP_HEIGHT : feet + 0.12;
-    const floorOk = (x, z) => floorAt(x, z, ground ? refFloor : feet) <= maxFloor + 1e-4;
+    // Grounded: can step up at most SV_STEP_HEIGHT (ramps / small stairs). Swimmers may climb onto any
+    // floor up to the water surface (so you can walk out of the lake). Airborne: a floor above the feet
+    // is the side of a deck, so it blocks. Slide along the free axis if one is blocked.
+    const stepFrom = ground ? refFloor : feet;
+    const maxFloor = swimming
+      ? Math.max(refFloor + SV_STEP_HEIGHT, waterY != null ? waterY + 0.02 : feet + 0.55)
+      : (ground ? refFloor + SV_STEP_HEIGHT : feet + 0.12);
+    const floorOk = (x, z) => floorAt(x, z, stepFrom) <= maxFloor + 1e-4;
     if (!floorOk(nx, nz)) {
       let ax = px, az = pz, bestD = -1;
       const [tx, tz] = resolveCircle(wantX, pz, HUMAN_R, feet);
@@ -174,7 +218,24 @@ export function stepHuman(body, dt, dx, dz, opts = {}) {
   // Vertical: grounded movers follow the floor (up ramps, down ramps, small steps). Walking off a
   // ledge taller than a step starts a fall. Airborne movers get gravity and land on the floor below.
   const newFloor = floorAt ? floorAt(nx, nz, ground ? refFloor : feet) : 0;
-  if (ground) {
+  if (swimming) {
+    // Buoyancy: float with the feet SWIM_DEPTH under the surface (damped spring). If a standable floor
+    // sits within wading depth of the surface here, land on it instead so you can walk out of the water.
+    const waterHere = waterSurfaceAt(map, nx, nz);
+    const surf = waterHere == null ? waterY : waterHere;
+    const floorY = floorAt ? floorAt(nx, nz, surf - 0.05) : null;
+    if (floorY != null && floorY >= surf - WADE_DEPTH) {
+      body.y = floorY; body.vy = 0; body.onGround = true;
+    } else {
+      // Jumping in water ("sharking"): a tap of SPACE pushes you up so you can hop up a ledge or the shore.
+      if (opts.jump && (body.swimJumpCD || 0) <= 0) { body.vy = Math.min(4.6, (body.vy || 0) + 3.6); body.swimJumpCD = 0.55; }
+      const targetY = surf - SWIM_DEPTH;
+      body.vy = (body.vy || 0) + ((targetY - feet0) * 16 - (body.vy || 0) * 6) * dt;
+      body.vy = clamp(body.vy, -4.5, 4.5);
+      body.y = feet0 + body.vy * dt;
+      body.onGround = false;
+    }
+  } else if (ground) {
     if (floorAt && newFloor < refFloor - SV_STEP_HEIGHT) {
       body.onGround = false;
       body.vy = 0;
@@ -200,46 +261,64 @@ export function stepHuman(body, dt, dx, dz, opts = {}) {
   body.sp = sp;
 }
 
-export function nextbotLunge(body, dx, dz, power = 9.2) {
+export function nextbotLunge(body, dx, dz, power = 13.2) {
   const len = Math.hypot(dx, dz);
   if (!len) return;
   dx /= len; dz /= len;
   body.vx += dx * power;
   body.vz += dz * power;
   const sp = Math.hypot(body.vx, body.vz);
-  const cap = 16.8;
+  const cap = NEXTBOT_SPEED * 1.95;
   if (sp > cap) { body.vx *= cap / sp; body.vz *= cap / sp; }
   body.lungeT = 0.42;
+  body.recoverT = 0;
 }
 
 // GMod-like steering: acceleration is limited and ground friction carries old velocity.
+// A lunge is a committed dash: steering authority collapses while it runs, so a human who side-steps
+// or weaves makes the Nextbot fly past ("break its ankles"). After the dash it needs NEXTBOT_RECOVER
+// seconds to regain its footing, then the chase resumes.
 export function stepNextbot(body, dt, dx, dz, opts = {}) {
   if (!(dt > 0)) return;
   let len = Math.hypot(dx, dz);
   if (len > 1) { dx /= len; dz /= len; len = 1; }
   const frenzy = opts.frenzy ? 1 : 0;
-  const maxSpeed = NEXTBOT_SPEED * (opts.maxMul ?? 1) * (frenzy ? 1.22 : 1);
-  const accel = NEXTBOT_ACCEL * (opts.accelMul ?? 1) * (frenzy ? 1.28 : 1) * (len > 0.01 ? 1 : 0);
+  const map = opts.map || getActiveMap();
+  // Water: wading Nextbots lose speed and a dash dies in waist-deep water.
+  const waterY = waterSurfaceAt(map, body.x, body.z);
+  const depth = waterY == null ? 0 : Math.max(0, waterY - (+body.y || 0));
+  const wadeMul = depth > 0.12 ? Math.max(0.55, 1 - 0.4 * Math.min(1, depth / 1.2)) : 1;
+  const maxSpeed = NEXTBOT_SPEED * (opts.maxMul ?? 1) * (frenzy ? 1.22 : 1) * wadeMul;
   const lunging = (body.lungeT || 0) > 0;
-  if (lunging) body.lungeT = Math.max(0, body.lungeT - dt);
+  if (lunging) {
+    body.lungeT = Math.max(0, body.lungeT - dt);
+    if (depth >= WADE_DEPTH) body.lungeT = 0;
+    if (body.lungeT === 0) body.recoverT = NEXTBOT_RECOVER;
+  }
+  const recovering = !lunging && (body.recoverT || 0) > 0;
+  if (recovering) body.recoverT = Math.max(0, body.recoverT - dt);
+  const steer = lunging ? 0.1 : recovering ? 0.38 : 1;
+  const accel = NEXTBOT_ACCEL * (opts.accelMul ?? 1) * (frenzy ? 1.28 : 1) * wadeMul * steer * (len > 0.01 ? 1 : 0);
   const prevSp = Math.hypot(body.vx, body.vz);
 
-  body.vx += dx * accel * dt * (lunging ? 0.35 : 1);
-  body.vz += dz * accel * dt * (lunging ? 0.35 : 1);
+  body.vx += dx * accel * dt;
+  body.vz += dz * accel * dt;
 
   const drag = (len > 0.01 ? NEXTBOT_DRAG * (opts.dragMul ?? 1) : NEXTBOT_STOP_DRAG)
-    * (lunging ? 0.3 : 1) * (frenzy ? 0.82 : 1);
+    * (lunging ? 0.22 : recovering ? 0.55 : 1) * (frenzy ? 0.82 : 1);
   const damp = Math.exp(-drag * dt);
   body.vx *= damp;
   body.vz *= damp;
 
   let sp = Math.hypot(body.vx, body.vz);
   if (lunging) {
-    const cap = maxSpeed * 2.4;
+    const cap = NEXTBOT_SPEED * 1.95;
     if (sp > cap) { body.vx *= cap / sp; body.vz *= cap / sp; sp = cap; }
   } else {
-    // Normal chasing is capped at maxSpeed; leftover lunge speed bleeds away smoothly.
-    const allowed = Math.max(maxSpeed, prevSp * Math.exp(-5.0 * dt));
+    // Normal chasing is capped at maxSpeed; leftover dash speed bleeds away. During recovery the extra
+    // speed carries the Nextbot past its target while it can barely steer.
+    const bleed = recovering ? 1.15 : 5.0;
+    const allowed = Math.max(maxSpeed, prevSp * Math.exp(-bleed * dt));
     if (sp > allowed && sp > 0) { body.vx *= allowed / sp; body.vz *= allowed / sp; sp = allowed; }
   }
 
@@ -260,8 +339,7 @@ export function stepNextbot(body, dt, dx, dz, opts = {}) {
   body.x = nx;
   body.z = nz;
   // Nextbots walk ramps and decks too: follow the active map floor (flat maps stay at y = 0).
-  const m = opts.map || getActiveMap();
-  const fl = m && typeof m.floorAt === 'function' ? +m.floorAt(nx, nz, feet) : 0;
+  const fl = map && typeof map.floorAt === 'function' ? +map.floorAt(nx, nz, feet) : 0;
   body.y = Number.isFinite(fl) ? fl : 0;
   body.vy = 0;
   body.onGround = true;
@@ -368,6 +446,7 @@ export class HostSim {
       id, name: sanitizeName(name), isBot, kind: 0, x: 0, z: 0, y: 0, vx: 0, vy: 0, vz: 0, yaw: 0,
       hidden: -1, surge: 0, shield: 0, slow: 0, invuln: 0, lungeT: 0, sp: 0, onGround: true,
       img: '', custom: false, lastSeen: Date.now(), path: [], pathT: 0, flee: false, goal: null, goalT: 0, dodgeT: 0, dodgeX: 0, dodgeZ: 0, stun: 0, lungeFlag: false,
+      recoverT: 0, flankSide: 0, stuckT: 0, stuckX: 0, stuckZ: 0, pathGoalX: 0, pathGoalZ: 0, dodgeCD: 0,
       stall: 0, dead: 0, deadUntil: 0, killerId: null, killerName: '',
       char: DEFAULT_CHARACTER_ID, nb: DEFAULT_NEXTBOT_ID,
     };
@@ -389,6 +468,8 @@ export class HostSim {
     p.kind = 0; p.y = 0; p.vx = 0; p.vy = 0; p.vz = 0; p.yaw = 0; p.hidden = -1;
     p.surge = 0; p.shield = 0; p.slow = 0; p.invuln = 1.8; p.lungeT = 0; p.sp = 0; p.onGround = true;
     p.path = []; p.pathT = 0; p.flee = false; p.goal = null; p.goalT = 0; p.dodgeT = 0; p.stun = 0; p.stall = 0;
+    p.recoverT = 0; p.stuckT = 0; p.dodgeCD = 0; p.flankSide = Math.random() < 0.5 ? 1 : -1;
+    p.targetId = ''; p.pathGoalX = 0; p.pathGoalZ = 0; p.stuckX = 0; p.stuckZ = 0;
     p.custom = !!p.img;
     p.dead = 0; p.deadUntil = 0; p.killerId = null; p.killerName = '';
     p.char = sanitizeCharacterId(p.char);
@@ -442,6 +523,7 @@ export class HostSim {
   newRound(n) {
     setActiveMap(this.mapId);
     this.round = n;
+    this.roundStartAt = this.time;
     this.phase = 'playing';
     this.winner = '';
     this.collected = 0;
@@ -592,12 +674,27 @@ export class HostSim {
     p = this.newPlayerRecord(id, clean, false);
     if (char) p.char = sanitizeCharacterId(char);
     if (nb) p.nb = sanitizeNextbotId(nb);
-    const used = [];
-    for (const h of this.players.values()) if (h.kind === 0) used.push({ x: h.x, z: h.z });
-    const sp = this.chooseSpawn(used);
-    p.x = sp.x; p.z = sp.z; p.y = sp.y || 0; p.yaw = Math.atan2(0 - p.x, 0 - p.z);
-    this.players.set(id, p);
-    this.emit('join', `${p.name} joined the room`, p.x, p.z, 'join', p.id);
+    // Joining a round that is already running: you drop in as a Nextbot.
+    const late = this.phase === 'playing' && (this.time - (this.roundStartAt ?? 0)) > MID_ROUND_JOIN_GRACE;
+    if (late) {
+      p.kind = 1;
+      const sp = this.pickNextbotSpawn();
+      p.x = sp.x; p.z = sp.z; p.y = sp.y || 0; p.yaw = Math.atan2(-p.x, -p.z);
+      if (!nb) p.nb = NEXTBOT_IDS[(Math.random() * NEXTBOT_IDS.length) | 0] || DEFAULT_NEXTBOT_ID;
+      p.flankSide = Math.random() < 0.5 ? 1 : -1;
+      this.cooldowns.set('lunge:' + p.id, this.time + rnd(1.2, 2.2));
+      this.cooldowns.set('slam:' + p.id, this.time + rnd(2.5, 4.0));
+      this.players.set(id, p);
+      this.emit('join', `${p.name} joined mid-round as a Nextbot`, p.x, p.z, 'join', p.id);
+    } else {
+      const used = [];
+      for (const h of this.players.values()) if (h.kind === 0) used.push({ x: h.x, z: h.z });
+      const sp = this.chooseSpawn(used);
+      p.x = sp.x; p.z = sp.z; p.y = sp.y || 0; p.yaw = Math.atan2(0 - p.x, 0 - p.z);
+      p.flankSide = Math.random() < 0.5 ? 1 : -1;
+      this.players.set(id, p);
+      this.emit('join', `${p.name} joined the room`, p.x, p.z, 'join', p.id);
+    }
     const cleanImg = sanitizeImageUrl(img);
     if (cleanImg) this.applyCustom(p, cleanImg, true);
     return p;
@@ -686,7 +783,7 @@ export class HostSim {
   doSlam(p) {
     const key = 'slam:' + p.id;
     if (this.time < (this.cooldowns.get(key) || 0)) return false;
-    this.cooldowns.set(key, this.time + (p.isBot ? 13.0 : SLAM_COOLDOWN));
+    this.cooldowns.set(key, this.time + (p.isBot ? 9.5 : SLAM_COOLDOWN));
     const R = 6.2;
     let hitAny = false;
     for (const h of this.players.values()) {
@@ -749,8 +846,13 @@ export class HostSim {
     }
     p.surge = 0; p.shield = 0; p.slow = 0; p.invuln = 0; p.lungeT = 0; p.y = this.groundY(p.x, p.z, p.y || 0); p.vy = 0;
     p.dead = 0; p.deadUntil = 0; p.killerId = null; p.killerName = '';
-    p.vx *= 0.3; p.vz *= 0.3; p.path = []; p.pathT = 0; p.flee = false; p.stall = 0;
+    p.vx *= 0.3; p.vz *= 0.3; p.path = []; p.pathT = 0; p.flee = false; p.stall = 0; p.recoverT = 0; p.dodgeCD = 0;
     p.onGround = true;
+    // Never come back as a Nextbot inside a wall or a sealed pocket: use a free Nextbot spawn instead.
+    if (!isFree(p.x, p.z, NEXTBOT_R - 0.02, p.y || 0)) {
+      const sp = this.pickNextbotSpawn();
+      p.x = sp.x; p.z = sp.z; p.y = sp.y || this.groundY(sp.x, sp.z);
+    }
     if (p.isBot) p.stun = 3.4;
     this.cooldowns.set('lunge:' + p.id, this.time + (p.isBot ? 4.2 : 1.8) + (p.isBot ? p.stun : 0));
     this.cooldowns.set('slam:' + p.id, this.time + (p.isBot ? 6.0 : 3.0) + (p.isBot ? p.stun : 0));
@@ -901,14 +1003,56 @@ export class HostSim {
     this.emit('death', `${h.name} was caught by ${nb ? nb.name : 'the Nextbot'}`, h.x, h.z, 'death', h.id);
   }
 
+  // A path is usable when it exists and, if it is a single waypoint, that waypoint is visible from
+  // here (findPath falls back to a straight-line [goal] when it cannot route, which walks into walls).
+  usablePath(p, gx, gz, gy, radius = 0.45) {
+    const path = findPath(p.x, p.z, gx, gz, p.y || 0, gy ?? (p.y || 0));
+    if (!path || !path.length) return null;
+    if (path.length === 1) {
+      const w = path[0];
+      if (Math.hypot(w.x - p.x, w.z - p.z) > 1.2 && !lineClear(p.x, p.z, w.x, w.z, radius, p.y || 0)) return null;
+    }
+    return path;
+  }
+
   // ---------- NPC human AI ----------
   updateHumanBot(p, dt) {
     if (p.dead) { p.vx = 0; p.vz = 0; p.sp = 0; return; }
+    // Rescue: if a bot ends up wedged inside geometry or a sealed gap, steer straight to the nearest
+    // free cell instead of standing still for the rest of the round.
+    if (isFree(p.x, p.z, 0.3, p.y || 0)) p.rescueT = 0;
+    else if (!(p.rescueT > 0)) p.rescueT = 0.25;
+    if (p.rescueT > 0) {
+      p.rescueT -= dt;
+      let best = null, bestD = Infinity;
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        for (const rad of [1.2, 2.2, 3.4, 5.0]) {
+          const x = p.x + Math.cos(a) * rad, z = p.z + Math.sin(a) * rad;
+          if (!isFree(x, z, 0.42, p.y || 0)) continue;
+          if (rad < bestD) { bestD = rad; best = { x, z }; }
+          break;
+        }
+      }
+      if (best) {
+        const ex = best.x - p.x, ez = best.z - p.z, el = Math.hypot(ex, ez) || 1;
+        stepHuman(p, dt, ex / el, ez / el, { base: HUMAN_BOT_FLEE, surge: false, slow: false, jump: false });
+        return;
+      }
+    }
     p.pathT -= dt;
     p.goalT -= dt;
+    if (p.dodgeCD > 0) p.dodgeCD = Math.max(0, p.dodgeCD - dt);
     if (p.pathT <= 0 || !p.path || p.path.length === 0) {
-      p.pathT = p.flee ? rnd(0.85, 1.25) : rnd(0.45, 0.7);
+      p.pathT = p.flee ? rnd(0.6, 0.9) : rnd(0.35, 0.6);
       this.planHumanBot(p);
+    }
+    // Drop an orb route at once when a Nextbot shows up close.
+    if (!p.flee && p.pathT > 0.1) {
+      for (const q of this.players.values()) {
+        if (q.kind !== 1 || q.dead) continue;
+        if (Math.hypot(dist2(p.x, p.z, q.x, q.z), (q.y || 0) - (p.y || 0)) < 13) { p.pathT = 0; this.planHumanBot(p); break; }
+      }
     }
     while (p.path.length > 1 && dist2(p.x, p.z, p.path[0].x, p.path[0].z) < 0.55) p.path.shift();
     let dx = 0, dz = 0;
@@ -919,33 +1063,37 @@ export class HostSim {
       if (len > 0.05) { dx = ddx / len; dz = ddz / len; }
       if (len < 0.45) p.path.shift();
     }
-    // Sidestep a lunging Nextbot so its momentum carries it past.
-    if (p.dodgeT > 0) p.dodgeT -= dt;
-    if (p.dodgeT <= 0 && p.flee) {
+    // Weave: read a charging Nextbot's velocity and step off its line. A dash cannot turn, so the
+    // Nextbot flies past ("break its ankles") and needs its recovery window to turn back.
+    if (p.dodgeT > 0) p.dodgeT = Math.max(0, p.dodgeT - dt);
+    if (p.dodgeT <= 0 && !(p.dodgeCD > 0)) {
       for (const q of this.players.values()) {
-        if (q.kind !== 1 || (q.lungeT || 0) < 0.08) continue;
-        const ddx = p.x - q.x, ddz = p.z - q.z;
-        const d = Math.hypot(ddx, ddz);
-        if (d > 0.4 && d < 7.6) {
-          const nx = ddx / d, nz = ddz / d;
-          let sx = -nz, sz = nx;
-          if (!isFree(p.x + sx * 1.6, p.z + sz * 1.6, 0.46, p.y || 0)) { sx = -sx; sz = -sz; }
-          if (!isFree(p.x + sx * 1.6, p.z + sz * 1.6, 0.46, p.y || 0)) { sx = nx; sz = nz; }
-          p.dodgeX = sx; p.dodgeZ = sz; p.dodgeT = 0.5;
-          p.stall = 0;
-          break;
-        }
+        if (q.kind !== 1 || q.dead) continue;
+        const rx = p.x - q.x, rz = p.z - q.z;
+        const d = Math.hypot(rx, rz, (p.y || 0) - (q.y || 0));
+        if (d > 9.5 || d < 0.25) continue;
+        const qs = Math.hypot(q.vx || 0, q.vz || 0);
+        const lunging = (q.lungeT || 0) > 0;
+        const closing = qs > 3.5 && ((q.vx || 0) * rx + (q.vz || 0) * rz) / (Math.max(0.01, Math.hypot(rx, rz)) * qs) > 0.55;
+        if (!lunging && !(closing && d < 6.5)) continue;
+        const vx = lunging ? (q.vx || 0) : rx, vz = lunging ? (q.vz || 0) : rz;
+        const vl = Math.hypot(vx, vz) || 1;
+        let sx = -vz / vl, sz = vx / vl;
+        if (!isFree(p.x + sx * 1.8, p.z + sz * 1.8, 0.46, p.y || 0)) { sx = -sx; sz = -sz; }
+        if (!isFree(p.x + sx * 1.8, p.z + sz * 1.8, 0.46, p.y || 0)) { sx = rx / Math.max(0.01, d); sz = rz / Math.max(0.01, d); }
+        p.dodgeX = sx; p.dodgeZ = sz; p.dodgeT = 0.42; p.dodgeCD = 0.85; p.stall = 0;
+        break;
       }
     }
     if (p.dodgeT > 0) {
-      dx = dx * 0.12 + p.dodgeX;
-      dz = dz * 0.12 + p.dodgeZ;
+      dx = dx * 0.1 + p.dodgeX * 1.3;
+      dz = dz * 0.1 + p.dodgeZ * 1.3;
       const dl = Math.hypot(dx, dz) || 1;
       dx /= dl; dz /= dl;
     }
     if (p.flee) p.stall += dt; else p.stall = 0;
     stepHuman(p, dt, dx, dz, {
-      base: p.flee ? 5.45 : 4.5, sprint: p.flee, surge: p.surge > 0, slow: p.slow > 0, jump: false,
+      base: (p.flee || p.dodgeT > 0) ? HUMAN_BOT_FLEE : HUMAN_BOT_RUN, surge: p.surge > 0, slow: p.slow > 0, jump: false,
     });
     if (p.flee && Math.hypot(p.vx, p.vz) < 1.0 && p.stall > 0.45) {
       p.stall = 0; p.goal = null; p.goalT = 0; p.pathT = 0;
@@ -961,7 +1109,7 @@ export class HostSim {
       threats.push(q);
       if (d < nd) { nd = d; nearest = q; }
     }
-    const fleeing = !!nearest && nd < 11.5;
+    const fleeing = !!nearest && nd < 16.5;
     let goal = null;
 
     if (fleeing) {
@@ -970,18 +1118,18 @@ export class HostSim {
         const dg = dist2(p.x, p.z, p.goal.x, p.goal.z);
         let minT = 30;
         for (const t of threats) minT = Math.min(minT, dist2(p.goal.x, p.goal.z, t.x, t.z));
-        if (dg > 2.2 && minT > 6.2) goal = p.goal;
+        if (dg > 2.0 && minT > 7.5) goal = p.goal;
       }
       if (!goal) {
         let bestScore = -Infinity;
         for (let i = 0; i < 34; i++) {
           const c = FLOOR_SPOTS[(Math.random() * FLOOR_SPOTS.length) | 0];
           const dSelf = Math.hypot(c.x - p.x, c.z - p.z);
-          if (dSelf < 5 || dSelf > 18) continue;
+          if (dSelf < 5 || dSelf > 26) continue;
           let minT = 30;
           for (const t of threats) minT = Math.min(minT, dist2(c.x, c.z, t.x, t.z));
-          if (minT < 7.2) continue;
-          const score = minT * 1.35 + Math.min(dSelf, 12) * 0.2 + Math.random() * 1.5;
+          if (minT < 8.5) continue;
+          const score = minT * 1.45 + Math.min(dSelf, 16) * 0.15 + Math.random() * 1.5;
           if (score > bestScore) { bestScore = score; goal = c; }
         }
         if (!goal) {
@@ -993,7 +1141,7 @@ export class HostSim {
             if (minT > far) { far = minT; goal = c; }
           }
         }
-        p.goalT = rnd(1.8, 2.6);
+        p.goalT = rnd(1.5, 2.2);
       }
     }
     if (!goal) {
@@ -1002,14 +1150,14 @@ export class HostSim {
         const d = dist2(p.x, p.z, o.x, o.z);
         let minT = 30;
         for (const t of threats) minT = Math.min(minT, dist2(o.x, o.z, t.x, t.z));
-        if (minT < 5.2) continue;
-        const score = -d + Math.min(minT, 14) * 1.25 + Math.random() * 2.0;
+        if (minT < 7.2) continue;
+        const score = -d + Math.min(minT, 16) * 1.35 + Math.random() * 2.0;
         if (score > bestScore) { bestScore = score; goal = o; }
       }
       if (!goal) {
         for (const u of this.pups) {
           const d = dist2(p.x, p.z, u.x, u.z);
-          if (d < 7 && nd > 9.5) { goal = u; break; }
+          if (d < 9 && nd > 12) { goal = u; break; }
         }
       }
       if (!goal) {
@@ -1028,7 +1176,33 @@ export class HostSim {
     if (!goal) goal = FLOOR_SPOTS.length ? FLOOR_SPOTS[(FLOOR_SPOTS.length * 0.5) | 0] : { x: 0, z: 0 };
     p.flee = fleeing;
     p.goal = goal;
-    p.path = findPath(p.x, p.z, goal.x, goal.z, p.y || 0, goal.y || 0);
+    if (!fleeing) p.goalT = rnd(1.0, 1.6);
+    let path = this.usablePath(p, goal.x, goal.z, goal.y);
+          if (!path) {
+        // Goal is unreachable (blocked or sealed deck): fall back to a nearby reachable free spot.
+        let best = null, bestScore = -Infinity;
+        // If the area has no usable route at all (nav gap), keep walking toward the goal and slide
+        // along walls: stepHuman's collision handling gets a bot out of most pockets.
+        path = [{ x: goal.x, z: goal.z }];
+        p.goalT = 0.8;
+      for (let i = 0; i < 28; i++) {
+        const c = FLOOR_SPOTS[(Math.random() * FLOOR_SPOTS.length) | 0];
+        const d = Math.hypot(c.x - p.x, c.z - p.z);
+        if (d < 2 || d > 16) continue;
+        if (Math.abs((c.y || 0) - (p.y || 0)) > 2.4) continue;
+        const cy = c.y ?? (p.y || 0);
+        if (!isFree(c.x, c.z, 0.45, cy)) continue;
+        let minT = 30;
+        if (fleeing) for (const t of threats) minT = Math.min(minT, dist2(c.x, c.z, t.x, t.z));
+        if (fleeing && minT < 6.5) continue;
+        const candPath = this.usablePath(p, c.x, c.z, c.y);
+        if (!candPath) continue;
+        const sc = (fleeing ? minT : 0) - d * 0.05 + Math.random();
+        if (sc > bestScore) { bestScore = sc; best = { c, candPath }; }
+      }
+      if (best) { goal = best.c; path = best.candPath; p.goal = goal; }
+    }
+    p.path = path;
   }
 
   // ---------- NPC Nextbot AI ----------
@@ -1038,49 +1212,147 @@ export class HostSim {
       stepNextbot(p, dt, 0, 0, { maxMul: AI_SPEED_MUL });
       return;
     }
-    let target = null, best = Infinity;
     const py = p.y || 0;
+    // Target: closest living human on our deck. Keep the previous target unless another is clearly
+    // closer, so a pack of Nextbots splits between runners instead of all chasing whoever moved.
+    let target = null, realD = Infinity, bestScore = Infinity;
     for (const h of this.players.values()) {
       if (h.kind !== 0 || h.dead || h.hidden >= 0) continue;
+      // Never chase a human who is wedged inside geometry: it cannot be reached until they free themselves.
+      if (!isFree(h.x, h.z, 0.3, h.y || 0)) continue;
       // Multi-level maps: include the deck height so a human directly above/below is not 'close'.
       const d = Math.hypot(dist2(p.x, p.z, h.x, h.z), (h.y || 0) - py);
-      // Fallen-behind nextbots prefer the closest human; slight spread avoids all stacking.
-      if (d < best) { best = d; target = h; }
+      const score = d * (h.id === p.targetId ? 0.8 : 1);
+      if (score < bestScore) { bestScore = score; realD = d; target = h; }
     }
     if (!target) {
+      p.targetId = ''; p.path = [];
       stepNextbot(p, dt, 0, 0, { maxMul: AI_SPEED_MUL });
       return;
     }
+    p.targetId = target.id;
+    const ty = target.y || 0;
+    const spd = NEXTBOT_SPEED * AI_SPEED_MUL;
+    // Lead/intercept: aim where the human will be when we arrive (only if that spot is walkable).
+    const eta = clamp(realD / spd, 0.1, 0.55);
+    let px = target.x + (target.vx || 0) * eta * 0.9, pz = target.z + (target.vz || 0) * eta * 0.9;
+    if (Math.abs(ty - py) > 1.9 || !isFree(px, pz, 0.5, ty)) { px = target.x; pz = target.z; }
     p.pathT -= dt;
+    const goalShift = Math.hypot(px - (p.pathGoalX ?? px), pz - (p.pathGoalZ ?? pz));
     // Pass the actor heights so multi-level maps only take direct lines / paths on their own deck.
-    let direct = lineClear(p.x, p.z, target.x, target.z, 0.56, py);
-    if (p.pathT <= 0 || (!direct && (!p.path || p.path.length === 0))) {
-      p.pathT = 0.3 + Math.random() * 0.12;
+    let direct = lineClear(p.x, p.z, px, pz, 0.56, py);
+    if (p.pathT <= 0 || (!direct && (!p.path || p.path.length === 0)) || goalShift > 2.2) {
+      p.pathT = 0.16 + Math.random() * 0.1;
+      p.pathGoalX = px; p.pathGoalZ = pz;
       if (direct) p.path = [];
-      else p.path = findPath(p.x, p.z, target.x, target.z, py, target.y || 0);
+      else p.path = findPath(p.x, p.z, target.x, target.z, py, ty);
     }
-    let wx = target.x, wz = target.z;
+    let wx = px, wz = pz;
     if (!direct && p.path && p.path.length) {
-      while (p.path.length > 1 && dist2(p.x, p.z, p.path[0].x, p.path[0].z) < 0.62) p.path.shift();
+      // Corner cutting with look-ahead (like GMod's PathFollower): skip waypoints we can see past.
+      while (p.path.length > 1 && lineClear(p.x, p.z, p.path[1].x, p.path[1].z, 0.5, py)) p.path.shift();
+      while (p.path.length > 1 && dist2(p.x, p.z, p.path[0].x, p.path[0].z) < 0.75) p.path.shift();
       wx = p.path[0].x; wz = p.path[0].z;
-      if (lineClear(p.x, p.z, target.x, target.z, 0.56, py)) { direct = true; wx = target.x; wz = target.z; p.path = []; }
+      if (lineClear(p.x, p.z, px, pz, 0.56, py)) { direct = true; wx = px; wz = pz; p.path = []; }
     }
     let dx = wx - p.x, dz = wz - p.z;
-    const len = Math.hypot(dx, dz) || 1;
+    let len = Math.hypot(dx, dz) || 1;
     dx /= len; dz /= len;
 
-    if (best < 6.4 && best > 3.2 && direct) {
+    // Pincer: when another Nextbot already chases this human, come in from the other side so one
+    // side-step cannot juke both.
+    let flanking = false;
+    if (direct && realD > 3.2) {
+      let pack = 0;
+      for (const q of this.players.values()) {
+        if (q === p || q.kind !== 1 || q.stun > 0) continue;
+        if (q.targetId === target.id) pack++;
+      }
+      if (pack > 0) {
+        const side = p.flankSide || 1;
+        const off = clamp(realD * 0.42, 1.4, 3.4);
+        const fx = target.x - dz * side * off, fz = target.z + dx * side * off;
+        if (isFree(fx, fz, 0.6, ty) && lineClear(p.x, p.z, fx, fz, 0.5, py)) {
+          const ax = fx - p.x, az = fz - p.z;
+          const al = Math.hypot(ax, az) || 1;
+          dx = dx * 0.35 + (ax / al) * 0.65;
+          dz = dz * 0.35 + (az / al) * 0.65;
+          const dl = Math.hypot(dx, dz) || 1;
+          dx /= dl; dz /= dl;
+          flanking = true;
+        }
+      }
+    }
+
+    // Lunge: a committed dash with prediction. Never from point-blank (running them down is better
+    // than flying past), never while recovering, never in deep water.
+    const lunging = (p.lungeT || 0) > 0;
+    const recovering = (p.recoverT || 0) > 0;
+    const waterY = waterSurfaceAt(getActiveMap(), p.x, p.z);
+    const deepWater = waterY != null && waterY - py >= WADE_DEPTH;
+    if (!lunging && !recovering && direct && !flanking && !deepWater && realD > 2.9 && realD < 8.2) {
       const lc = this.cooldowns.get('lunge:' + p.id) || 0;
-      if (this.time >= lc && (p.lungeT || 0) <= 0) {
-        // Aim at a point slightly ahead of a moving target.
-        const lead = target.vx * 0.16, leadz = target.vz * 0.16;
-        const adx = target.x + lead - p.x, adz = target.z + leadz - p.z;
-        nextbotLunge(p, adx, adz, 8.0);
-        this.cooldowns.set('lunge:' + p.id, this.time + rnd(6.5, 8.5));
+      if (this.time >= lc) {
+        const lt = clamp(realD / (spd * 1.5), 0.1, 0.4);
+        const gx = target.x + (target.vx || 0) * lt, gz = target.z + (target.vz || 0) * lt;
+        // If the lead point is inside a wall, aim straight at the human instead.
+        const adx = (isFree(gx, gz, 0.5, ty) ? gx : target.x) - p.x;
+        const adz = (isFree(gx, gz, 0.5, ty) ? gz : target.z) - p.z;
+        nextbotLunge(p, adx, adz, 13.2);
+        this.cooldowns.set('lunge:' + p.id, this.time + rnd(NEXTBOT_LUNGE_COOLDOWN_MIN, NEXTBOT_LUNGE_COOLDOWN_MAX));
         this.emit('fx', '', p.x, p.z, 'lunge', p.id);
       }
     }
-    if (best < 4.3) this.doSlam(p);
+    if (realD < 4.3 && Math.abs(ty - py) < 2.0) this.doSlam(p);
+
+    // Anti-stuck: sample our position every 0.45 s. If we meant to move but barely did (pinned on a
+    // wall or corner), slide sideways off it, re-plan and flip the flank side.
+    p.stuckT = (p.stuckT || 0) + dt;
+    if (p.stuckT > 0.45) {
+      const moved = Math.hypot(p.x - (p.stuckX ?? p.x), p.z - (p.stuckZ ?? p.z));
+      p.stuckT = 0; p.stuckX = p.x; p.stuckZ = p.z;
+      if (moved < 0.3 && (direct || len > 0.2) && !(p.lungeT > 0)) {
+        p.stuckN = (p.stuckN || 0) + 1;
+        p.pathT = 0; p.path = [];
+        // Pinned inside geometry (narrow gap or wall pocket): step out to the nearest free cell.
+        // Fallback (GMod servers use !reset for this): respawn at a free Nextbot spawn further out.
+        const needFree = p.stuckN >= 2 || !isFree(p.x, p.z, 0.62, py);
+        if (needFree) {
+          let freed = false;
+          for (const rad of [0.8, 1.4, 2.0, 2.8, 3.6, 4.8, 6.0, 8.0]) {
+            for (let k = 0; k < 24 && !freed; k++) {
+              const a = (k / 24) * Math.PI * 2;
+              const fx = p.x + Math.cos(a) * rad, fz = p.z + Math.sin(a) * rad;
+              if (isFree(fx, fz, 0.64, py)) { p.x = fx; p.z = fz; p.vx = 0; p.vz = 0; freed = true; }
+            }
+            if (freed) break;
+          }
+          if (!freed) {
+            const sp = this.pickNextbotSpawn();
+            p.x = sp.x; p.z = sp.z; p.y = sp.y || this.groundY(sp.x, sp.z); p.vx = 0; p.vz = 0;
+            freed = true;
+          }
+          if (freed) { p.stuckN = 0; p.stuckT = 0; p.path = []; p.pathT = 0; stepNextbot(p, dt, 0, 0, { maxMul: AI_SPEED_MUL }); return; }
+        }
+        let nx = -dz * (p.flankSide || 1), nz = dx * (p.flankSide || 1);
+        if (!isFree(p.x + nx * 1.5, p.z + nz * 1.5, 0.64, py)) { nx = -nx; nz = -nz; p.flankSide = -(p.flankSide || 1); }
+        if (isFree(p.x + nx * 1.5, p.z + nz * 1.5, 0.64, py)) {
+          dx = nx; dz = nz;
+          p.vx += nx * 5.0; p.vz += nz * 5.0;
+        }
+        // Repeated samples: detour through a random nearby free cell before chasing again.
+        if (p.stuckN >= 3) {
+          p.stuckN = 0;
+          for (let k = 0; k < 12; k++) {
+            const a = Math.random() * Math.PI * 2, rad = 2.5 + Math.random() * 4;
+            const tx = p.x + Math.cos(a) * rad, tz = p.z + Math.sin(a) * rad;
+            if (!isFree(tx, tz, 0.6, py)) continue;
+            const detour = findPath(p.x, p.z, tx, tz, py, py);
+            if (detour && detour.length && lineClear(p.x, p.z, detour[0].x, detour[0].z, 0.5, py)) { p.path = detour; p.pathT = 0.5; break; }
+          }
+        }
+      } else if (moved >= 0.3) p.stuckN = 0;
+    }
 
     stepNextbot(p, dt, dx, dz, { maxMul: AI_SPEED_MUL });
   }
@@ -1121,6 +1393,7 @@ export class HostSim {
       p.killerName = p.dead ? (s.killerName || '') : '';
       p.lastSeen = Date.now();
       p.path = []; p.pathT = 0; p.flee = false; p.goal = null; p.goalT = 0; p.dodgeT = 0; p.stun = 0;
+      p.recoverT = 0; p.dodgeCD = 0; p.stuckT = 0; p.flankSide = Math.random() < 0.5 ? 1 : -1;
       if (p.isBot) {
         if (p.kind === 1) {
           p.invuln = 0;

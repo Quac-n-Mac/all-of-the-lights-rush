@@ -19,7 +19,7 @@ import * as THREE from 'three';
 const GMOD_SPEC_SCALE = 0.2;
 
 const GLASS_RE = /(glass|window|water|mirror|puddle|crystal|lens|gloss|pool|screens?|storefront)/i;
-const METAL_RE = /(metal|steel|iron|brass|gold|chrome|locker|frame|pipe|duct|beam|grate|rail|vent|escalator|chiller)/i;
+const METAL_RE = /(metal|steel|iron|brass|gold|chrome|locker|frame|pipe|duct|beam|grate|rail|vent|escal+ator|chiller|truss|shelf|shelv|dumpster|pushcart|vending|elevator|extinguisher|meter|cabinet|crate|pallet|barrel|fence|gate|shutter|fan|monitor|computer|trash|disp)/i;
 
 let shaderPatched = false;
 
@@ -70,6 +70,16 @@ export function gmodMaterial(m) {
   // Emissive surfaces (screens, signs, lamps) are never glass even if their name matches.
   const glassy = !emissive && ((!lightLike && GLASS_RE.test(tag)) || (m.transparent && (m.opacity == null ? 1 : m.opacity) < 0.82 && !lightLike));
   const metally = !glassy && !emissive && METAL_RE.test(tag);
+
+  // Nearly-opaque BLEND materials (Source $alphatest props exported with opacity 0.99, cut-out PNG
+  // sheets like metal panels, fences, signs, vending machines) are cut-outs, not translucent glass:
+  // render them alpha-tested so they write depth and cast shadows. Real glass, soft decals and
+  // energy shields keep alpha blending.
+  if (m.transparent && !glassy && (m.opacity == null ? 1 : m.opacity) >= 0.98 && !/powershield|paintswatch|graffiti|decal/i.test(tag)) {
+    m.transparent = false;
+    m.alphaTest = Math.max(m.alphaTest || 0, 0.5);
+    m.depthWrite = true;
+  }
 
   if (glassy) {
     m.userData.gmodClass = 'glass';
