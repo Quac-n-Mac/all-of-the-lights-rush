@@ -51,6 +51,7 @@ npm run local      # wrangler dev with the Worker API and local realtime room
 ## Tests
 
 ```bash
+node tests/solo-net-test.mjs
 node tests/gmmallparking-import-test.mjs
 node tests/gmconstruct-import-test.mjs
 node tests/gmflatgrass-import-test.mjs
@@ -84,6 +85,6 @@ node tests/sim-maps-test.mjs
 
 - three.js (MIT).
 - `gm_construct` and `gm_mallparking`: Garry's Mod maps by Facepunch Studios / Valve. Models and Source textures come from community rips for non-commercial fan use.
-- `gm_flatgrass`: BeamNG.Drive mod "gm_flatgrass 1.0" by The Shotty, a port of the Garry's Mod map by Facepunch / Garry. CC Attribution. See `import/extra/README.md`.
+- `gm_flatgrass`: BeamNG.Drive mod "gm_flatgrass 1.0" by The Shotty, a port of the Garry's Mod map by Facepunch / Garry. CC Attribution. Source: BeamNG.Drive resource "gm_flatgrass".
 - Poly Haven textures and models: CC0. See `public/ph/LICENSE.txt` and `public/ph/manifest.json`.
 - Half-Life / Garry's Mod character roster and Nextbot images: Valve / community memes, used as fan content.

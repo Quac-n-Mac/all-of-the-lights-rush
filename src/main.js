@@ -1966,7 +1966,8 @@ function initNet() {
     onBecomeHost: (epoch) => {
       state.isHost = true;
       state.epoch = epoch;
-      state.connected = true;
+      // A solo (static host) room has no socket: keep state.connected false so the HUD pill stays honest.
+      state.connected = !net || net.connected;
       const adoptSnap = state.hasSnap && state.snap ? state.snap : null;
       const launchMap = adoptSnap ? normalizeMapId(adoptSnap.mapId) : state.mapChoice;
       const pendingMap = state.pendingMapReq && MAP_IDS.includes(state.pendingMapReq.m) && nowMs() - state.pendingMapReq.at < 6000 ? state.pendingMapReq.m : null;
@@ -2131,7 +2132,9 @@ function submitCustom(e) {
       ui.customError.textContent = '';
       equipCustom(clean);
     } else {
-      ui.customError.textContent = 'Could not load that image. Use a direct link to a PNG, JPG, WEBP, GIF or AVIF file.';
+      ui.customError.textContent = net && net.solo
+        ? 'Custom images need the room server. This static copy plays solo only.'
+        : 'Could not load that image. Use a direct link to a PNG, JPG, WEBP, GIF or AVIF file.';
       audio.sfx('error');
     }
   };
@@ -2265,9 +2268,13 @@ async function submitMusic(e) {
     let data = null;
     try { data = await res.json(); } catch { /* ignore */ }
     if (!res.ok || !data || !data.ok) {
-      ui.musicError.textContent = (data && data.message) || (res.status === 404
-        ? 'No playable 30-second previews were found for that Spotify link.'
-        : 'Could not load that Spotify link. Try again.');
+      // A static host answers the API path with an HTML error page, so a 404/405/501 with no JSON means "no room server".
+      const noApi = !data && (res.status === 404 || res.status === 405 || res.status === 501);
+      ui.musicError.textContent = noApi
+        ? 'Spotify previews need the room server. This static copy plays solo only.'
+        : (data && data.message) || (res.status === 404
+          ? 'No playable 30-second previews were found for that Spotify link.'
+          : 'Could not load that Spotify link. Try again.');
       audio.sfx('error');
       return;
     }
@@ -2327,7 +2334,7 @@ async function startGame() {
   if (state.customImg) {
     state.customLastSent = nowMs();
   }
-  addToast('ENTERING THE SHARED ROOM', 'gold');
+  addToast('ENTERING THE ARENA', 'gold');
   // Give the browser a beat, then move focus away from the button.
   try { ui.startBtn.blur(); } catch { /* ignore */ }
 }

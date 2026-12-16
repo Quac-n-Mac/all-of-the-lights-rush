@@ -46,6 +46,10 @@ export function connectRealtime({ ticketUrl = '/api/realtime/ticket', room, onMe
         stopped = true; onStatus('unavailable'); return;
       }
       if (stopped) return;
+      if (!ticket || typeof ticket.websocketUrl !== 'string' || !ticket.websocketUrl) {
+        // A ticket without a socket URL cannot open a room: treat it like a host without the API.
+        stopped = true; onStatus('unavailable'); return;
+      }
       const connection = new WebSocket(websocketUrl(ticket.websocketUrl));
       socket = connection;
       connection.onmessage = ({ data }) => {
