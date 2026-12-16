@@ -48,7 +48,7 @@ function fixtureKind(name) {
 export function buildMallParking(root, anim, scene, map, lights) {
   // Interior garage: the studio IBL probe must barely tint the concrete (env.js applies this
   // after gmodScene), so the fluorescent pools and dark ambient shape the scene.
-  root.userData.envIntensity = 0.085;
+  root.userData.envIntensity = 0.11;
   const mall = map.mall || {};
   const scale = Number.isFinite(mall.scale) && mall.scale > 0 ? mall.scale : 1;
   const S = map.size || 384;
@@ -91,9 +91,9 @@ export function buildMallParking(root, anim, scene, map, lights) {
   scene.fog = new THREE.Fog(0x070a0e, fogFar * 0.16, fogFar);
 
   // ---- Low ambient fill: cool dim sky + almost-black ground, weak moon ----
-  addLight(new THREE.HemisphereLight(0x5d6f88, 0x08090b, 0.26));
-  addLight(new THREE.AmbientLight(0x303b4e, 0.12));
-  const moonLight = addLight(new THREE.DirectionalLight(0x9fb6d4, 0.08));
+  addLight(new THREE.HemisphereLight(0x5d6f88, 0x08090b, 0.36));
+  addLight(new THREE.AmbientLight(0x303b4e, 0.19));
+  const moonLight = addLight(new THREE.DirectionalLight(0x9fb6d4, 0.11));
   moonLight.position.set(-H * 0.6, Math.max(70, H * 0.36), -H * 0.45);
   // GMOD LOOK: real moon shadows so the garage roof blocks the sky light; the interior is
   // then shaped only by ambient fill + the fluorescent fixture pools (baked once per map).
@@ -257,13 +257,13 @@ export function buildMallParking(root, anim, scene, map, lights) {
       }
     }
 
-    // GMOD LOOK: fluorescent fixtures are downward spot pools, not omnidirectional bulbs.
-    // At the 1.75 scale the decks are ~4.5 m apart (garage ceiling ~3.3 m), so a 4.6 m pool reaches
-    // the floor under a lamp but never bleeds onto the storey below; intensity ~ candela.
-    const SPOT_DIST = 4.6, SPOT_ANGLE = 1.15, SPOT_PENUMBRA = 0.6;
-    // Lamps now hang closer to the floor (garage ceiling 3.3 m instead of 4.8 m): scale candela by the
-    // squared height ratio so the floor keeps the same pool brightness as the tuned 2.54-scale look.
-    const SPOT_INTENSITY_SCALE = Math.pow(scale / 2.54, 2);
+    // GMOD LOOK: fluorescent fixtures are downward spot pools, not omnidirectional bulbs. Only ~16
+    // pools light a 251 x 136 m multi-level mall, so each pool must reach far enough across its bay
+    // (radius >= 8.5 m, below the ~4.5 m deck gap so it never bleeds onto the storey below).
+    const SPOT_DIST = Math.max(8.5, 12 * scale / 2.54), SPOT_ANGLE = 1.15, SPOT_PENUMBRA = 0.6;
+    // Scale candela with height (not height squared): fewer, wider pools need the extra punch so the
+    // floor under a lamp reads as bright as the tuned 2.54-scale look.
+    const SPOT_INTENSITY_SCALE = Math.max(0.62, scale / 2.54);
     const lightsOut = [];
     const FIXTURE_BY_KIND = {
       panel: fixtureKind('ceilingtilea_light'), store: fixtureKind('storefrontlight1'),

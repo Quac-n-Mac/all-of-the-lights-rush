@@ -242,7 +242,11 @@ function prefetchArenaModels() {
   try { THREE.Cache.enabled = true; } catch { /* ignore */ }
   for (const rel of ARENA_PREFETCH) {
     try {
-      new THREE.FileLoader().load(new URL('./' + rel, document.baseURI).href, () => {}, undefined, () => {});
+      // Must be arraybuffer: GLTFLoader reads these URLs from the same THREE.Cache, and a text
+      // entry would make GLTFLoader.parse fail (the model would silently never appear).
+      const fl = new THREE.FileLoader();
+      fl.setResponseType('arraybuffer');
+      fl.load(new URL('./' + rel, document.baseURI).href, () => {}, undefined, () => {});
     } catch { /* ignore */ }
   }
 }
