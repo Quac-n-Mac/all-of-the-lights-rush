@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.wrangler/
+.freebuff-browser-*
+import/
+shots/
+tests/shots/
+*.log
