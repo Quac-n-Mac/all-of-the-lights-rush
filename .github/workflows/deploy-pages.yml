@@ -2,17 +2,11 @@ name: Deploy to GitHub Pages
 
 on:
   workflow_dispatch:
-    inputs:
-      bundle_url:
-        description: "Optional URL of a source bundle zip to import before building"
-        required: false
-        default: ""
-        type: string
   push:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -26,34 +20,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Import source bundle
-        if: ${{ inputs.bundle_url != '' }}
-        env:
-          BUNDLE_URL: ${{ inputs.bundle_url }}
-        run: |
-          curl -fsSL --retry 3 --retry-delay 2 "$BUNDLE_URL" -o /tmp/source.zip
-          ls -lh /tmp/source.zip
-          unzip -oq /tmp/source.zip -d .
-          rm -f /tmp/source.zip
-      - name: Commit imported files
-        if: ${{ inputs.bundle_url != '' }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "No changes to commit."
-          else
-            git commit -m "Import game source and assets"
-            git push origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning::Could not push imported files to the branch; the site will still deploy."
-          fi
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
       - name: Install dependencies
-        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
+      - name: Run fast tests
+        run: |
+          node tests/solo-net-test.mjs
+          node tests/map-test.mjs
+          node tests/builders-smoke-test.mjs
       - name: Build
         run: npm run build
       - name: Configure Pages
