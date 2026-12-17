@@ -100,7 +100,7 @@ export function buildGmConstruct(root, anim, scene, map, lights) {
   // ---- The imported gm_construct model ----
   const modelUrl = new URL('./' + (data.model || 'models/gm_construct.glb'), base).href;
   const loader = new GLTFLoader();
-  const waterMats = []; // function scope: the flicker anim below reads it after the async GLB load
+  const waterMats = []; // filled by the async GLB load; the ripple anim is registered inside its callback
   loader.load(modelUrl, (gltf) => {
     if (!root.parent) return; // map switched before the GLB finished loading
     const mapNode = gltf.scene.getObjectByName('map') || gltf.scene;
@@ -174,15 +174,15 @@ export function buildGmConstruct(root, anim, scene, map, lights) {
 
     root.add(gltf.scene);
     root.userData.gmConstruct = { loaded: true, children: mapNode.children.length };
+    // The lake materials only exist once the async GLB has arrived, so register the ripple anim here.
+    if (waterMats.length) {
+      anim.push((t) => {
+        for (const m of waterMats) m.opacity = 0.76 + Math.sin(t * 0.55) * 0.045;
+      });
+    }
     // GLB arrived after the first static shadow bake: bake once more with the buildings.
     requestShadowBake();
   }, undefined, (err) => {
     console.warn('[gmconstruct] model failed to load', err);
   });
-
-  if (waterMats.length) {
-    anim.push((t) => {
-      for (const m of waterMats) m.opacity = 0.76 + Math.sin(t * 0.55) * 0.045;
-    });
-  }
 }

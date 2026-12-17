@@ -876,7 +876,6 @@ export function createActors(scene) {
     const hips = new THREE.Mesh(getCapsule(0.185, 0.16), pm);
     hips.position.y = 0.92;
     hips.scale.set(1.25, 0.8, 0.82);
-    hips.castShadow = true;
     bob.add(hips);
     const belt = new THREE.Mesh(gear.belt, darkMat());
     belt.rotation.x = Math.PI / 2;
@@ -891,7 +890,6 @@ export function createActors(scene) {
     const torso = new THREE.Mesh(gear.torso, jm);
     torso.position.y = 1.0;
     torso.scale.set(1.0, 1.0, 0.72);
-    torso.castShadow = true;
     bob.add(torso);
 
     // Jacket hem, collar, zipper, lapels and emblem
@@ -930,7 +928,6 @@ export function createActors(scene) {
     const showPack = !(char && char.noPack);
     const pack = new THREE.Mesh(gear.pack, pkm);
     pack.position.set(0, 1.33, -0.255);
-    pack.castShadow = true;
     pack.visible = showPack;
     bob.add(pack);
     const pocket = new THREE.Mesh(gear.packPocket, darkMat());
@@ -954,7 +951,6 @@ export function createActors(scene) {
       const sh = new THREE.Mesh(gear.shoulder, jm);
       sh.position.set(s * 0.33, 1.53, 0);
       sh.scale.set(1.05, 0.95, 1);
-      sh.castShadow = true;
       bob.add(sh);
     }
 
@@ -969,7 +965,6 @@ export function createActors(scene) {
     bob.add(head);
     const skull = new THREE.Mesh(gear.head, sm);
     skull.scale.set(0.96, 1.12, 1.0);
-    skull.castShadow = true;
     head.add(skull);
     const jaw = new THREE.Mesh(gear.jaw, sm);
     jaw.position.set(0, -0.085, 0.045);
@@ -1075,7 +1070,6 @@ export function createActors(scene) {
         for (const s of [-1, 1]) {
           const tail = new THREE.Mesh(new RoundedBoxGeometry(0.235, 0.64, 0.4, 3, 0.05), jm);
           tail.position.set(s * 0.135, 0.71, 0.02);
-          tail.castShadow = true;
           bob.add(tail);
         }
         const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.42, 0.03), whiteMat());
@@ -1135,14 +1129,12 @@ export function createActors(scene) {
       pivot.position.set(side * 0.36, 1.52, 0);
       const upper = new THREE.Mesh(getCapsule(0.088, 0.22), jm);
       upper.position.y = -0.16;
-      upper.castShadow = true;
       pivot.add(upper);
       const elbow = new THREE.Group();
       elbow.position.y = -0.33;
       pivot.add(elbow);
       const fore = new THREE.Mesh(getCapsule(0.076, 0.19), jm);
       fore.position.y = -0.14;
-      fore.castShadow = true;
       elbow.add(fore);
       const cuff = new THREE.Mesh(gear.cuff, tm);
       cuff.rotation.x = Math.PI / 2;
@@ -1164,18 +1156,15 @@ export function createActors(scene) {
       pivot.position.set(side * 0.145, 0.92, 0);
       const thigh = new THREE.Mesh(getCapsule(0.112, 0.25), pm);
       thigh.position.y = -0.21;
-      thigh.castShadow = true;
       pivot.add(thigh);
       const knee = new THREE.Group();
       knee.position.y = -0.43;
       pivot.add(knee);
       const shin = new THREE.Mesh(getCapsule(0.094, 0.24), pm);
       shin.position.y = -0.17;
-      shin.castShadow = true;
       knee.add(shin);
       const shoe = new THREE.Mesh(gear.shoe, shm);
       shoe.position.set(0, -0.39, 0.06);
-      shoe.castShadow = true;
       knee.add(shoe);
       const sole = new THREE.Mesh(gear.sole, soleMat());
       sole.position.set(0, -0.452, 0.06);
@@ -1252,7 +1241,7 @@ export function createActors(scene) {
         // so no extra rotation is needed here.
         model.traverse((o) => {
           if (!o.isMesh) return;
-          o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+          o.receiveShadow = true; o.frustumCulled = false;
           const mats = Array.isArray(o.material) ? o.material : [o.material];
           for (const m of mats) if (m) m.envMapIntensity = 0.8;
         });
@@ -1268,6 +1257,10 @@ export function createActors(scene) {
       } catch (err) { console.warn('[actors] rigged human failed', err); }
     }
 
+    // Actors never cast into the map shadow map: it is baked once per map build, so a casting
+    // actor would only leave a frozen shadow behind after a mid-game map switch or GLB load.
+    // The ground blob shadow under every actor shows where it stands instead.
+    group.traverse((o) => { if (o.isMesh) o.castShadow = false; });
     root.add(group);
     return {
       kind: 0, group, bob, humanModel, humanMixer, walkAction, runAction, rig: {

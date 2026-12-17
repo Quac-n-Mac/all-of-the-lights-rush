@@ -95,7 +95,7 @@ export function buildGmFlatgrass(root, anim, scene, map, lights) {
   const base = document.baseURI;
   const modelUrl = new URL('./' + (data.model || 'models/gm_flatgrass.glb'), base).href;
   const loader = new GLTFLoader();
-  const waterMats = []; // function scope: the anim below reads it after the async GLB load
+  const waterMats = []; // filled by the async GLB load; the ripple anim is registered inside its callback
   loader.load(modelUrl, (gltf) => {
     if (!root.parent) return; // map switched before the GLB finished loading
     const model = gltf.scene;
@@ -145,15 +145,15 @@ export function buildGmFlatgrass(root, anim, scene, map, lights) {
     });
     root.add(model);
     root.userData.gmFlatgrass = { loaded: true, children: model.children.length };
+    // The water material only exists once the async GLB has arrived, so register the ripple anim here.
+    if (waterMats.length) {
+      anim.push((t) => {
+        for (const m of waterMats) m.opacity = 0.7 + Math.sin(t * 0.6) * 0.035;
+      });
+    }
     // GLB arrived after the first static shadow bake: bake once more with the buildings.
     requestShadowBake();
   }, undefined, (err) => {
     console.warn('[gmflatgrass] model failed to load', err);
   });
-
-  if (waterMats.length) {
-    anim.push((t) => {
-      for (const m of waterMats) m.opacity = 0.7 + Math.sin(t * 0.6) * 0.035;
-    });
-  }
 }

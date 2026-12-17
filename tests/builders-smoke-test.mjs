@@ -78,6 +78,135 @@ check(
   warns.slice(0, 2).join(' | ').slice(0, 140),
 );
 
+// --- Async GLB success path ----------------------------------------------------------------
+// A tiny in-memory GLB stands in for the imported map models, so the load callbacks really run.
+// This guards the bug where `if (waterMats.length)` / `if (flickers.length)` was checked right
+// after loader.load(): the async callback had not filled those arrays yet, so the water ripple
+// and fluorescent flicker animations were never registered.
+function makeTestGlb() {
+  const prims = [
+    { mat: 'water_13', alpha: 'BLEND', tris: [[[0, 0, 0], [1, 0, 0], [0, 0, 1]], [[1, 0, 0], [1, 0, 1], [0, 0, 1]]] },
+    // Two fixture quads far apart -> two lamp clusters (the second one gets the flicker anim).
+    { mat: 'lights/ceiling_fluorescent', alpha: 'OPAQUE', tris: [[[0, 2, 0], [1, 2, 0], [0, 2, 1]], [[30, 2, 0], [31, 2, 0], [30, 2, 1]]] },
+  ];
+  const chunks = [];
+  let byteLength = 0;
+  const bufferViews = [], accessors = [], materials = [], primitives = [];
+  const pushView = (u8, target) => {
+    const byteOffset = byteLength;
+    chunks.push(u8); byteLength += u8.byteLength;
+    const pad = (4 - (byteLength % 4)) % 4;
+    if (pad) { chunks.push(new Uint8Array(pad)); byteLength += pad; }
+    bufferViews.push({ buffer: 0, byteOffset, byteLength: u8.byteLength, target });
+    return bufferViews.length - 1;
+  };
+  prims.forEach((p, pi) => {
+    const pos = new Float32Array(p.tris.length * 9);
+    const idx = new Uint16Array(p.tris.length * 3);
+    p.tris.forEach((tri, ti) => {
+      for (let k = 0; k < 3; k++) { pos.set(tri[k], ti * 9 + k * 3); idx[ti * 3 + k] = ti * 3 + k; }
+    });
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], pos[i + k]); max[k] = Math.max(max[k], pos[i + k]); }
+    const posView = pushView(new Uint8Array(pos.buffer, pos.byteOffset, pos.byteLength), 34962);
+    const idxView = pushView(new Uint8Array(idx.buffer, idx.byteOffset, idx.byteLength), 34963);
+    const posAcc = accessors.push({ bufferView: posView, componentType: 5126, count: pos.length / 3, type: 'VEC3', min, max }) - 1;
+    const idxAcc = accessors.push({ bufferView: idxView, componentType: 5123, count: idx.length, type: 'SCALAR' }) - 1;
+    materials.push({ name: p.mat, alphaMode: p.alpha, doubleSided: true, pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: 1 } });
+    primitives.push({ attributes: { POSITION: posAcc }, indices: idxAcc, material: pi });
+  });
+  const bin = new Uint8Array(byteLength);
+  let at = 0;
+  for (const c of chunks) { bin.set(c, at); at += c.byteLength; }
+  const json = {
+    asset: { version: '2.0' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ name: 'map', mesh: 0 }],
+    meshes: [{ name: 'map', primitives }], materials, accessors, bufferViews, buffers: [{ byteLength: bin.byteLength }],
+  };
+  const enc = new TextEncoder().encode(JSON.stringify(json));
+  const jlen = enc.byteLength + ((4 - (enc.byteLength % 4)) % 4);
+  const total = 12 + 8 + jlen + 8 + bin.byteLength;
+  const out = new Uint8Array(total);
+  const dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x46546c67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true);
+  dv.setUint32(12, jlen, true); dv.setUint32(16, 0x4e4f534a, true);
+  out.set(enc, 20); out.fill(0x20, 20 + enc.byteLength, 20 + jlen);
+  const bp = 20 + jlen;
+  dv.setUint32(bp, bin.byteLength, true); dv.setUint32(bp + 4, 0x004e4942, true);
+  out.set(bin, bp + 8);
+  return out.buffer;
+}
+const glbBytes = makeTestGlb();
+globalThis.fetch = async () => ({ status: 200, body: undefined, url: 'http://localhost/models/test.glb', arrayBuffer: async () => glbBytes.slice(0) });
+async function waitFor(cond, ms = 2500) {
+  const t0 = Date.now();
+  while (!cond() && Date.now() - t0 < ms) await new Promise((r) => setTimeout(r, 10));
+  return !!cond();
+}
+function matsNamed(root, re) {
+  const out = [];
+  root.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    for (const m of (Array.isArray(o.material) ? o.material : [o.material])) if (m && re.test(m.name || '')) out.push(m);
+  });
+  return out;
+}
+
+// GM CONSTRUCT: the lake material arrives async, so the ripple anim must be registered in the callback.
+{
+  const root = new THREE.Group(), scene = new THREE.Scene(), lights = [], anim = [];
+  scene.add(root);
+  buildGmConstruct(root, anim, scene, { size: 384 }, lights);
+  const loaded = await waitFor(() => root.userData.gmConstruct && root.userData.gmConstruct.loaded);
+  check('gmconstruct GLB success callback runs', loaded);
+  const wm = matsNamed(root, /water_13/)[0];
+  check('gmconstruct loads the water material', !!wm);
+  check('gmconstruct registers the water ripple anim after load', anim.length === 1, `anim=${anim.length}`);
+  if (wm && anim.length) {
+    const before = wm.opacity;
+    anim[0](2.0);
+    check('gmconstruct water ripple changes opacity', Math.abs(wm.opacity - before) > 0.005, `${before.toFixed(3)} -> ${wm.opacity.toFixed(3)}`);
+  }
+}
+
+// GM FLATGRASS: same async water-material ripple.
+{
+  const root = new THREE.Group(), scene = new THREE.Scene(), lights = [], anim = [];
+  scene.add(root);
+  buildGmFlatgrass(root, anim, scene, { size: 384 }, lights);
+  const loaded = await waitFor(() => root.userData.gmFlatgrass && root.userData.gmFlatgrass.loaded);
+  check('gmflatgrass GLB success callback runs', loaded);
+  const wm = matsNamed(root, /water/)[0];
+  check('gmflatgrass loads the water material', !!wm);
+  check('gmflatgrass registers the water ripple anim after load', anim.length === 1, `anim=${anim.length}`);
+  if (wm && anim.length) {
+    const before = wm.opacity;
+    anim[0](2.0);
+    check('gmflatgrass water ripple changes opacity', Math.abs(wm.opacity - before) > 0.005, `${before.toFixed(3)} -> ${wm.opacity.toFixed(3)}`);
+  }
+}
+
+// GM MALLPARKING: fixture lights come from the GLB, so the flicker anim must be registered in the callback.
+{
+  const root = new THREE.Group(), scene = new THREE.Scene(), lights = [], anim = [];
+  scene.add(root);
+  buildMallParking(root, anim, scene, { size: 384, mall: { scale: 2.54 } }, lights);
+  const loaded = await waitFor(() => !!root.getObjectByName('mallparking-model'));
+  check('mallparking GLB success callback runs', loaded);
+  check('mallparking builds fixture lights from the model', (root.userData.mallFixtures || 0) >= 2, `fixtures=${root.userData.mallFixtures}`);
+  check('mallparking registers the flicker anim after load', anim.length === 2, `anim=${anim.length}`);
+  const spots = [];
+  scene.traverse((o) => { if (o.isSpotLight) spots.push(o); });
+  let flick = false;
+  for (let k = 0; k < anim.length && !flick; k++) {
+    const base = spots.map((s) => s.intensity);
+    for (const t of [1.7, 2.3, 3.1]) {
+      anim[k](t);
+      if (spots.some((s, i) => Math.abs(s.intensity - base[i]) > 1e-6)) { flick = true; break; }
+    }
+  }
+  check('mallparking flicker anim changes spotlight intensity', flick, `spots=${spots.length}`);
+}
+
 const failed = results.filter((x) => !x.ok).length;
 console.log(`\nbuilders smoke test: ${results.length - failed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

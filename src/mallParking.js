@@ -295,25 +295,25 @@ export function buildMallParking(root, anim, scene, map, lights) {
     // Expose the fixture count for debugging / live checks.
     root.userData.mallFixtures = lightsOut.length;
 
+    // ---- Flickering fluorescent tubes (fixtures exist only after the async GLB load) ----
+    if (flickers.length) {
+      anim.push((t) => {
+        for (const f of flickers) {
+          const n = Math.sin(t * 17.3 + f.ph) * Math.sin(t * 5.1 + f.ph * 1.7);
+          const dip = Math.sin(t * 1.9 + f.ph * 3.1) > 0.93 ? 0.32 : 1;
+          const k = (0.86 + 0.14 * n) * dip;
+          f.light.intensity = f.base * k;
+          f.sprite.opacity = f.spriteBase * (0.7 + 0.3 * k);
+        }
+      });
+    }
+
     root.add(model);
     // The GLB arrived after buildEnvironment's first shadow bake: bake once more with the model.
     requestShadowBake();
   }, undefined, (err) => {
     console.warn('[mallparking] model failed to load', err);
   });
-
-  // ---- Flickering fluorescent tubes ----
-  if (flickers.length) {
-    anim.push((t) => {
-      for (const f of flickers) {
-        const n = Math.sin(t * 17.3 + f.ph) * Math.sin(t * 5.1 + f.ph * 1.7);
-        const dip = Math.sin(t * 1.9 + f.ph * 3.1) > 0.93 ? 0.32 : 1;
-        const k = (0.86 + 0.14 * n) * dip;
-        f.light.intensity = f.base * k;
-        f.sprite.opacity = f.spriteBase * (0.7 + 0.3 * k);
-      }
-    });
-  }
 
   // ---- Dust motes drifting through the dim concourse ----
   {
