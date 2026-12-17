@@ -195,3 +195,14 @@ export function requestShadowBake() {
     }
   } catch { /* ignore */ }
 }
+
+// Dynamic layers (actors, orbs, pooled FX) must never cast into the map shadow map. That map is
+// baked once per build (applyGmodRenderer sets shadowMap.autoUpdate = false), so a casting mesh
+// that appears or moves after a bake would leave a frozen ghost shadow behind on the next bake
+// (mid-game map switch, late GLB load). Call this on every dynamic group before adding it.
+export function disableCastShadow(root) {
+  if (root && typeof root.traverse === 'function') {
+    root.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+  }
+  return root;
+}

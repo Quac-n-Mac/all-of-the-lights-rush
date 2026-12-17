@@ -7,6 +7,7 @@ import { characterById, CHARACTER_IDS } from './characters.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { resolveCircle, getActiveMap } from './map.js';
+import { disableCastShadow } from './gmodLook.js';
 
 const TAU = Math.PI * 2;
 // Multi-level floor support: the active map can expose floorAt(x, z[, refY]) (GM MALLPARKING ramps,
@@ -183,6 +184,17 @@ export function createActors(scene) {
   root.name = 'actors';
   scene.add(root);
 
+  // Nothing the actors layer adds may cast into the map shadow map: it is baked once per map
+  // build (applyGmodRenderer sets shadowMap.autoUpdate = false, see gmodLook.js), so a casting
+  // mesh added or moved after a bake would leave a frozen ghost shadow behind on the next bake
+  // (mid-game map switch, late GLB load). Humans and Nextbots still show where they stand with
+  // their ground blob shadows. Every add goes through addDynamic(), which strips casting from
+  // the whole subtree (procedural rig, rigged GLB model, billboards, orbs, powerups, pooled FX).
+  function addDynamic(node) {
+    disableCastShadow(node);
+    root.add(node);
+  }
+
   const glowTex = makeGlowTexture();
   const smokeTex = makeSmokeTexture();
   const blobTex = makeBlobTexture();
@@ -267,7 +279,7 @@ export function createActors(scene) {
     g.add(core, inner, ringA, ringB, ringC, halo, halo2, ground);
     g.position.y = 1.05;
     g.userData = { id, core, inner, ringA, ringB, ringC, halo, halo2, sparks, ground, phase: (hashStr(String(id)) % 1000) / 1000 * TAU };
-    root.add(g);
+    addDynamic(g);
     orbs.set(id, g);
   }
 
@@ -382,7 +394,7 @@ export function createActors(scene) {
     g.add(core, ringA, ringB, ringC, halo, halo2, ground);
     g.position.y = 1.08;
     g.userData = { type, core, ringA, ringB, ringC, halo, halo2, ground, shards, phase: (hashStr(String(id)) % 1000) / 1000 * TAU, isSurge };
-    root.add(g);
+    addDynamic(g);
     pups.set(id, g);
   }
 
@@ -467,7 +479,7 @@ export function createActors(scene) {
   const points = new THREE.Points(pGeo, pMat);
   points.frustumCulled = false;
   points.renderOrder = 6;
-  root.add(points);
+  addDynamic(points);
 
   const _c = new THREE.Color();
   // Signature matches the game loop callers: burst(x, y, z, color, count, power).
@@ -558,7 +570,7 @@ export function createActors(scene) {
     const mesh = new THREE.Mesh(ringGeo, mat);
     mesh.visible = false;
     mesh.renderOrder = 5;
-    root.add(mesh);
+    addDynamic(mesh);
     rings.push({ mesh, mat, life: 0, max: 0.62, radius: 8, delay: 0 });
   }
   let ringCursor = 0;
@@ -606,7 +618,7 @@ export function createActors(scene) {
     });
     const mesh = new THREE.Mesh(streakGeo, mat);
     mesh.visible = false;
-    root.add(mesh);
+    addDynamic(mesh);
     streaks.push({ mesh, mat, life: 0, max: 0.3, vx: 0, vz: 0 });
   }
   let streakCursor = 0;
@@ -1241,6 +1253,7 @@ export function createActors(scene) {
         // so no extra rotation is needed here.
         model.traverse((o) => {
           if (!o.isMesh) return;
+          // Models receive the static map's shadows (walls, sun); they never cast (see addDynamic).
           o.receiveShadow = true; o.frustumCulled = false;
           const mats = Array.isArray(o.material) ? o.material : [o.material];
           for (const m of mats) if (m) m.envMapIntensity = 0.8;
@@ -1257,11 +1270,7 @@ export function createActors(scene) {
       } catch (err) { console.warn('[actors] rigged human failed', err); }
     }
 
-    // Actors never cast into the map shadow map: it is baked once per map build, so a casting
-    // actor would only leave a frozen shadow behind after a mid-game map switch or GLB load.
-    // The ground blob shadow under every actor shows where it stands instead.
-    group.traverse((o) => { if (o.isMesh) o.castShadow = false; });
-    root.add(group);
+    addDynamic(group);
     return {
       kind: 0, group, bob, humanModel, humanMixer, walkAction, runAction, rig: {
         armL: armL.pivot, armLElbow: armL.elbow, armR: armR.pivot, armRElbow: armR.elbow,
@@ -1352,7 +1361,7 @@ export function createActors(scene) {
     nameSprite.renderOrder = 3;
     group.add(nameSprite);
 
-    root.add(group);
+    addDynamic(group);
     return {
       kind: 1, group, billboard, mat, plane, backing, aura, auraDark, smoke, puffs, blob, ember, emberMat, nameSprite,
       name: name || 'NEXTBOT', w: 2.2, h: 3.3, appliedKey: '', isDefault: true, customWanted: '',
@@ -1469,7 +1478,7 @@ export function createActors(scene) {
     g.position.set(0, -0.92, 0);
     g.rotation.set(0, 0, 0);
     pivot.add(g);
-    root.add(pivot);
+    addDynamic(pivot);
 
     const dirX = dx / dl, dirZ = dz / dl;
     const r = {

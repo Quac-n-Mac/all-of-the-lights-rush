@@ -9,6 +9,8 @@ const img = () => ({ addEventListener() {}, removeEventListener() {}, width: 1, 
 const ctx2d = () => ({
   createRadialGradient: () => ({ addColorStop() {} }), fillRect() {}, clearRect() {},
   createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }), putImageData() {},
+  beginPath() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {}, closePath() {}, fill() {}, stroke() {}, fillText() {},
+  measureText: (s) => ({ width: String(s).length * 8 }),
 });
 const canvas = () => ({ width: 0, height: 0, getContext: () => ctx2d(), toDataURL: () => '' });
 globalThis.document = {
@@ -205,6 +207,58 @@ function matsNamed(root, re) {
     }
   }
   check('mallparking flicker anim changes spotlight intensity', flick, `spots=${spots.length}`);
+}
+
+// --- Actor no-cast invariant ----------------------------------------------------------------
+// The map shadow map is baked once per build (applyGmodRenderer sets shadowMap.autoUpdate = false,
+// see src/gmodLook.js), so every mesh the actors layer creates after a bake must be non-casting:
+// a casting actor would leave a frozen ghost shadow behind on the next bake (mid-game map
+// switch, late GLB load). Checked with humans (rigged model loaded from the test GLB + the
+// procedural rig), a Nextbot billboard and a death ragdoll. A live control run in the dev
+// server showed the bug: an actor forced to cast was baked into THE CONSTRUCT shadow map and
+// its shadow stayed on the grass after the actor walked away.
+{
+  const { createActors, preloadHumanModels, humanModelCount } = await import('../src/actors.js');
+  const { disableCastShadow } = await import('../src/gmodLook.js');
+
+  const helper = new THREE.Group();
+  const plain = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+  const nested = new THREE.Group();
+  const modelMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+  plain.castShadow = true; modelMesh.castShadow = true;
+  nested.add(modelMesh); helper.add(plain, nested);
+  disableCastShadow(helper);
+  check('disableCastShadow strips casting from nested meshes', !plain.castShadow && !modelMesh.castShadow);
+
+  await preloadHumanModels();
+  check('test GLB loads all three human model templates', humanModelCount() === 3, `templates=${humanModelCount()}`);
+
+  const actorScene = new THREE.Scene();
+  const actors = createActors(actorScene);
+  actors.syncEntities([
+    { id: 'h1', name: 'TESTER', kind: 0, x: 2, z: 0, y: 0, yaw: 0, sp: 0, char: 'alyx' },
+    { id: 'h2', name: 'GUEST', kind: 0, x: -2, z: 0, y: 0, yaw: 0, sp: 0, char: 'citizen-blue' },
+    { id: 'n1', name: 'NEXTBOT', kind: 1, x: 0, z: 4, y: 0, yaw: 0, sp: 0, nb: '', img: '' },
+  ], 'self', null, 0.016);
+  actors.syncOrbs([{ id: 'o1', x: 3, z: 3, y: 0 }]);
+  actors.syncPowerups([{ id: 'p1', type: 'aegis', x: -3, z: 3, y: 0 }]);
+  actors.update(0.016, 0.25);
+  actors.spawnRagdoll({ x: 0, z: -4, dirX: 0, dirZ: 1, name: 'RAG', char: 'alyx', y: 0 });
+  actors.update(0.016, 0.5);
+  const actorRoot = actorScene.getObjectByName('actors');
+  let meshes = 0, casting = 0, glbModelMeshes = 0, blobs = 0;
+  if (actorRoot) actorRoot.traverse((o) => {
+    if (!o.isMesh) return;
+    meshes++;
+    if (o.castShadow) casting++;
+    const mn = o.material && !Array.isArray(o.material) ? String(o.material.name || '') : '';
+    if (/water_13|ceiling_fluorescent/.test(mn)) glbModelMeshes++;
+    if (o.geometry && o.geometry.type === 'PlaneGeometry' && o.material && o.material.transparent && o.material.map && Math.abs(o.rotation.x + Math.PI / 2) < 0.01) blobs++;
+  });
+  check('actors layer builds humans, Nextbot, ragdoll, orb and powerup under the actors root', !!actorRoot && meshes >= 80, `meshes=${meshes}`);
+  check('rigged GLB human model meshes are attached to an actor', glbModelMeshes >= 1, `modelMeshes=${glbModelMeshes}`);
+  check('every actor mesh is non-casting (static map shadow map)', meshes > 0 && casting === 0, `casting=${casting}/${meshes}`);
+  check('actors keep their ground blob shadows', blobs >= 3, `blobs=${blobs}`);
 }
 
 const failed = results.filter((x) => !x.ok).length;
