@@ -819,7 +819,8 @@ import bigCity from './bigcity.js';
 import gmmallparking from './gmmallparking.js';
 import gmconstruct from './gmconstruct.js';
 import gmflatgrass from './gmflatgrass.js';
+import { munciForest, greatPlains, saltFlats } from './openmaps.js';
 
-export const FEATURED_DEFS = [mallParking, construct, backrooms, bazaar, freight, bigCity, gmmallparking, gmconstruct, gmflatgrass];
+export const FEATURED_DEFS = [mallParking, construct, backrooms, bazaar, freight, bigCity, gmmallparking, gmconstruct, gmflatgrass, munciForest, greatPlains, saltFlats];
 export const FEATURED_IDS = FEATURED_DEFS.map((d) => d.id);
 export default FEATURED_DEFS;

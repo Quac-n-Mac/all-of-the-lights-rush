@@ -28,6 +28,7 @@ const gmmallparking = {
   proceduralPOI: false,
   featured: 'gmmallparking',
   size: SIZE,
+  playerRadius: 0.34, // tighter player capsule so normal doors and stairwells fit at real mall scale
   corridorFloor: 'concrete',
   palette: {
     bgTop: '#2a4a7a', bgBottom: '#e2cfae', corridor: '#4a4f57', hatchLine: '#ffd24a',

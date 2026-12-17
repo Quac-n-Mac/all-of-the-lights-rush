@@ -354,6 +354,24 @@ const esc = walkSim(-2, 22, floorAt(-2, 22, 0), 0, 1, 6, false);
 check(esc.y >= 4.3, `central escalator x-2..1 z21..32 is walkable without jumping (ended z${esc.z.toFixed(1)} y${esc.y.toFixed(2)})`);
 const lowRamp = walkSim(26, 2, floorAt(26, 2, 0), 1, 0, 5, false);
 check(lowRamp.y >= -0.1 && lowRamp.x > 40, `lower-level ramp x23..39 z-2..14 climbs to the main floor (ended x${lowRamp.x.toFixed(1)},${lowRamp.z.toFixed(1)} y${lowRamp.y.toFixed(2)})`);
+// Switchback stairwell x -89.7..-86.8, z -31.5..-28.1: ground -> landing 3.3 -> upper deck 5.57.
+{
+  const body = { x: -90.5, z: -28.5, y: floorAt(-90.5, -28.5, 0), vx: 0, vz: 0, vy: 0, onGround: true };
+  const dt = 1 / 60;
+  const climb = (dx, dz, done, maxSec = 4) => {
+    for (let i = 0; i < maxSec * 60 && !done(body); i++) stepHuman(body, dt, dx, dz, { jump: false, walk: false });
+  };
+  climb(1, 0, (b) => b.x >= -86.45);
+  climb(0, -1, (b) => b.z <= -30.45);
+  climb(-1, 0, (b) => b.x <= -89.45);
+  const landingMid = body.y;
+  climb(0, 1, (b) => b.z >= -28.55);
+  climb(1, 0, (b) => b.x >= -86.45);
+  climb(0, -1, (b) => b.z <= -30.45);
+  climb(-1, 0, (b) => b.x <= -89.45);
+  check(landingMid >= 3.1 && landingMid <= 3.6, `stairwell first flight reaches the 3.3 m landing (y${landingMid.toFixed(2)} at x${body.x.toFixed(1)})`);
+  check(body.y >= 5.4, `stairwell climbs ground -> 3.3 m landing -> 5.57 m upper deck without jumping (ended x${body.x.toFixed(1)},z${body.z.toFixed(1)} y${body.y.toFixed(2)})`);
+}
 
 // ===========================================================================
 section('7. Open edges into void');

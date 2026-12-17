@@ -520,14 +520,10 @@
   "orig": "nature/dirtfloor001a"
  },
  "materials/overlays/urban_paintswatch_03a": {
-  "vtf": "gm_mallparking/overlays/urban_paintswatch_03a.vtf",
-  "from": "gm_mallparking",
-  "orig": "overlays/urban_paintswatch_03a"
+  "proc": "box_truck"
  },
  "materials/overlays/urban_paintswatch_04a": {
-  "vtf": "gm_mallparking/overlays/urban_paintswatch_04a.vtf",
-  "from": "gm_mallparking",
-  "orig": "overlays/urban_paintswatch_04a"
+  "proc": "van_body"
  },
  "materials/parking_lot/abasralsa": {
   "vtf": "gm_mallparking/parking_lot/abasralsa.vtf",

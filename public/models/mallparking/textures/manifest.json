@@ -870,7 +870,7 @@
   "source": "source/csgo/materials/models/props_c17/fence_composite01.vtf"
  },
  "materials/models/props_c17/furniture_detailprops001a": {
-  "color": "#64615a",
+  "color": "#646159",
   "emissive": null,
   "emissiveIntensity": 0.0,
   "file": "models_props_c17_furniture_detailprops001a.jpg",
@@ -910,7 +910,7 @@
   "via": "hl2e/materials/metal/metaltruss002a.vtf"
  },
  "materials/models/props_c17/pushbroom_sheet": {
-  "color": "#7b5f39",
+  "color": "#7c6039",
   "emissive": null,
   "emissiveIntensity": 0.0,
   "file": "models_props_c17_pushbroom_sheet.jpg",
@@ -1140,7 +1140,7 @@
   "roughness": 0.45
  },
  "materials/models/props_lab/security_screens2": {
-  "color": "#1e4052",
+  "color": "#1e4153",
   "emissive": "#5fb8ff",
   "emissiveIntensity": 0.32,
   "file": "models_props_lab_security_screens2.jpg",
@@ -1160,7 +1160,7 @@
   "roughness": 0.76
  },
  "materials/models/props_lab/server_wires": {
-  "color": "#1d1c1b",
+  "color": "#19191a",
   "emissive": null,
   "emissiveIntensity": 0.0,
   "file": "models_props_lab_server_wires.jpg",
@@ -1390,24 +1390,24 @@
   "source": "source/hl2e/materials/nature/dirtfloor001a.vtf"
  },
  "materials/overlays/urban_paintswatch_03a": {
-  "color": "#cdcbc5",
+  "color": "#b1a69c",
   "emissive": null,
   "emissiveIntensity": 0.0,
-  "file": "overlays_urban_paintswatch_03a.png",
-  "metalness": 0.0,
-  "opacity": 0.99,
-  "roughness": 0.9,
-  "source": "gm_mallparking/overlays/urban_paintswatch_03a.vtf"
+  "file": "overlays_urban_paintswatch_03a.jpg",
+  "metalness": 0.22,
+  "opacity": 1.0,
+  "procedural": true,
+  "roughness": 0.48
  },
  "materials/overlays/urban_paintswatch_04a": {
-  "color": "#cdcac2",
+  "color": "#969b9f",
   "emissive": null,
   "emissiveIntensity": 0.0,
-  "file": "overlays_urban_paintswatch_04a.png",
-  "metalness": 0.0,
-  "opacity": 0.99,
-  "roughness": 0.9,
-  "source": "gm_mallparking/overlays/urban_paintswatch_04a.vtf"
+  "file": "overlays_urban_paintswatch_04a.jpg",
+  "metalness": 0.22,
+  "opacity": 1.0,
+  "procedural": true,
+  "roughness": 0.48
  },
  "materials/parking_lot/abasralsa": {
   "color": "#d8d8d8",

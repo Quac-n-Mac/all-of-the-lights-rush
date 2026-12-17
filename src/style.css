@@ -2130,6 +2130,19 @@ kbd {
 #gh-weapon-name { font-family: var(--display); font-size: 24px; line-height: 1; letter-spacing: 0.04em; color: #ffe9cf; text-shadow: 0 0 16px rgba(255, 157, 46, 0.35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 158px; }
 #gh-ammo { font-family: var(--display); font-size: 21px; line-height: 1; color: #ff9d2e; }
 .gh-weapon-note { font-family: var(--mono); font-size: 6px; letter-spacing: 0.11em; color: #b79d80; white-space: nowrap; }
+.gh-speed {
+  left: 50%; bottom: 96px; transform: translateX(-50%);
+  width: 156px; padding: 6px 12px 7px; text-align: center;
+  border-left: 1px solid rgba(255, 157, 46, 0.34); border-right: 1px solid rgba(255, 157, 46, 0.34);
+  border-top: 2px solid #ff9d2e;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px);
+}
+.gh-speed-tag { display: block; font-family: var(--mono); font-size: 6px; letter-spacing: 0.22em; color: #cdb493; }
+.gh-speed-row { display: flex; align-items: baseline; justify-content: center; gap: 5px; margin-top: 1px; }
+#gh-speed { font-family: var(--display); font-size: 31px; line-height: 0.92; letter-spacing: 0.03em; color: #ffbd55; text-shadow: 0 0 18px rgba(255, 157, 46, 0.5); font-variant-numeric: tabular-nums; }
+.gh-speed-unit { font-family: var(--mono); font-size: 7px; font-weight: 700; letter-spacing: 0.12em; color: #e7cba6; }
+.gh-speed-sub { display: flex; justify-content: space-between; gap: 6px; margin-top: 3px; padding-top: 3px; border-top: 1px solid rgba(255, 157, 46, 0.18); font-family: var(--mono); font-size: 5.8px; letter-spacing: 0.09em; color: #bfa88a; white-space: nowrap; }
+#gh-speed-state { color: #ffd27a; }
 
 /* Reflow legacy HUD bits above the GMod panels */
 .player-card { bottom: 104px; left: 18px; background: rgba(10, 9, 8, 0.66); border-color: rgba(255, 157, 46, 0.2); }
@@ -2200,6 +2213,8 @@ kbd {
 @media (max-width: 620px) {
   .gh-vitals { width: 150px; left: 8px; bottom: 10px; }
   .gh-weapon { width: 150px; right: 8px; bottom: 10px; }
+  .gh-speed { bottom: 86px; width: 132px; padding: 5px 9px 6px; }
+  #gh-speed { font-size: 26px; }
   .gh-char { display: none; }
   .gh-weapon-note { display: none; }
   .hud-bottom-center { width: 70vw; }

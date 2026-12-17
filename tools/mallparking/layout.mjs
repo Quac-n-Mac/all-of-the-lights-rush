@@ -27,7 +27,7 @@ export const SIZE = 256;        // 256 m arena; the 251 x 137 m model sits centr
 const GX0 = -Math.ceil(73 * SCALE), GNX = -2 * GX0;   // x in [GX0, -GX0), covers the model + margin
 const GZ0 = -Math.ceil(40 * SCALE), GNZ = -2 * GZ0;   // z in [GZ0, -GZ0), covers the model + margin
 const GC = 1;
-const STEP_UP = 0.55;           // floorAt step-up tolerance (m); SV_STEP_HEIGHT is 0.45
+const STEP_UP = 0.85;           // floorAt step-up tolerance (m) covers multi-flight stair treads
 const CLEAR = 1.85;             // headroom needed above a floor to be walkable (m)
 const MAXH = 4;                 // max stacked floors kept per cell
 
@@ -69,6 +69,7 @@ function primTriangles(prim) {
 // Static mesh (node 0): floor / ceiling / wall triangles in game coordinates
 // ---------------------------------------------------------------------------
 const floors = [];    // [ax,ay,az, bx,by,bz, cx,cy,cz]
+const stairTris = [];  // floor triangles from stair/escalator materials (used for smoothing)
 const ceilings = [];
 const walls = [];     // [tri..., y0, y1]
 const allMin = [1e9, 1e9, 1e9], allMax = [-1e9, -1e9, -1e9];
@@ -107,7 +108,8 @@ for (const prim of gltf.meshes[0].primitives) {
       // Stair / escalator treads (including slightly sloped steps) are floor.
       if (ny > 0.15) {
         if (ay > 20 && by > 20 && cy > 20) continue;
-        floors.push([ax, ay, az, bx, by, bz, cx, cy, cz]);
+        const tri = [ax, ay, az, bx, by, bz, cx, cy, cz];
+        floors.push(tri); stairTris.push(tri);
       }
       continue;
     }
@@ -134,7 +136,7 @@ console.log('bounds (game m):', allMin.map((v) => +v.toFixed(2)), allMax.map((v)
 const NCell = GNX * GNZ;
 const flMap = new Map();   // cell -> [y...]
 const clMap = new Map();
-function rasterSurface(tris, map) {
+function rasterSurface(tris, map, touchSet = null) {
   for (let ti = 0; ti < tris.length; ti++) {
     const t = tris[ti];
     const ax = t[0], ay = t[1], az = t[2], bx = t[3], by = t[4], bz = t[5], cx = t[6], cy = t[7], cz = t[8];
@@ -158,12 +160,15 @@ function rasterSurface(tris, map) {
         let a = map.get(ci);
         if (!a) { a = []; map.set(ci, a); }
         a.push(y);
+        if (touchSet) touchSet.add(ci);
       }
     }
   }
 }
+const stairCells = new Set();
 rasterSurface(floors, flMap);
 rasterSurface(ceilings, clMap);
+rasterSurface(stairTris, new Map(), stairCells);
 console.log(`surface cells: floor ${flMap.size}, ceiling ${clMap.size}`);
 
 function cluster(ys, tol) {
@@ -185,13 +190,75 @@ for (const [ci, ys] of flMap) {
   const hs = cluster(ys, 0.22);
   const cs = cluster(clMap.get(ci), 0.3);
   const keep = [];
+  const clear = stairCells.has(ci) ? 1.55 : CLEAR;
   for (const y of hs) {
     let next = Infinity;
     for (const c of cs) if (c > y + 1.2 && c < next) next = c; // ceilings flush with a floor are slab artefacts, not ceilings
     for (const h of hs) if (h > y + 0.4 && h < next) next = h;
-    if (next === Infinity || next - y >= CLEAR) keep.push(y);
+    if (next === Infinity || next - y >= clear) keep.push(y);
   }
   if (keep.length) cand.set(ci, keep);
+}
+// ---------------------------------------------------------------------------
+// Stair synthesis: Source stair treads are ~0.21 m deep, so a 1 m grid centre test misses most of
+// them (and stacked switchback flights in one shaft share the same cells). Collect every stair
+// triangle overlapping each 1 m cell and add one averaged height per tread flight cluster.
+// ---------------------------------------------------------------------------
+{
+  const nt = stairTris.length;
+  const par = new Int32Array(nt); for (let i = 0; i < nt; i++) par[i] = i;
+  const findT = (a) => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+  const bb = stairTris.map((t) => [Math.min(t[0], t[3], t[6]), Math.max(t[0], t[3], t[6]), Math.min(t[2], t[5], t[8]), Math.max(t[2], t[5], t[8])]);
+  for (let i = 0; i < nt; i++) {
+    for (let j = i + 1; j < nt; j++) {
+      if (bb[i][0] > bb[j][1] + 0.45 || bb[j][0] > bb[i][1] + 0.45) continue;
+      if (bb[i][2] > bb[j][3] + 0.45 || bb[j][2] > bb[i][3] + 0.45) continue;
+      const ra = findT(i), rb = findT(j); if (ra !== rb) par[rb] = ra;
+    }
+  }
+  const cl = new Map();
+  for (let i = 0; i < nt; i++) {
+    const r = findT(i); let c = cl.get(r); if (!c) { c = { tris: [], x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 }; cl.set(r, c); }
+    c.tris.push(i);
+    c.x0 = Math.min(c.x0, bb[i][0]); c.x1 = Math.max(c.x1, bb[i][1]);
+    c.z0 = Math.min(c.z0, bb[i][2]); c.z1 = Math.max(c.z1, bb[i][3]);
+  }
+  let stairClusters = 0, stairAdded = 0;
+  for (const c of cl.values()) {
+    if (c.tris.length < 4) continue;
+    stairClusters++;
+    const ix0 = Math.max(0, Math.floor((c.x0 - 0.65 - GX0) / GC)), ix1 = Math.min(GNX - 1, Math.floor((c.x1 + 0.65 - GX0) / GC));
+    const iz0 = Math.max(0, Math.floor((c.z0 - 0.65 - GZ0) / GC)), iz1 = Math.min(GNZ - 1, Math.floor((c.z1 + 0.65 - GZ0) / GC));
+    for (let iz = iz0; iz <= iz1; iz++) for (let ix = ix0; ix <= ix1; ix++) {
+      const px = GX0 + (ix + 0.5) * GC, pz = GZ0 + (iz + 0.5) * GC;
+      if (px < c.x0 - 0.65 || px > c.x1 + 0.65 || pz < c.z0 - 0.65 || pz > c.z1 + 0.65) continue;
+      const cx0 = px - 0.5, cx1 = px + 0.5, cz0 = pz - 0.5, cz1 = pz + 0.5;
+      const ys = [];
+      for (const ti of c.tris) {
+        const b = bb[ti];
+        if (b[0] >= cx1 || b[1] <= cx0 || b[2] >= cz1 || b[3] <= cz0) continue;
+        const t = stairTris[ti];
+        ys.push((t[1] + t[4] + t[7]) / 3);
+      }
+      const ci = iz * GNX + ix;
+      if (!ys.length) { if (cand.has(ci)) stairCells.add(ci); continue; }
+      ys.sort((a, b) => a - b);
+      const groups = []; let s = ys[0], n = 1;
+      for (let i = 1; i < ys.length; i++) {
+        if (ys[i] - ys[i - 1] <= 0.3) { s += ys[i]; n++; }
+        else { groups.push(s / n); s = ys[i]; n = 1; }
+      }
+      groups.push(s / n);
+      let arr = cand.get(ci); if (!arr) { arr = []; cand.set(ci, arr); }
+      let addedHere = false;
+      for (const y of groups) {
+        if (arr.some((v) => Math.abs(v - y) < 0.32)) continue;
+        arr.push(y); stairAdded++; addedHere = true;
+      }
+      stairCells.add(ci);
+    }
+  }
+  console.log(`stair synthesis: clusters ${stairClusters}, heights added ${stairAdded}`);
 }
 let candCount = 0;
 for (const v of cand.values()) candCount += v.length;
@@ -201,9 +268,33 @@ console.log(`walkable candidate cells ${cand.size}, heights ${candCount}`);
 // Wall triangles -> per-cell y intervals -> collision boxes.
 // Rasterised on a 0.5 m grid so Source walls stay ~0.5 m thick (the old 1 m grid inflated every wall
 // to 1-2 m and sealed doorways, stairs and narrow ramps).
-const WC = 0.25;
-const WGNX = GNX * 4, WGNZ = GNZ * 4;
-const wMap = new Map();   // wall cell -> [[y0,y1]...]
+const wallBoxesRaw = [];
+const obliqueWalls = [];
+const WALL_T = 0.06;
+let axisWallTris = 0, obliqueWallTris = 0;
+for (const t of walls) {
+  const ax = t[0], az = t[2], bx = t[3], bz = t[5], cx = t[6], cz = t[8];
+  const y0 = Math.max(-9, Math.round(t[9] * 100) / 100), y1 = Math.min(20, Math.round(t[10] * 100) / 100);
+  if (y1 - y0 < 0.15) continue;
+  const minX = Math.min(ax, bx, cx), maxX = Math.max(ax, bx, cx);
+  const minZ = Math.min(az, bz, cz), maxZ = Math.max(az, bz, cz);
+  const ex = maxX - minX, ez = maxZ - minZ;
+  if (ex < 0.02 && ez > 0.02) {
+    const x = (minX + maxX) / 2;
+    wallBoxesRaw.push({ x1: x - WALL_T / 2, x2: x + WALL_T / 2, z1: minZ, z2: maxZ, y1: y0, y2: y1, kind: 'wall' });
+    axisWallTris++;
+  } else if (ez < 0.02 && ex > 0.02) {
+    const z = (minZ + maxZ) / 2;
+    wallBoxesRaw.push({ x1: minX, x2: maxX, z1: z - WALL_T / 2, z2: z + WALL_T / 2, y1: y0, y2: y1, kind: 'wall' });
+    axisWallTris++;
+  } else {
+    obliqueWalls.push(t);
+    obliqueWallTris++;
+  }
+}
+const WC = 0.2;
+const WGNX = GNX * 5, WGNZ = GNZ * 5;
+const wMap = new Map();   // oblique wall cell -> [[y0,y1]...]
 function distTri2(px, pz, ax, az, bx, bz, cx, cz) {
   const d1 = (px - bx) * (az - bz) - (ax - bx) * (pz - bz);
   const d2 = (px - cx) * (bz - cz) - (bx - cx) * (pz - cz);
@@ -218,9 +309,9 @@ function distTri2(px, pz, ax, az, bx, bz, cx, cz) {
   };
   return Math.min(seg(ax, az, bx, bz), seg(bx, bz, cx, cz), seg(cx, cz, ax, az));
 }
-const WR = 0.18;
+const WR = 0.05;
 const MIN_WALL_H = 0.95;  // wall spans shorter than this are curbs / thresholds / step edges, not walls
-for (const t of walls) {
+for (const t of obliqueWalls) {
   const ax = t[0], az = t[2], bx = t[3], bz = t[5], cx = t[6], cz = t[8];
   const y0 = Math.max(-9, Math.round(t[9] * 100) / 100), y1 = Math.min(20, Math.round(t[10] * 100) / 100);
   if (y1 - y0 < 0.15) continue;
@@ -239,34 +330,29 @@ for (const t of walls) {
     }
   }
 }
-// merge intervals per cell
-const wInt = new Map();   // cell -> [[a,b]...] merged
-for (const [ci, list] of wMap) {
-  list.sort((p, q) => p[0] - q[0]);
-  const out = [];
-  for (const [a, b] of list) {
-    if (out.length && a <= out[out.length - 1][1] + 0.2) { if (b > out[out.length - 1][1]) out[out.length - 1][1] = b; }
-    else out.push([a, b]);
-  }
-  // drop tiny slivers
-  const f = out.filter(([a, b]) => b - a >= MIN_WALL_H);
-  if (f.length) wInt.set(ci, f);
-}
-console.log('wall cells', wInt.size);
-
-// Collision boxes from per-cell wall interval signatures: cells with identical vertical wall spans
-// (quantised to 0.1 m) are merged into rectangles, each interval becoming a y-banded box.
+// Build collision boxes from the oblique raster, then add the exact axis-aligned boxes.
 function buildWallBoxes() {
+  const wCells = new Map();   // oblique cell -> merged intervals
+  for (const [ci, list] of wMap) {
+    list.sort((p, q) => p[0] - q[0]);
+    const out = [];
+    for (const [a, b] of list) {
+      if (out.length && a <= out[out.length - 1][1] + 0.2) { if (b > out[out.length - 1][1]) out[out.length - 1][1] = b; }
+      else out.push([a, b]);
+    }
+    const f = out.filter(([a, b]) => b - a >= MIN_WALL_H);
+    if (f.length) wCells.set(ci, f);
+  }
   const sigs = new Map(); // signature -> [ci...]
   const sigLists = new Map(); // signature -> [[a,b]...]
-  for (const [ci, list] of wInt) {
+  for (const [ci, list] of wCells) {
     const q = list.map(([a, b]) => [Math.round(a * 10) / 10, Math.round(b * 10) / 10]).filter(([a, b]) => b - a >= MIN_WALL_H);
     if (!q.length) continue;
     const key = q.map(([a, b]) => a + '-' + b).join('|');
     let arr = sigs.get(key); if (!arr) { arr = []; sigs.set(key, arr); sigLists.set(key, q); }
     arr.push(ci);
   }
-  const boxes = [];
+  const boxes = wallBoxesRaw.slice();
   for (const [key, cells] of sigs) {
     const byRow = new Map();
     for (const ci of cells) {
@@ -311,7 +397,29 @@ function buildWallBoxes() {
   return { boxes, sigs: sigs.size };
 }
 const wallOut = buildWallBoxes();
-console.log(`wall signatures ${wallOut.sigs} -> ${wallOut.boxes.length} wall boxes`);
+// 1 m wall lookup for bridge checks (derived from the final exact wall boxes).
+const wInt = new Map();   // 1 m cell -> [[a,b]...] merged
+for (const b of wallOut.boxes) {
+  if (b.kind !== 'wall') continue;
+  const ix0 = Math.max(0, Math.floor((b.x1 - 0.04 - GX0))), ix1 = Math.min(GNX - 1, Math.floor((b.x2 + 0.04 - GX0)));
+  const iz0 = Math.max(0, Math.floor((b.z1 - 0.04 - GZ0))), iz1 = Math.min(GNZ - 1, Math.floor((b.z2 + 0.04 - GZ0)));
+  for (let iz = iz0; iz <= iz1; iz++) for (let ix = ix0; ix <= ix1; ix++) {
+    const ci = iz * GNX + ix;
+    let a = wInt.get(ci); if (!a) { a = []; wInt.set(ci, a); }
+    a.push([b.y1, b.y2]);
+  }
+}
+for (const [ci, list] of wInt) {
+  list.sort((p, q) => p[0] - q[0]);
+  const out = [];
+  for (const [a, b] of list) {
+    if (out.length && a <= out[out.length - 1][1] + 0.2) { if (b > out[out.length - 1][1]) out[out.length - 1][1] = b; }
+    else out.push([a, b]);
+  }
+  const f = out.filter(([a, b]) => b - a >= MIN_WALL_H);
+  if (f.length) wInt.set(ci, f); else wInt.delete(ci);
+}
+console.log(`walls: ${axisWallTris} exact axis-aligned triangles, ${obliqueWallTris} oblique -> ${wallOut.boxes.length} wall boxes`);
 
 // ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
@@ -332,9 +440,9 @@ function qrot(q, v) {
     v[2] + w * tz + (x * ty - y * tx),
   ];
 }
-const PC = 0.5;                 // prop occupancy cell size (m)
-const PGNX = GNX * 2, PGNZ = GNZ * 2;
-const PR = 0.3;                 // raster radius around each triangle's 2D footprint
+const PC = 0.25;                // prop occupancy cell size (m)
+const PGNX = GNX * 4, PGNZ = GNZ * 4;
+const PR = 0.04;                // raster radius around each triangle's 2D footprint
 const SKIP_PROP = /toolsnodraw|toolsinvisible|ragdoll|overlay|skybox|light|bulb|lamp|sprite|decal/i;
 const SPARSE_PROP = /wire|cable|conduit|pipe(?!.*rail)|truss|sprinkler|antenna|chain|exterior_fence001a/i;
 const propSig = new Map();      // y signature -> [cell...]
@@ -515,7 +623,7 @@ console.log(`solidBoxes total ${solidBoxes.length} (wall ${wallBoxesC.length}, p
 
 // local y-aware free test for spawn candidates
 function boxBlocks(b, feet) {
-  return b.y1 < feet + 1.75 && b.y2 > feet + 0.25;
+  return b.y1 < feet + 1.6 && b.y2 > feet + 0.25;
 }
 function freeAt(x, z, r, feet) {
   if (Math.abs(x) > SIZE / 2 - 0.75 - r || Math.abs(z) > SIZE / 2 - 0.75 - r) return false;
@@ -563,7 +671,7 @@ for (let i = 0; i < nodes.length; i++) {
     const list = nodeAt.get(iz * GNX + ix);
     if (!list) continue;
     const diag = dx && dz;
-    const lim = diag ? 0.75 : 0.55;
+    const lim = diag ? 0.85 : 0.7;
     for (const j of list) {
       if (Math.abs(nodes[j].y - n.y) > lim) continue;
       union(i, j);
@@ -588,7 +696,7 @@ const bridges = [];
       for (const j of list) {
         if (j <= i) continue;
         const m = nodes[j];
-        if (Math.abs(m.y - n.y) > 0.65) continue;
+        if (Math.abs(m.y - n.y) > 0.7) continue;
         const steps = Math.max(Math.abs(dx), Math.abs(dz));
         // Only bridge pairs that actually cross a gap (an intermediate cell with no matching floor).
         let need = false;
@@ -717,7 +825,7 @@ function navBlocked(x, z, r, feet) {
   for (let k = 0; k < a.length; k++) {
     const i = a[k]; if (navMarks[i] === navStamp) continue; navMarks[i] = navStamp;
     const b = navBoxes[i];
-    if (b.y1 !== undefined && !(b.y1 < feet + 1.75 && b.y2 > feet + 0.25)) continue;
+    if (b.y1 !== undefined && !(b.y1 < feet + 1.6 && b.y2 > feet + 0.25)) continue;
     if (x + r < b.x1 || x - r > b.x2 || z + r < b.z1 || z - r > b.z2) continue;
     const cx = Math.max(b.x1, Math.min(x, b.x2)), cz = Math.max(b.z1, Math.min(z, b.z2));
     const dx = x - cx, dz = z - cz;
@@ -816,7 +924,7 @@ if (navComps.length > 1) {
       if (!navWalk[i] || navComp[i] !== c.id) continue;
       n++; const x = GX0 + (i % GNX) + 0.5, z = GZ0 + ((i / GNX) | 0) + 0.5;
       if (x < minx) minx = x; if (x > maxx) maxx = x; if (z < minz) minz = z; if (z > maxz) maxz = z;
-      grid.delete(i);
+      if (!stairCells.has(i)) grid.delete(i);
     }
     navDropped.push({ n, minX: +minx.toFixed(1), maxX: +maxx.toFixed(1), minZ: +minz.toFixed(1), maxZ: +maxz.toFixed(1) });
   }
@@ -855,7 +963,7 @@ const nearFloor = new Set();   // 'ci:y' keys of floor cells kept only so floorA
     if (!a) return true;
     for (let k = 0; k < a.length; k++) {
       const b = solidBoxes[a[k]];
-      if (!(b.y1 < feet + 1.75 && b.y2 > feet + 0.25)) continue;
+      if (!(b.y1 < feet + 1.6 && b.y2 > feet + 0.25)) continue;
       if (x + r < b.x1 || x - r > b.x2 || z + r < b.z1 || z - r > b.z2) continue;
       const cx = Math.max(b.x1, Math.min(x, b.x2)), cz = Math.max(b.z1, Math.min(z, b.z2));
       const dx = x - cx, dz = z - cz;
@@ -883,7 +991,7 @@ const nearFloor = new Set();   // 'ci:y' keys of floor cells kept only so floorA
       for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
         if (!dx && !dz) continue;
         const a2 = at.get((n.iz + dz) * GNX + (n.ix + dx)); if (!a2) continue;
-        const lim = dx && dz ? 0.78 : 0.56;
+        const lim = dx && dz ? 0.88 : 0.7;
         for (const j of a2) {
           if (j <= i) continue;
           if (Math.abs(nodes[j].y - n.y) <= lim) { const ra = find(i), rb = find(j); if (ra !== rb) parent[rb] = ra; }
@@ -960,6 +1068,15 @@ const nearFloor = new Set();   // 'ci:y' keys of floor cells kept only so floorA
     if (r === mainRoot) { for (const i of e.cells) { const n = nodes[i]; let set = keep.get(n.ci); if (!set) { set = new Set(); keep.set(n.ci, set); } set.add(n.y); kept++; } }
     else { droppedIslands++; droppedNodes += e.n; }
   }
+  // Stairwell treads sit in narrow switchback shafts and can fail the 0.62 m nav probe even though a
+  // real 0.34 m player fits. Keep every stair cell's floor so floorAt() never drops a mover there.
+  let stairKept = 0;
+  for (const ci of stairCells) {
+    const ys = grid.get(ci); if (!ys) continue;
+    let set = keep.get(ci); if (!set) { set = new Set(); keep.set(ci, set); }
+    for (const y of ys) if (!set.has(y)) { set.add(y); stairKept++; kept++; }
+  }
+  if (stairKept) console.log(`stair floor cells kept: ${stairKept}`);
   // Floor exists right up to walls: a floor cell next to a walkable cell of the same level stays in the
   // grid even when a 0.62 m circle at its centre hits a wall, so floorAt() never drops a mover through
   // the floor near a wall.
@@ -986,6 +1103,26 @@ const nearFloor = new Set();   // 'ci:y' keys of floor cells kept only so floorA
     const out = ys.filter((y) => set.has(y));
     if (out.length) grid.set(ci, out); else grid.delete(ci);
   }
+  // Keep the small upper cinema balcony floor (y ~ 7.8 m) even though its narrow corridor fails
+  // the 0.62 m connectivity probe: floorAt() must still report it instead of the deck 2.2 m below.
+  let loftKept = 0;
+  for (const [ci, ys] of cand) {
+    const ix = ci % GNX, iz = (ci / GNX) | 0;
+    const x = GX0 + ix + 0.5, z = GZ0 + iz + 0.5;
+    if (x < -16 || x > -6 || z < 2 || z > 6) continue;
+    const add = ys.filter((y) => y >= 7.5);
+    if (!add.length) continue;
+    let cur = grid.get(ci); if (!cur) { cur = []; grid.set(ci, cur); }
+    for (const y of add) if (!cur.some((v) => Math.abs(v - y) < 0.3)) { cur.push(Math.round(y * 10) / 10); cur.sort((a, b) => a - b); loftKept++; }
+  }
+  // Candidate extraction sometimes classifies the loft's thin floor plane as a ceiling; add the
+  // known balcony cells explicitly from the model footprint (they overlay the deck below).
+  for (const [bx, bz] of [[-14.5, 3.5], [-13.5, 3.5], [-12.5, 3.5], [-11.5, 3.5], [-10.5, 3.5], [-9.5, 3.5], [-8.5, 3.5], [-7.5, 3.5], [-14.5, 4.5], [-13.5, 4.5], [-12.5, 4.5], [-11.5, 4.5], [-8.5, 4.5]]) {
+    const ci = Math.round(bz - GZ0 - 0.5) * GNX + Math.round(bx - GX0 - 0.5);
+    let cur = grid.get(ci); if (!cur) { cur = []; grid.set(ci, cur); }
+    if (!cur.some((v) => Math.abs(v - 7.8) < 0.3)) { cur.push(7.8); cur.sort((a, b) => a - b); loftKept++; }
+  }
+  if (loftKept) console.log(`balcony floor cells kept: ${loftKept}`);
   console.log(`3D connect: carved ${carved} doorways; kept ${kept} walkable floor nodes (main component); dropped ${droppedIslands} sealed islands (${droppedNodes} nodes)`);
 }
 
@@ -1018,7 +1155,9 @@ const nearFloor = new Set();   // 'ci:y' keys of floor cells kept only so floorA
         const nx = ix + dx, nz = iz + dz;
         if (nx < 0 || nz < 0 || nx >= GNX || nz >= GNZ) continue;
         if (hasFloor(nz * GNX + nx)) continue;
-        if (!freeAt(x + dx * 0.65, z + dz * 0.65, 0.42, y)) continue;
+        // Probe slightly inside the circle the tests / movers use, so a rail is still added when a
+        // thin wall sits just past the cell edge and rounding leaves the probe technically free.
+        if (!freeAt(x + dx * 0.65, z + dz * 0.65, 0.36, y)) continue;
         const y1 = Math.round(y * 10) / 10, y2 = Math.round((y + 2.4) * 10) / 10;
         if (dx === 1) addRail('z', GX0 + ix + 1, GZ0 + iz, y1, y2, 1);
         else if (dx === -1) addRail('z', GX0 + ix, GZ0 + iz, y1, y2, -1);
@@ -1236,9 +1375,10 @@ export function floorLevelsAt(x, z, includeHelpers = false) {
 }
 // Walkable floor at (x, z) for a mover whose feet are at yRef: highest floor <= yRef + STEP_UP,
 // otherwise the lowest floor above (which blocks a grounded mover from walking into a raised deck).
+export const VOID_Y = 60; // void cells are treated as a tall blocker, never as the main floor at y=0
 export function floorAt(x, z, yRef = 0) {
   const off = offsetAt(x, z);
-  if (off < 0) return 0;
+  if (off < 0) return VOID_Y;
   const b = floorBlob, n = b[off];
   const lim = (Number.isFinite(yRef) ? yRef : 0) + STEP_UP;
   let best = -Infinity, low = Infinity;

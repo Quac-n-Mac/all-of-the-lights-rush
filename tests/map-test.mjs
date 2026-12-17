@@ -1,4 +1,4 @@
-// Map registry + geometry/navigation validation for all 62 arenas (56 m standard, 84 m procedural, 112-384 m featured + imported gm_ maps).
+// Map registry + geometry/navigation validation for all 65 arenas (56 m standard, 84 m procedural, 112-384 m featured + imported gm_ maps).
 // Run: node tests/map-test.mjs
 import {
   HALF, SIZE, WALL_H, DOOR_H, FLOOR_Y, ORBS_TO_WIN, ACTIVE_ORBS, GRID_N,
@@ -61,9 +61,9 @@ section('Registry & constants');
 check(HALF === 28 && SIZE === 56 && WALL_H === 4.7 && DOOR_H === 3.15 && FLOOR_Y === 0, 'core constants');
 check(ORBS_TO_WIN === 30 && ACTIVE_ORBS === 6 && GRID_N === 56, 'gameplay constants');
 check(DEFAULT_MAP_ID === 'annex', 'default map is annex');
-check(MAP_IDS.length === 62 && MAP_IDS[0] === 'annex' && MAP_IDS[1] === 'foundry' && MAP_IDS[2] === 'atrium', '62 maps, original three first');
-check(new Set(MAP_IDS).size === 62, '62 unique map ids');
-check(MAP_INFO.length === 62, 'MAP_INFO has 62 entries');
+check(MAP_IDS.length === 65 && MAP_IDS[0] === 'annex' && MAP_IDS[1] === 'foundry' && MAP_IDS[2] === 'atrium', '65 maps, original three first');
+check(new Set(MAP_IDS).size === 65, '65 unique map ids');
+check(MAP_INFO.length === 65, 'MAP_INFO has 65 entries');
 check(MAP_IDS.includes('bigcity') && getMap('bigcity').size === 336 && getMap('bigcity').category === 'featured', 'big city is a 336 m featured arena');
 check(MAP_INFO.every((m) => m.preview && Array.isArray(m.preview.rooms) && m.preview.rooms.length > 0 && Array.isArray(m.preview.corridor)), 'every arena has preview palette data');
 for (const info of MAP_INFO) {

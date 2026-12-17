@@ -48,6 +48,7 @@ const PROP_MATS = [
   [/garbage_/i, 'materials/models/props_junk/plastic_junk001a'],
   [/electrical_?box/i, 'materials/models/props_lab/powerbox001'],
   [/handtruck|hotel_cart/i, 'materials/models/props_junk/pushcart01a'],
+  // Vehicle body materials: the texture builder generates painted van / box-truck panels for these.
   [/econoline1/i, 'materials/overlays/urban_paintswatch_04a'],
   [/boxtruck/i, 'materials/overlays/urban_paintswatch_03a'],
   [/roll-up_door/i, 'materials/parking_lot/warehousedoor'],

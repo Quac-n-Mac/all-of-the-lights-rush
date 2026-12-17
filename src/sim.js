@@ -17,13 +17,16 @@ export const HUMAN_RUN = 8.13;         // 320 u/s
 export const HUMAN_JUMP = 4.06;        // 160 u/s (~0.54 m jump)
 export const SV_GRAVITY = 15.24;       // 600 u/s²
 export const SV_GROUND_ACCEL = 10;     // sv_accelerate
-export const SV_AIR_ACCEL = 12;        // sv_airaccelerate
+export const BHOP_SCALE = 1.3;         // base bhop scaling: +30% air acceleration / air-strafe gain
+export const SV_AIR_ACCEL = 12 * BHOP_SCALE;        // sv_airaccelerate (15.6)
 export const SV_AIR_WISH_CAP = 0.76;   // 30 u/s air wish cap (PM_AirAccelerate wishspd)
-export const SV_AIR_ACCEL_WISH = 11.43; // 450 u/s cl_forwardspeed: Source uses the full wish speed in accelspeed
+export const SV_AIR_ACCEL_WISH = 11.43 * BHOP_SCALE; // 450 u/s cl_forwardspeed: Source uses the full wish speed in accelspeed (14.859)
 export const SV_FRICTION = 4;          // sv_friction
 export const SV_STOPSPEED = 2.54;      // 100 u/s
-export const HUMAN_MAX_BHOP = 24;      // sv_maxvelocity-style ceiling for stacked bhops
-export const SV_STEP_HEIGHT = 0.55;    // max step-up while grounded (matches collision STEP_UP; ramp/escalator steps are 0.5 m)
+export const HUMAN_MAX_BHOP = Infinity; // bhop speed is unlimited
+export const SV_STEP_HEIGHT = 0.85;    // max step-up while grounded (matches gmmallparking collision STEP_UP and stair treads)
+export const NEXTBOT_ICE_SPEED_MUL = 1.32; // forest ice mode: faster chase top speed
+
 export const NEXTBOT_SPEED = 12.9;     // user-tuned: Nextbot chase speed is 1.5x the old 8.6 (GMod bots out-run the 320 u/s survivor)
 export const AI_SPEED_MUL = 0.95;      // AI Nextbots run at 0.95x base; a bhop chain can still out-run them in bursts
 export const NEXTBOT_ACCEL = 27.75;    // 1.5x of 18.5: keeps the 0.46 s velocity response, so top chase speed scales with NEXTBOT_SPEED
@@ -107,6 +110,8 @@ export function stepHuman(body, dt, dx, dz, opts = {}) {
   const mult = (opts.surge ? 1.42 : 1) * (opts.slow ? 0.62 : 1);
   const crouch = !!opts.crouch;
   const map = opts.map || getActiveMap();
+  const bodyR = (typeof opts.radius === 'number' && Number.isFinite(opts.radius) && opts.radius > 0) ? opts.radius
+    : (map && typeof map.playerRadius === 'number' && Number.isFinite(map.playerRadius) && map.playerRadius > 0 ? map.playerRadius : HUMAN_R);
   const floorFn = typeof opts.floorAt === 'function' ? opts.floorAt
     : (map && typeof map.floorAt === 'function' ? map.floorAt : null);
   const floorAt = floorFn
@@ -178,9 +183,7 @@ export function stepHuman(body, dt, dx, dz, opts = {}) {
     }
   }
 
-  // sv_maxvelocity-style ceiling: high enough for real bhop chains, low enough to stay stable.
-  const spNow = Math.hypot(vx, vz);
-  if (spNow > HUMAN_MAX_BHOP) { const k = HUMAN_MAX_BHOP / spNow; vx *= k; vz *= k; }
+  // Bhop has no speed limit: stacked air-strafes keep accelerating.
   body.vx = vx; body.vz = vz;
 
   const px = body.x, pz = body.z;
@@ -190,7 +193,16 @@ export function stepHuman(body, dt, dx, dz, opts = {}) {
   // Horizontal move + wall collision. Walls on multi-level maps can carry a y band, so pass feet height.
   const wantX = px + vx * dt;
   const wantZ = pz + vz * dt;
-  let [nx, nz] = resolveCircle(wantX, wantZ, HUMAN_R, feet);
+  let nx = wantX, nz = wantZ;
+  // Sub-step fast movers so unlimited bhop speed cannot tunnel through a thin wall in one tick.
+  const stepLen = Math.hypot(vx * dt, vz * dt);
+  const nSub = Math.max(1, Math.ceil(stepLen / Math.max(0.16, bodyR * 0.5)));
+  let cx = px, cz = pz;
+  for (let si = 1; si <= nSub; si++) {
+    const tx = cx + vx * dt / nSub, tz = cz + vz * dt / nSub;
+    [cx, cz] = resolveCircle(tx, tz, bodyR, feet);
+  }
+  nx = cx; nz = cz;
   if (floorAt) {
     // Grounded: can step up at most SV_STEP_HEIGHT (ramps / small stairs). Swimmers may climb onto any
     // floor up to the water surface (so you can walk out of the lake). Airborne: a floor above the feet
@@ -202,9 +214,9 @@ export function stepHuman(body, dt, dx, dz, opts = {}) {
     const floorOk = (x, z) => floorAt(x, z, stepFrom) <= maxFloor + 1e-4;
     if (!floorOk(nx, nz)) {
       let ax = px, az = pz, bestD = -1;
-      const [tx, tz] = resolveCircle(wantX, pz, HUMAN_R, feet);
+      const [tx, tz] = resolveCircle(wantX, pz, bodyR, feet);
       if (floorOk(tx, tz)) { const d = Math.hypot(tx - px, tz - pz); ax = tx; az = tz; bestD = d; }
-      const [ux, uz] = resolveCircle(px, wantZ, HUMAN_R, feet);
+      const [ux, uz] = resolveCircle(px, wantZ, bodyR, feet);
       if (floorOk(ux, uz)) { const d = Math.hypot(ux - px, uz - pz); if (d > bestD) { ax = ux; az = uz; bestD = d; } }
       nx = ax; nz = az;
     }
@@ -262,14 +274,14 @@ export function stepHuman(body, dt, dx, dz, opts = {}) {
   body.sp = sp;
 }
 
-export function nextbotLunge(body, dx, dz, power = 13.2) {
+export function nextbotLunge(body, dx, dz, power = 13.2, maxMul = 1.95) {
   const len = Math.hypot(dx, dz);
   if (!len) return;
   dx /= len; dz /= len;
   body.vx += dx * power;
   body.vz += dz * power;
   const sp = Math.hypot(body.vx, body.vz);
-  const cap = NEXTBOT_SPEED * 1.95;
+  const cap = NEXTBOT_SPEED * maxMul;
   if (sp > cap) { body.vx *= cap / sp; body.vz *= cap / sp; }
   body.lungeT = 0.42;
   body.recoverT = 0;
@@ -289,32 +301,46 @@ export function stepNextbot(body, dt, dx, dz, opts = {}) {
   const waterY = waterSurfaceAt(map, body.x, body.z);
   const depth = waterY == null ? 0 : Math.max(0, waterY - (+body.y || 0));
   const wadeMul = depth > 0.12 ? Math.max(0.55, 1 - 0.4 * Math.min(1, depth / 1.2)) : 1;
-  const maxSpeed = NEXTBOT_SPEED * (opts.maxMul ?? 1) * (frenzy ? 1.22 : 1) * wadeMul;
+  // Forest ice maps: faster nextbots with very low drag and weak steering, so a weave makes them
+  // glide straight past while they recover. All other maps keep the standard Nextbot physics.
+  const ice = !!(map && map.nextbotIce);
+  const baseSpeed = NEXTBOT_SPEED * (opts.maxMul ?? 1) * (frenzy ? 1.22 : 1) * wadeMul;
+  const maxSpeed = baseSpeed * (ice ? NEXTBOT_ICE_SPEED_MUL : 1);
   const lunging = (body.lungeT || 0) > 0;
   if (lunging) {
     body.lungeT = Math.max(0, body.lungeT - dt);
     if (depth >= WADE_DEPTH) body.lungeT = 0;
-    if (body.lungeT === 0) body.recoverT = NEXTBOT_RECOVER;
+    if (body.lungeT === 0) body.recoverT = ice ? 1.05 : NEXTBOT_RECOVER;
   }
   const recovering = !lunging && (body.recoverT || 0) > 0;
   if (recovering) body.recoverT = Math.max(0, body.recoverT - dt);
-  const steer = lunging ? 0.1 : recovering ? 0.38 : 1;
-  const accel = NEXTBOT_ACCEL * (opts.accelMul ?? 1) * (frenzy ? 1.28 : 1) * wadeMul * steer * (len > 0.01 ? 1 : 0);
+  const steer = ice
+    ? (lunging ? 0.05 : recovering ? 0.16 : 1)
+    : (lunging ? 0.1 : recovering ? 0.38 : 1);
+  const iceAccel = ice ? 0.65 : 1;
+  const accel = NEXTBOT_ACCEL * (opts.accelMul ?? 1) * iceAccel * (frenzy ? 1.28 : 1) * wadeMul * steer * (len > 0.01 ? 1 : 0);
   const prevSp = Math.hypot(body.vx, body.vz);
 
   body.vx += dx * accel * dt;
   body.vz += dz * accel * dt;
 
-  const drag = (len > 0.01 ? NEXTBOT_DRAG * (opts.dragMul ?? 1) : NEXTBOT_STOP_DRAG)
-    * (lunging ? 0.22 : recovering ? 0.55 : 1) * (frenzy ? 0.82 : 1);
+  const dragBase = len > 0.01 ? NEXTBOT_DRAG * (opts.dragMul ?? 1) : NEXTBOT_STOP_DRAG;
+  const drag = ice
+    ? (len > 0.01 ? (lunging ? 0.04 : recovering ? 0.14 : 0.35) : 0.5)
+    : dragBase * (lunging ? 0.22 : recovering ? 0.55 : 1) * (frenzy ? 0.82 : 1);
   const damp = Math.exp(-drag * dt);
   body.vx *= damp;
   body.vz *= damp;
 
   let sp = Math.hypot(body.vx, body.vz);
   if (lunging) {
-    const cap = NEXTBOT_SPEED * 1.95;
+    const cap = NEXTBOT_SPEED * (ice ? 3.0 : 1.95);
     if (sp > cap) { body.vx *= cap / sp; body.vz *= cap / sp; sp = cap; }
+  } else if (ice) {
+    // Carry dash speed far past the target and let it bleed slowly; turning is limited by low accel.
+    const bleed = recovering ? 0.2 : 1.1;
+    const allowed = Math.max(maxSpeed * (recovering ? 1.45 : 1.08), prevSp * Math.exp(-bleed * dt));
+    if (sp > allowed && sp > 0) { body.vx *= allowed / sp; body.vz *= allowed / sp; sp = allowed; }
   } else {
     // Normal chasing is capped at maxSpeed; leftover dash speed bleeds away. During recovery the extra
     // speed carries the Nextbot past its target while it can barely steer.
@@ -537,12 +563,13 @@ export class HostSim {
     this.cooldowns.clear();
     for (const [id, p] of [...this.players]) if (p.isBot) this.players.delete(id);
 
-    // Initial AI Nextbot.
+    // Initial AI Nextbot. Maps can force a roster (MUNCI WOODS is all ANGRY MUNCI).
+    const forcedNb = (getActiveMap().nextbotRoster && getActiveMap().nextbotRoster[0]) || null;
     const nb = this.addBot('ai-0', 'NEXTBOT', 1);
     const primaryNb = NEXTBOT_SPAWNS[0] || { x: 0, z: 0 };
     nb.x = primaryNb.x; nb.z = primaryNb.z; nb.y = this.groundY(nb.x, nb.z, primaryNb.y || 0);
     nb.yaw = Math.atan2(-nb.x, -nb.z) + Math.PI;
-    nb.nb = NEXTBOT_IDS[(Math.max(0, (n - 1) * 3 + Math.floor(Math.random() * 2))) % NEXTBOT_IDS.length] || DEFAULT_NEXTBOT_ID;
+    nb.nb = forcedNb || NEXTBOT_IDS[(Math.max(0, (n - 1) * 3 + Math.floor(Math.random() * 2))) % NEXTBOT_IDS.length] || DEFAULT_NEXTBOT_ID;
     this.cooldowns.set('lunge:ai-0', this.time + 1.6);
     this.cooldowns.set('slam:ai-0', this.time + 4.0);
 
@@ -554,6 +581,7 @@ export class HostSim {
       p.lastSeen = Date.now();
       if (p.custom) {
         p.kind = 1;
+        if (forcedNb) p.nb = forcedNb;
         const sp = this.pickNextbotSpawn();
         p.x = sp.x; p.z = sp.z; p.y = sp.y || this.groundY(p.x, p.z); p.yaw = Math.atan2(-p.x, -p.z);
         this.cooldowns.set('lunge:' + p.id, this.time + rnd(2.0, 3.0));
@@ -673,6 +701,8 @@ export class HostSim {
       p.name = clean; p.lastSeen = Date.now();
       if (char) p.char = sanitizeCharacterId(char);
       if (nb) p.nb = sanitizeNextbotId(nb);
+      const forced = getActiveMap().nextbotRoster;
+      if (p.kind === 1 && forced && forced.length) p.nb = sanitizeNextbotId(forced[0]);
       return p;
     }
     if (this.players.size >= MAX_PLAYERS + 8) return null;
@@ -685,7 +715,9 @@ export class HostSim {
       p.kind = 1;
       const sp = this.pickNextbotSpawn();
       p.x = sp.x; p.z = sp.z; p.y = sp.y || 0; p.yaw = Math.atan2(-p.x, -p.z);
-      if (!nb) p.nb = NEXTBOT_IDS[(Math.random() * NEXTBOT_IDS.length) | 0] || DEFAULT_NEXTBOT_ID;
+      const joinForced = (getActiveMap().nextbotRoster && getActiveMap().nextbotRoster[0]) || null;
+      if (joinForced) p.nb = joinForced;
+      else if (!nb) p.nb = NEXTBOT_IDS[(Math.random() * NEXTBOT_IDS.length) | 0] || DEFAULT_NEXTBOT_ID;
       p.flankSide = Math.random() < 0.5 ? 1 : -1;
       this.cooldowns.set('lunge:' + p.id, this.time + rnd(1.2, 2.2));
       this.cooldowns.set('slam:' + p.id, this.time + rnd(2.5, 4.0));
@@ -731,20 +763,26 @@ export class HostSim {
     }
     if (m.ch) p.char = sanitizeCharacterId(m.ch);
     if (m.nb) p.nb = sanitizeNextbotId(m.nb);
+    {
+      const forced = getActiveMap().nextbotRoster;
+      if (p.kind === 1 && forced && forced.length) p.nb = sanitizeNextbotId(forced[0]);
+    }
     if (p.hidden >= 0) return;
     let x = +m.x, z = +m.z, y = +m.y;
     if (!Number.isFinite(x) || !Number.isFinite(z)) return;
     const mapBound = getActiveMap().bound + 0.05;
     x = clamp(x, -mapBound, mapBound); z = clamp(z, -mapBound, mapBound);
     y = Number.isFinite(y) ? clamp(y, -5, 60) : 0;
-    const r = p.kind === 1 ? NEXTBOT_R - 0.04 : HUMAN_R - 0.03;
+    const am = getActiveMap();
+    const humanR = am && typeof am.playerRadius === 'number' && Number.isFinite(am.playerRadius) && am.playerRadius > 0 ? am.playerRadius : HUMAN_R;
+    const r = p.kind === 1 ? NEXTBOT_R - 0.04 : humanR - 0.03;
     if (!isFree(x, z, r, y)) [x, z] = resolveCircle(x, z, r, y);
     p.x = x; p.z = z; p.y = y;
     p.yaw = Number.isFinite(+m.r) ? +m.r : p.yaw;
-    const capV = p.kind === 1 ? 22 : 30;
+    const capV = p.kind === 1 ? 60 : 1000; // bhop speed is not capped on clients
     p.vx = Number.isFinite(+m.vx) ? clamp(+m.vx, -capV, capV) : 0;
     p.vz = Number.isFinite(+m.vz) ? clamp(+m.vz, -capV, capV) : 0;
-    p.sp = Number.isFinite(+m.sp) ? clamp(+m.sp, 0, 30) : Math.hypot(p.vx, p.vz);
+    p.sp = Number.isFinite(+m.sp) ? clamp(+m.sp, 0, capV) : Math.hypot(p.vx, p.vz);
     p.onGround = m.a === 0 || m.a === false;
     p.lungeFlag = m.l === 1;
   }
@@ -871,6 +909,8 @@ export class HostSim {
   makeNextbot(p, silent = false, byId = null, byName = '') {
     if (p.kind === 1) return;
     p.kind = 1;
+    const forcedNb = (getActiveMap().nextbotRoster && getActiveMap().nextbotRoster[0]) || null;
+    if (forcedNb) p.nb = forcedNb;
     if (p.hidden >= 0) {
       const l = LOCKERS[p.hidden];
       p.hidden = -1;
@@ -1706,7 +1746,8 @@ export class HostSim {
     }
     p.targetId = target.id;
     const ty = target.y || 0;
-    const spd = NEXTBOT_SPEED * AI_SPEED_MUL;
+    const activeMap = getActiveMap();
+    const spd = NEXTBOT_SPEED * AI_SPEED_MUL * (activeMap.nextbotIce ? NEXTBOT_ICE_SPEED_MUL : 1);
     // Lead/intercept: aim where the human will be when we arrive (only if that spot is walkable).
     const eta = clamp(realD / spd, 0.1, 0.55);
     let px = target.x + (target.vx || 0) * eta * 0.9, pz = target.z + (target.vz || 0) * eta * 0.9;
@@ -1772,7 +1813,7 @@ export class HostSim {
         // If the lead point is inside a wall, aim straight at the human instead.
         const adx = (isFree(gx, gz, 0.5, ty) ? gx : target.x) - p.x;
         const adz = (isFree(gx, gz, 0.5, ty) ? gz : target.z) - p.z;
-        nextbotLunge(p, adx, adz, 13.2);
+        nextbotLunge(p, adx, adz, 13.2, activeMap.nextbotIce ? 3.0 : 1.95);
         this.cooldowns.set('lunge:' + p.id, this.time + rnd(NEXTBOT_LUNGE_COOLDOWN_MIN, NEXTBOT_LUNGE_COOLDOWN_MAX));
         this.emit('fx', '', p.x, p.z, 'lunge', p.id);
       }

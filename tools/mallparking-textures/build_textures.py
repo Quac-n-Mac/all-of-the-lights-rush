@@ -330,6 +330,38 @@ def proc_texture(preset):
         d.rectangle((170, 300, 342, 360), fill=(36, 56, 80), outline=(190, 194, 198), width=4)
         write_text(img, 'LOBBY', 256, 330, 34, (230, 224, 190), 'mm')
         return modulate(grain(img, 6, 0.2, 16), fbm(112), 0.24)
+    if preset in ('van_body', 'box_truck'):
+        # Painted vehicle body panels (the old paint-swatch overlay was applied to vans / box trucks).
+        van = preset == 'van_body'
+        base = (198, 202, 204) if van else (208, 204, 192)
+        img = brushed((S, S), base, seed=141 if van else 173, strength=7)
+        d = ImageDraw.Draw(img)
+        if van:
+            d.rectangle((0, 0, S - 1, S - 1), outline=(132, 138, 142), width=6)
+            d.line((0, 170, S, 170), fill=(150, 154, 158), width=4)
+            d.line((0, 340, S, 340), fill=(150, 154, 158), width=4)
+            d.rectangle((0, S - 92, S, S), fill=(86, 92, 98))
+            for x in (90, 256, 422):
+                rivet(d, x, 168, 4, (156, 160, 164))
+                rivet(d, x, 338, 4, (156, 160, 164))
+            # window band + door handle hints
+            d.rectangle((36, 36, 224, 128), fill=(38, 52, 64), outline=(24, 30, 36), width=5)
+            d.rectangle((286, 36, 474, 128), fill=(38, 52, 64), outline=(24, 30, 36), width=5)
+            d.line((256, 24, 256, S - 96), fill=(118, 124, 128), width=5)
+        else:
+            for x in range(0, S, 128):
+                d.line((x, 0, x, S), fill=(150, 148, 140), width=4)
+            d.rectangle((0, S - 86, S, S), fill=(74, 78, 82))
+            d.rectangle((0, 196, S, 236), fill=(168, 64, 42))
+            for x in range(18, S, 64):
+                rivet(d, x, 22, 3, (170, 168, 160))
+                rivet(d, x, S - 104, 3, (170, 168, 160))
+        # road grime + rust streaks
+        rnd = random.Random(512 if van else 731)
+        for _ in range(26):
+            x = rnd.randrange(14, S - 14); y = rnd.randrange(220, S - 16)
+            d.line((x, y, x + rnd.randint(-3, 3), y + rnd.randint(10, 42)), fill=(104, 82, 58), width=rnd.randint(1, 3))
+        return modulate(grain(img, 5, 0.2, 15), fbm(131 if van else 137), 0.22)
     raise ValueError('unknown preset ' + preset)
 
 
@@ -387,6 +419,8 @@ def props_for(key):
         p.update(roughness=0.76, metalness=0.1)
     if re.search(r'graffiti|overlay|paintswatch|decal|sticker|custommat/link', k):
         p.update(roughness=0.9, metalness=0.0)
+    if re.search(r'paintswatch', k):
+        p.update(roughness=0.48, metalness=0.22)
     # self-illuminated surfaces (from the original VMTs)
     if 'ceilingtilea_light' in k:
         p.update(roughness=0.45, emissive='#fff2cf', emissiveIntensity=1.25)

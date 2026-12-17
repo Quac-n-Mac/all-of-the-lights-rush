@@ -27,7 +27,7 @@
     <div class="start-grid">
       <div class="start-copy">
         <div class="eyebrow" aria-label="Setting">
-          <span>5 BIG ARENAS</span>
+          <span>12 BIG ARENAS</span>
           <span>53 MINI ARENAS</span>
           <span>21 NEXTBOTS</span>
         </div>
@@ -60,10 +60,10 @@
 
         <div class="map-picker" aria-label="Starting arena">
           <div class="map-picker-head">
-            <span>SELECT ARENA <em id="start-map-count">62 ARENAS · 9 FEATURED + 53 MINI</em></span>
+            <span>SELECT ARENA <em id="start-map-count">65 ARENAS · 12 FEATURED + 53 MINI</em></span>
             <span class="map-picker-tools">
               <button id="start-map-random" type="button">RANDOM</button>
-              <button id="start-map-all" type="button">ALL 62 ARENAS ↗</button>
+              <button id="start-map-all" type="button">ALL 65 ARENAS ↗</button>
             </span>
           </div>
           <div id="start-map-rail" class="arena-rail" role="group" aria-label="Starting arena"></div>
@@ -243,6 +243,11 @@
 
     <!-- GMod-style bottom HUD: vitals + weapon -->
     <div id="gmod-hud" aria-hidden="true">
+      <div class="gh-panel gh-speed" aria-label="Speed meter">
+        <span class="gh-speed-tag">SPEED</span>
+        <div class="gh-speed-row"><span id="gh-speed">0.0</span><span class="gh-speed-unit">M/S</span></div>
+        <div class="gh-speed-sub"><span id="gh-speed-kmh">0 KM/H</span><span id="gh-speed-state">GROUND</span></div>
+      </div>
       <div class="gh-panel gh-vitals">
         <div class="gh-vital-row">
           <span class="gh-num" id="gh-health">100</span>

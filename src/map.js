@@ -215,7 +215,7 @@ export function circleHitsBox(x, z, r, b) {
 // Multi-level collision: boxes may carry a y band {y1,y2}. A mover with feet at `feet` has a body band
 // [feet + 0.25, feet + 1.75]; it only collides with boxes whose y band overlaps that. Boxes without y1/y2
 // (all original flat maps) always block, so their behaviour is unchanged.
-const BODY_LO = 0.25, BODY_HI = 1.75;
+const BODY_LO = 0.25, BODY_HI = 1.6;
 function boxBlocks(b, feet) {
   if (b.y1 === undefined || b.y2 === undefined) return true;
   const f = feet == null ? 0 : feet;
@@ -488,6 +488,10 @@ function buildMapFromDef(def) {
     floorAt: typeof def.floorAt === 'function' ? def.floorAt : null,
     floorLevelsAt: typeof def.floorLevelsAt === 'function' ? def.floorLevelsAt : null,
     waterAt: typeof def.waterAt === 'function' ? def.waterAt : null,
+    playerRadius: (typeof def.playerRadius === 'number' && Number.isFinite(def.playerRadius) && def.playerRadius > 0) ? def.playerRadius : null,
+    nextbotIce: !!def.nextbotIce,
+    nextbotRoster: Array.isArray(def.nextbotRoster) ? def.nextbotRoster.slice() : null,
+    open: def.open || null,
     category: def.category === 'featured' ? 'featured' : 'mini',
     navmap: def.navmap !== false,
     decor: def.decor || null,
@@ -760,7 +764,7 @@ function segClearAt(map, x1, z1, x2, z2, r, startY) {
   const dx = x2 - x1;
   const dz = z2 - z1;
   const dist = Math.hypot(dx, dz);
-  const steps = Math.max(2, Math.ceil(dist / 0.3));
+  const steps = Math.max(2, Math.ceil(dist / 0.65)); // < 2 * r, so a thin wall can never fit between samples
   const fa = map.floorAt;
   let fy = startY;
   for (let i = 0; i <= steps; i++) {
@@ -955,7 +959,7 @@ function findPathMultiOn(map, sx, sz, tx, tz, sy, ty) {
   let i = 0;
   while (i < cells.length) {
     let far = i;
-    const jMax = Math.min(cells.length - 1, i + 40);
+    const jMax = Math.min(cells.length - 1, i + 14);
     for (let j = jMax; j > i; j--) {
       if (lineClearOn(map, anchorX, anchorZ, cells[j].x, cells[j].z, 0.58, anchorY)) { far = j; break; }
     }

@@ -10,6 +10,7 @@ import { buildBigCity } from './bigCity.js';
 import { buildMallParking } from './mallParking.js';
 import { buildGmConstruct } from './gmConstruct.js';
 import { buildGmFlatgrass } from './gmFlatgrass.js';
+import { buildOpenMap } from './openEnv.js';
 import { applyGmodRenderer, gmodScene, installGmodShading, configureSunShadow } from './gmodLook.js';
 
 const PI = Math.PI;
@@ -86,7 +87,23 @@ const THEMES = {
     bgTop: '#2a5fb0', bgBottom: '#e2ecf4', signDark: '#1c1a16', signAccent: '#ffd24a',
     accent: '#ffb34a', lockerColors: [0x7f8f9c, 0x9a7f55, 0x5f7b88, 0x7f8a6a, 0x8a6a55, 0x64808a, 0x9a8a6a, 0x6d7f92],
   },
+  munciforest: {
+    featured: 'munciforest', fogNear: 105, fogFar: 360,
+    bgTop: '#1f4f78', bgBottom: '#c7dcb6', signDark: '#101a12', signAccent: '#b8e05a',
+    accent: '#b8e05a', lockerColors: [0x6a7a58, 0x8a7550, 0x4f6650, 0x7a6a4a, 0x5d7050, 0x88725a, 0x62775c, 0x6e664e],
+  },
+  greatplains: {
+    featured: 'greatplains', fogNear: 150, fogFar: 430,
+    bgTop: '#2d6ab3', bgBottom: '#d8e7b8', signDark: '#1a170d', signAccent: '#f0c64f',
+    accent: '#e9b949', lockerColors: [0x7e8e68, 0x9a8358, 0x5f7858, 0x8b7a54, 0x6b7f58, 0x967f5c, 0x72845c, 0x7d7354],
+  },
+  saltflats: {
+    featured: 'saltflats', fogNear: 150, fogFar: 435,
+    bgTop: '#2a74b8', bgBottom: '#ead9b2', signDark: '#1b160d', signAccent: '#ffcf6a',
+    accent: '#ffcf6a', lockerColors: [0x8f866e, 0xa38c62, 0x77725f, 0x9b8660, 0x837c68, 0xa59066, 0x8c8268, 0x96825e],
+  },
 };
+const OPEN_FEATURED = new Set(['munciforest', 'greatplains', 'saltflats']);
 
 // Ten zone themes built on the three architecture styles. Colours, lockers, fog and lamps vary per theme.
 for (const [key, data] of Object.entries(THEME_DATA)) {
@@ -3965,6 +3982,12 @@ export function buildEnvironment(scene, map = getActiveMap()) {
     } else if (cfg.featured === 'gmmallparking') {
       // GM MALLPARKING: imported gm_mallparking model built by src/mallParking.js.
       buildMallParking(root, anim, scene, map, ctxB.lights);
+      buildThemedSigns(root);
+      buildLockers(root, lockerState);
+      buildAllFurniture(root, anim);
+    } else if (OPEN_FEATURED.has(cfg.featured)) {
+      // Big open-space arenas (MUNCI WOODS forest, GREAT PLAINS, SALT FLATS).
+      buildOpenMap(root, anim, scene, map, ctxB.lights);
       buildThemedSigns(root);
       buildLockers(root, lockerState);
       buildAllFurniture(root, anim);

@@ -306,8 +306,9 @@ export function buildMallPOIs({
     let hit = 0;
     for (let k = -2; k <= 2; k++) {
       const off = k * 0.25; // along the locker width
-      const sx = x + (f[0] !== 0 ? 0 : off) - f[0] * 0.47;
-      const sz = z + (f[0] !== 0 ? off : 0) - f[1] * 0.47;
+      // Sample 0.04 m behind the wall face (the exact wall boxes are only 0.06 m thick).
+      const sx = x + (f[0] !== 0 ? 0 : off) - f[0] * 0.42;
+      const sz = z + (f[0] !== 0 ? off : 0) - f[1] * 0.42;
       const backed = !index.each(sx, sz, 0.06, (b) => {
         if (b.kind !== 'wall' && b.kind !== 'outer') return true;
         if (b.y1 !== undefined && (b.y1 >= y + 2.0 || b.y2 <= y + 0.15)) return true;
@@ -562,7 +563,7 @@ export function buildMallPOIs({
     cands.sort((p1, p2) => p1.score - p2.score);
     let fallback = null, tested = 0, afterFallback = 0;
     for (const c of cands) {
-      if (tested++ > 6000) break;
+      if (tested++ > 80000) break;
       if (fallback && afterFallback++ > 220) break;
       const f = c.f, b = c.b, x = c.x, z = c.z;
       const y = levelAt(x, z, hintY, 2.2);

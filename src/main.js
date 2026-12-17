@@ -77,6 +77,7 @@ const ui = {
   charGrid: $('char-grid'), nextbotGrid: $('nextbot-grid'),
   ghHealth: $('gh-health'), ghHealthFill: $('gh-health-fill'), ghArmor: $('gh-armor'), ghChar: $('gh-char'),
   ghWeaponTag: $('gh-weapon-tag'), ghWeaponName: $('gh-weapon-name'), ghAmmo: $('gh-ammo'), ghWeaponNote: $('gh-weapon-note'),
+  ghSpeed: $('gh-speed'), ghSpeedKmh: $('gh-speed-kmh'), ghSpeedState: $('gh-speed-state'),
   deathOverlay: $('death-overlay'), deathKicker: $('death-kicker'), deathSub: $('death-sub'), deathBarFill: $('death-bar-fill'), deathNote: $('death-note'),
 };
 
@@ -235,7 +236,8 @@ function createPendingEnv() {
 function mapNeedsPH(id) {
   const m = getMap(id);
   const feat = m && m.featured;
-  return !!feat && feat !== 'gmconstruct' && feat !== 'gmflatgrass' && feat !== 'gmmallparking';
+  if (!feat || !m.open && (feat === 'gmconstruct' || feat === 'gmflatgrass' || feat === 'gmmallparking')) return false;
+  return !m.open;
 }
 
 // Warm the three imported GMod model files in the background so choosing one later builds from memory.
@@ -1177,6 +1179,8 @@ function onRoleChanged(oldRole, sp, now, announce) {
     if (ui.hud) ui.hud.classList.remove('dead');
   }
   if (state.role === 1) {
+    const forcedNb = getActiveMap().nextbotRoster;
+    if (forcedNb && forcedNb.length) state.nextbotId = forcedNb[0];
     local.vx = 0; local.vz = 0; local.vy = 0; local.lungeT = 0;
     if (sp) { local.x = sp.x; local.z = sp.z; }
     local.y = groundAt(local.x, local.z, sp ? sp.y || 0 : 0); local.onGround = true;
@@ -1686,7 +1690,7 @@ function updateCamera(dt, now) {
     camera.lookAt(cam.fpLook);
     if (cam.deathDrop > 0.002) camera.rotateZ(cam.deathDrop * 0.24);
   }
-  const fovTarget = 90 + (state.role === 1 ? 2 : 0) + Math.min(10, Math.max(0, ((local.sp || 0) - 8.0) * 1.15));
+        const fovTarget = 90 + (state.role === 1 ? 2 : 0) + Math.min(34, Math.max(0, ((local.sp || 0) - 8.0) * 1.35));
   if (Math.abs(camera.fov - fovTarget) > 0.02) {
     camera.fov += (fovTarget - camera.fov) * (1 - Math.exp(-dt * 12));
     camera.updateProjectionMatrix();
@@ -2054,7 +2058,7 @@ function doLunge() {
   abilities.lungeReadyAt = now + LUNGE_COOLDOWN * 1000;
   abilities.lungeAnimUntil = now + 450;
   const dx = Math.sin(cam.yaw), dz = Math.cos(cam.yaw);
-  nextbotLunge(local, dx, dz, 9.2);
+  nextbotLunge(local, dx, dz, 9.2, getActiveMap().nextbotIce ? 3.0 : 1.95);
   local.lungeT = 0.42;
   local.yaw = cam.yaw;
   audio.sfx('lunge');
@@ -2695,6 +2699,21 @@ function updateHud(now) {
     if (state.customImg) buffHtml += `<span class="buff">CUSTOM FORM</span>`;
   }
   if (hudCache.buffHtml !== buffHtml) { hudCache.buffHtml = buffHtml; ui.buffList.innerHTML = buffHtml; }
+
+  // Forced Nextbot roster maps (MUNCI WOODS): every Nextbot form is ANGRY MUNCI.
+  if (state.role === 1) {
+    const forced = getActiveMap().nextbotRoster;
+    if (forced && forced.length && state.nextbotId !== forced[0]) {
+      state.nextbotId = sanitizeNextbotId(forced[0]);
+      syncSelectionUi();
+    }
+  }
+
+  // On-screen speed meter (m/s and km/h). No cap: bhop chains read their real speed.
+  const spdNow = Math.max(0, +local.sp || 0);
+  setText(ui.ghSpeed, 'ghSpeed', spdNow.toFixed(1));
+  setText(ui.ghSpeedKmh, 'ghSpeedKmh', `${Math.round(spdNow * 3.6)} KM/H`);
+  setText(ui.ghSpeedState, 'ghSpeedState', state.role === 1 ? 'NEXTBOT' : (!local.onGround ? 'AIR · BHOP' : (spdNow > 8.6 ? 'RUNNING' : 'GROUND')));
 
   // GMod-style bottom HUD: vitals (health/armor + character) and weapon panel.
   const myChar = characterById(state.charId);
