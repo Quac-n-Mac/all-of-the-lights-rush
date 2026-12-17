@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildEnvironment } from './env.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { preloadPH, setPHAnisotropy, phModel } from './phAssets.js';
+import { preloadPH, setPHAnisotropy, phModel, setPHBudget } from './phAssets.js';
 import { createFilmPass } from './filmPass.js';
 import { applyGmodRenderer } from './gmodLook.js';
 import { setPOMEnabled, setPOMPower, makePHMaterial } from './phMaterials.js';
@@ -172,6 +172,8 @@ const enginePromise = new Promise((res) => { enginePromiseResolve = res; });
 let qualityLevel = 0;
 let perfFrames = 0, perfAccum = 0;
 let bootPerf = { n: 0, sum: 0, done: false };
+let lowTier = false; // Chromebook-class device: light assets, no 3D menu arena, 30 fps cap
+let glLost = false;
 
 // ---- Adaptive quality controller -------------------------------------------------
 // Level 0: full quality. Level 1: POM off. Level 2: bloom + film off, 0.85x render scale.
@@ -254,6 +256,7 @@ function prefetchArenaModels() {
 
 // Build the menu backdrop for the chosen arena. Called off the click (debounced) and after warm-up.
 function buildMenuPreview() {
+  if (lowTier) return; // Chromebook-class tier: DOM-only start screen, the arena loads on START
   if (state.started || !scene || !state.engineReady) return;
   const id = state.mapChoice;
   if (state.envMapId === id) return;
@@ -269,14 +272,19 @@ function scheduleMenuPreview() {
   menuPreviewTimer = setTimeout(() => { menuPreviewTimer = 0; buildMenuPreview(); }, 90);
 }
 
-// Runs once Poly Haven assets are in: the viewmodel materials and physics props read them at build time.
+// Viewmodel + physics props: read Poly Haven materials when they are loaded, procedural fallbacks otherwise.
+function buildWarmExtras() {
+  if (!scene) return;
+  if (!fpRig) { try { buildFpViewmodel(); } catch (err) { console.warn('[fp] viewmodel failed', err); } }
+  if (physProps) { try { physProps.rebuild(getActiveMap()); } catch { /* ignore */ } }
+}
+
+// Runs once Poly Haven assets are in.
 function finishPHWarm() {
   if (phWarmDone) return;
   phWarmDone = true;
   state.phReady = true;
-  if (!scene) return;
-  if (!fpRig) { try { buildFpViewmodel(); } catch (err) { console.warn('[fp] viewmodel failed', err); } }
-  if (physProps) { try { physProps.rebuild(getActiveMap()); } catch { /* ignore */ } }
+  buildWarmExtras();
 }
 
 // Loads everything that is not needed to show the menu: fonts, Poly Haven assets, character
@@ -289,6 +297,13 @@ async function warmAssets() {
       new Promise((r) => setTimeout(r, 900)),
     ]);
   } catch { /* ignore */ }
+  if (lowTier) {
+    // Chromebook-class tier: keep the start screen light. No 3D arena behind the menu, no map
+    // model prefetch, no Poly Haven preload and no character GLBs until START.
+    buildWarmExtras();
+    window.__AOTL.humanModels = humanModelCount();
+    return;
+  }
   prefetchArenaModels();
   buildMenuPreview();
   const t0 = nowMs();
@@ -302,33 +317,80 @@ async function warmAssets() {
   if (!state.started) buildMenuPreview();
 }
 
+// Read the GPU name without creating the real renderer, so the renderer can be created
+// in the right mode from the start (MSAA off on weak hardware).
+function probeGpuName() {
+  try {
+    const cv = document.createElement('canvas');
+    const gl = cv.getContext('webgl2') || cv.getContext('webgl');
+    if (!gl) return '';
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+    const lose = gl.getExtension('WEBGL_lose_context');
+    if (lose) lose.loseContext();
+    return name;
+  } catch { return ''; }
+}
+
+// Full-screen notice shown when the browser takes the WebGL context away (GPU reset / out of
+// memory). The canvas used to stay blank; now the browser is asked to restore it and the card
+// offers a reload if the restore does not come.
+let glLostEl = null;
+function showGlLost(on) {
+  if (!on) { if (glLostEl) glLostEl.classList.add('hidden'); return; }
+  if (!glLostEl) {
+    glLostEl = document.createElement('div');
+    glLostEl.id = 'gl-lost';
+    glLostEl.setAttribute('role', 'alert');
+    glLostEl.innerHTML = '<div class="gl-lost-card"><b>GRAPHICS RESTARTED</b><span>The browser paused the 3D view to free memory. If the screen stays dark, reload the game.</span><button type="button">RELOAD GAME</button></div>';
+    const btn = glLostEl.querySelector('button');
+    if (btn) btn.addEventListener('click', () => { try { location.reload(); } catch { /* ignore */ } });
+    document.body.appendChild(glLostEl);
+  }
+  glLostEl.classList.remove('hidden');
+}
+
 async function initEngine() {
   try {
-    renderer = new THREE.WebGLRenderer({ canvas: ui.canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-    const gl = renderer.getContext();
-    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-    const gpuName = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+    const gpuName = probeGpuName();
     const params = new URLSearchParams(location.search);
     const softwareGL = /swiftshader|llvmpipe|software|softpipe/i.test(gpuName);
     // Integrated GPUs share memory with the CPU, so the expensive extras start switched off there.
     const lowPower = softwareGL || /intel|uhd|hd graphics|iris|radeon\(tm\) graphics|radeon \d+m|vega \d+ graphics|apple m\d|mali|adreno|powervr|microsoft basic render/i.test(gpuName);
+    // Chromebook-class tier: weak or mobile GPU, 4 GB or less RAM, 2 cores or less, or software GL.
+    // ?lite forces it on, ?hq forces it off. It keeps the start screen light, skips the huge
+    // Poly Haven preload until a featured arena needs it, and starts at lite level 3.
+    const weakGpu = softwareGL || /mali|adreno|powervr|videocore|microsoft basic render|intel.*\b(hd|uhd) graphics|celeron|pentium/i.test(gpuName);
+    const devMem = Number(navigator.deviceMemory) || 0;
+    const cores = Number(navigator.hardwareConcurrency) || 0;
+    lowTier = !params.has('hq') && (params.has('lite') || params.has('low') || weakGpu || (devMem > 0 && devMem <= 4) || (cores > 0 && cores <= 2));
+    window.__AOTL.lowTier = lowTier;
+    if (lowTier) window.__AOTL.autoLite = true;
     const nopom = params.has('nopom');
-    const forcePOM = params.has('pom');
+    const forcePOM = params.has('pom') && !lowTier;
     window.__AOTL.forcePOM = forcePOM;
     window.__AOTL.gpu = gpuName; window.__AOTL.softwareGL = softwareGL; window.__AOTL.lowPower = lowPower;
+    renderer = new THREE.WebGLRenderer({ canvas: ui.canvas, antialias: !lowTier, alpha: false, powerPreference: lowTier ? 'default' : 'high-performance' });
     // Render at 1x pixel density (capped): the single biggest fill-rate saving on HiDPI displays.
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1));
     // Parallax occlusion mapping (16 extra texture taps per pixel) is opt-in via ?pom — off by default.
     const wantPOM = forcePOM && !nopom;
+    // Asset budget: 2K Poly Haven maps are capped to 1K everywhere (no visible loss at game camera
+    // distances, a quarter of the memory); Chromebook-class keeps 512 px and 3 channels.
+    setPHBudget(lowTier
+      ? { maxTexture: 512, slim: true, concurrency: 4, pom: false }
+      : { maxTexture: 1024, slim: false, concurrency: 6, pom: wantPOM });
     setPOMEnabled(wantPOM);
     setPOMPower(wantPOM ? 1 : 0);
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.34;
-    setPHAnisotropy(Math.min(renderer.capabilities.getMaxAnisotropy(), lowPower ? 4 : 8));
+    setPHAnisotropy(Math.min(renderer.capabilities.getMaxAnisotropy(), lowTier ? 1 : lowPower ? 4 : 8));
     // No real-time shadow maps: the sun no longer renders a depth pass every frame.
     renderer.shadowMap.enabled = false;
+    ui.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); glLost = true; showGlLost(true); }, false);
+    ui.canvas.addEventListener('webglcontextrestored', () => { glLost = false; showGlLost(false); }, false);
 
     scene = new THREE.Scene();
     window.__AOTL.scene = scene; window.__AOTL.renderer = renderer;
@@ -379,6 +441,11 @@ async function initEngine() {
     minimap = createMinimap(ui.minimap);
     resize();
     window.addEventListener('resize', resize);
+    if (lowTier) {
+      // Start at the cheapest level at once: no bloom, no film pass, no shadows, 0.7x render scale.
+      applyLiteLevel(3);
+      bootPerf.done = true;
+    }
 
     aotlTimings.bootMs = +(nowMs() - aotlTimings.bootStart).toFixed(1);
     state.engineReady = true;
@@ -2412,10 +2479,20 @@ async function startGame() {
     setText(ui.startPlayers, 'startPlayers', 'WEBGL IS REQUIRED TO ENTER THE ARENA');
     return;
   }
-  // A featured arena needs Poly Haven PBR sets at build time: wait for the background preload now.
+  // A featured arena needs Poly Haven PBR sets at build time: wait for the preload now.
   if (mapNeedsPH(state.mapChoice) && !state.phReady) {
-    try { await preloadPH(); } catch { /* ignore */ }
+    const mName = getMap(state.mapChoice).name;
+    setText(ui.startPlayers, 'startPlayers', `LOADING ${mName} ASSETS 0%`);
+    try {
+      await preloadPH((done, total) => {
+        setText(ui.startPlayers, 'startPlayers', `LOADING ${mName} ASSETS ${Math.round((done / Math.max(1, total)) * 100)}%`);
+      });
+    } catch { /* ignore */ }
     finishPHWarm();
+  }
+  // Chromebook-class tier: character GLBs load after START, not on the menu.
+  if (lowTier && humanModelCount() === 0) {
+    preloadHumanModels().then(() => { window.__AOTL.humanModels = humanModelCount(); }).catch(() => {});
   }
   const tMap0 = nowMs();
   if (state.envMapId !== state.mapChoice) {
@@ -2770,15 +2847,31 @@ function drawMinimapNow(now) {
 // Main loop
 // ---------------------------------------------------------------------------
 let lastFrame = nowMs();
+let menuCleared = false;
 function frame() {
   requestAnimationFrame(frame);
   const now = nowMs();
+  if (!state.engineReady) { lastFrame = now; return; }
+  if (lowTier) {
+    if (!state.started) {
+      // Chromebook-class tier: the start screen is DOM only; clear the canvas once instead of
+      // rendering a full arena behind the menu.
+      if (!menuCleared) {
+        menuCleared = true;
+        try { renderer.setRenderTarget(null); renderer.setClearColor(0x06080c, 1); renderer.clear(); } catch { /* ignore */ }
+      }
+      if (!window.__AOTL.ready) window.__AOTL.ready = true;
+      lastFrame = now;
+      return;
+    }
+    // Cap gameplay at about 30 fps so weak CPUs and GPUs stay responsive and cool.
+    if (now - lastFrame < 30) return;
+  }
+  if (glLost) { lastFrame = now; return; }
   const rawDt = (now - lastFrame) / 1000;
   lastFrame = now;
   const dt = clamp(rawDt, 0.001, 0.05);
   const time = now / 1000;
-
-  if (!state.engineReady) return;
 
   if (state.started) {
     updateLocal(dt, now);
@@ -2835,13 +2928,18 @@ function frame() {
   }
   window.__AOTL.gfx = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, ms: +(performance.now() - _t0).toFixed(1), programs: renderer.info.programs.length, direct: directRender };
 
-  // Adaptive quality: step down rendering cost while the average frame time is above ~38 fps.
-  if (state.started) {
-    perfAccum += rawDt; perfFrames++;
-    if (perfFrames >= 45) {
-      const avg = perfAccum / perfFrames;
-      perfAccum = 0; perfFrames = 0;
-      if (avg > 0.026 && qualityLevel < 3) applyLiteLevel(qualityLevel + 1);
+  // Adaptive quality: step rendering cost down when frames run slow. Measured on the menu
+  // and in play so a weak GPU is caught early, before it overheats or crashes the tab.
+  if (rawDt <= 0.6) { perfAccum += rawDt; perfFrames++; } else { perfAccum = 0; perfFrames = 0; }
+  if (perfFrames >= 20 && perfAccum >= 1.0) {
+    const avg = perfAccum / perfFrames;
+    perfAccum = 0; perfFrames = 0;
+    if (qualityLevel < 3) {
+      let target = qualityLevel;
+      if (avg > 0.075) target = 3;                                  // under ~13 fps: cheapest level now
+      else if (avg > 0.040) target = Math.max(2, qualityLevel + 1); // under ~25 fps: drop post-processing
+      else if (avg > 0.026) target = qualityLevel + 1;              // under ~38 fps: one step down
+      if (target > qualityLevel) applyLiteLevel(Math.min(3, target));
     }
   }
   if (!bootPerf.done && state.engineReady) {

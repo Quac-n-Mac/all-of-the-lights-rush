@@ -142,6 +142,47 @@ kbd {
   touch-action: none;
 }
 
+/* Graphics context loss notice (shown only when the browser stops the 3D view). */
+#gl-lost {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(4, 6, 9, 0.84);
+}
+.gl-lost-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 380px;
+  padding: 22px 24px;
+  text-align: center;
+  background: #0d1116;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.gl-lost-card b {
+  font-family: var(--display);
+  font-size: 26px;
+  letter-spacing: 0.04em;
+  color: var(--cream);
+}
+.gl-lost-card span { color: var(--muted); }
+.gl-lost-card button {
+  align-self: center;
+  margin-top: 6px;
+  padding: 10px 18px;
+  font-family: var(--cond);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #0b0c0d;
+  background: var(--accent);
+  border: 0;
+  border-radius: 3px;
+}
+
 /* ==========================================================================
    Start screen
    ========================================================================== */

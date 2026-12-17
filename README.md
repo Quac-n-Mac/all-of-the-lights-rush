@@ -8,6 +8,7 @@ A Garry's Mod-style Nextbot chase in the browser. Collect 30 light cores before 
   Static build. Without the Worker API the game opens a local solo room (the room pill shows SOLO · LOCAL ROOM).
 - **Freebuff Sites (shared room + live API):** https://all-of-the-lights-rush-hmjdr7.freebuff.site
   Hosts the Worker (`worker.js`) with realtime rooms, the image proxy and the Spotify preview lookup.
+- **Low-end mode:** Chromebook-class devices (weak or mobile GPU, 4 GB RAM or less, 2 cores or less) start lighter: no 3D arena behind the start screen, Poly Haven textures are loaded only when a featured arena needs them and are resized to 512 px, no MSAA/bloom/shadows, 0.7x render scale and about 30 fps. Add `?lite` to the URL to force it, or `?hq` to turn it off.
 
 ## What is in the game
 
